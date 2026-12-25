@@ -14,6 +14,7 @@ import './styles/dialogs.css'
 import './styles/agent.css'
 import './styles/banks.css'
 import './styles/setup.css'
+import './styles/select.css'
 
 async function boot() {
   if (desktop) {

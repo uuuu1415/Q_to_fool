@@ -1,0 +1,147 @@
+.saved-questions {
+  container-type: inline-size;
+  max-width: 1040px;
+  margin-inline: auto;
+  color: var(--label);
+  font-size: 14px;
+}
+.saved-toolbar,
+.saved-list li,
+.saved-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.saved-toolbar {
+  margin-bottom: 20px;
+}
+.saved-toolbar > span {
+  margin-right: auto;
+  font-variant-numeric: tabular-nums;
+}
+.saved-toolbar .question-search {
+  flex: 0 1 226px;
+}
+.app .saved-questions svg {
+  width: 17px;
+  height: 17px;
+}
+.app .saved-practice {
+  height: 35px;
+  width: auto;
+  padding-inline: 16px;
+  border-radius: 10px;
+  background: var(--fg);
+  color: var(--page);
+  --button-hover: var(--brand);
+  --button-down: var(--label);
+}
+.saved-questions button:disabled {
+  opacity: 0.55;
+}
+.saved-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-block: 1px solid var(--edge);
+}
+.saved-list li {
+  gap: 4px;
+  padding: 4px 4px 4px 0;
+}
+.saved-list li + li {
+  border-top: 1px solid var(--edge);
+}
+.app .saved-question {
+  width: auto;
+  height: auto;
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  padding: 14px 12px;
+  --button-hover: var(--key);
+  --button-down: var(--hover);
+}
+.saved-number {
+  align-self: flex-start;
+  min-width: 32px;
+  font:
+    14px/25px Consolas,
+    monospace;
+}
+.saved-main {
+  flex: 1;
+  min-width: 0;
+}
+.saved-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: var(--fg);
+  font-size: 15px;
+  line-height: 1.7;
+}
+.saved-meta {
+  margin-top: 6px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.saved-tags {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.saved-action {
+  transition: var(--button-transition);
+}
+.saved-question:is(:hover, :focus-visible) .saved-action {
+  color: var(--accent);
+}
+.app .saved-remove {
+  width: 34px;
+  height: 34px;
+  color: var(--accent);
+  border-radius: 10px;
+  --button-hover: var(--selected);
+}
+.app .saved-remove svg[fill='currentColor'] {
+  fill: currentColor;
+}
+.saved-empty {
+  margin: 0;
+  border-top: 1px solid var(--edge);
+  padding-top: clamp(42px, 14vh, 120px);
+  text-align: center;
+}
+@container (max-width: 500px) {
+  .saved-toolbar {
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .saved-toolbar .question-search {
+    order: 1;
+    flex-basis: 100%;
+  }
+  .app .saved-question {
+    gap: 8px;
+    padding: 12px 4px;
+  }
+  .saved-number {
+    min-width: 24px;
+  }
+  .saved-action {
+    display: none;
+  }
+  .saved-meta {
+    gap: 8px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .saved-list,
+  .saved-empty {
+    animation: page-enter 150ms ease-out;
+  }
+}

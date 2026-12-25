@@ -10,8 +10,9 @@ import {
 import { allQuestions } from '../src/features/study/questions.ts'
 
 const attempt = (choice) => ({ id: 1, time: 1, choice })
-const practice = { ...initialStudy, page: 'practice', pick: 0 }
+const practice = { ...initialStudy, page: 'practice', roundId: 'test', pick: 0 }
 test('未交卷不给模型答案，关闭上下文时不发送学习数据', () => {
+  assert.equal(contextFor({ ...initialStudy, page: 'practice' }, true, true).question, undefined)
   assert.equal(contextFor(practice, true).question, undefined)
   const ctx = contextFor(practice, true, true)
   assert.equal(ctx.question.id, '#1')

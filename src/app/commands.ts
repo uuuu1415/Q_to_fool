@@ -1,7 +1,7 @@
 import { registerBankCommands } from '../features/banks/catalog'
 import { cancel, createThread, deleteThread, editThread, sendMessage } from '../features/agent/chat'
 import { commands } from '../services/commands'
-import { desktop, writeBank, writeQuestionTags } from '../services/desktop'
+import { ask, deleteBank, desktop, writeBank, writeQuestionTags } from '../services/desktop'
 import { state, update } from '../stores/workspace'
 import { requestRefresh } from './persistence'
 import { registerWorkspaceCommands } from './workspaceCommands'
@@ -11,12 +11,24 @@ function requireSession(id: string) {
   if (!state().sessions.some((t) => t.id === id)) throw Error('会话不存在')
 }
 
+export async function askStudy(context: unknown, prompt: string) {
+  const { base } = state().profile
+  if (!desktop || !base) throw Error('请先在 Windows 版的设置 → Agent 中配置模型。')
+  const reply = await ask({
+    id: crypto.randomUUID(),
+    base,
+    turn: { context, messages: [{ role: 'user', content: prompt }], studyTask: true },
+  })
+  return reply.text
+}
+
 export function registerAppCommands() {
-  registerWorkspaceCommands(commands)
+  registerWorkspaceCommands(commands, askStudy)
   registerBankCommands(
     commands,
     desktop ? writeBank : undefined,
     desktop ? writeQuestionTags : undefined,
+    desktop ? deleteBank : undefined,
   )
   commands.register('view.refresh', requestRefresh)
   commands.register('home.layout', (layout) => {

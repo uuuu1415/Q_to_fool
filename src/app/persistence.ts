@@ -72,6 +72,9 @@ async function openHome() {
     await loadProfile()
   } else {
     try {
+      if (localStorage.getItem('qtf-auto-mistakes') === 'true') {
+        update((s) => ({ study: { ...s.study, autoMistakes: true } }))
+      }
       update({
         homeLayout: readLayout(JSON.parse(localStorage.getItem('qtf-home-layout') ?? 'null')),
       })
@@ -85,11 +88,13 @@ async function openHome() {
       // 预览插件列表损坏时保持关闭。
     }
     useApp.subscribe((next, previous) => {
-      if (next.enabledUiPlugins === previous.enabledUiPlugins) return
       try {
-        localStorage.setItem('qtf-ui-plugins', JSON.stringify(next.enabledUiPlugins))
+        if (next.study.autoMistakes !== previous.study.autoMistakes)
+          localStorage.setItem('qtf-auto-mistakes', String(next.study.autoMistakes))
+        if (next.enabledUiPlugins !== previous.enabledUiPlugins)
+          localStorage.setItem('qtf-ui-plugins', JSON.stringify(next.enabledUiPlugins))
       } catch {
-        update({ saveWarning: '浏览器无法保存插件设置，本次启停只在当前页面生效。' })
+        update({ saveWarning: '浏览器无法保存设置，本次修改只在当前页面生效。' })
       }
     })
   }

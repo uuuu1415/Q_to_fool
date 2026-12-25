@@ -18,6 +18,7 @@
   --page: #fff;
   --selected: #f1e5da;
   --accent: #ab4b21;
+  --danger: #b4302b;
   --navw: 210px;
   position: relative;
   overflow: hidden;
@@ -45,7 +46,23 @@
   --page: #1e1e1c;
   --selected: #48392f;
   --accent: #f2a574;
+  --danger: #ff938b;
   color-scheme: dark;
+}
+.app [data-level='1'] {
+  color: #317354;
+}
+.app [data-level='2'] {
+  color: #9b651c;
+}
+.app [data-level='3'] {
+  color: var(--danger);
+}
+.app[data-theme='dark'] [data-level='1'] {
+  color: #8fceac;
+}
+.app[data-theme='dark'] [data-level='2'] {
+  color: #eabb72;
 }
 .app button {
   appearance: none;

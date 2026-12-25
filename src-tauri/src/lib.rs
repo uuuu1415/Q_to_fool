@@ -64,6 +64,7 @@ pub fn run() {
             commands::setup::sign_out,
             commands::catalog::load_catalog,
             commands::catalog::save_bank,
+            commands::catalog::delete_bank,
             commands::catalog::save_question_tags,
             commands::workspace::load_workspace,
             commands::workspace::save_workspace,

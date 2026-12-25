@@ -42,7 +42,7 @@ export async function sendMessage(input: string) {
   const text = input.trim()
   if (!text || pending[t.id] || !profile.base || (t.endpoint && t.endpoint !== profile.base)) return
   const id = crypto.randomUUID()
-  const context = contextFor(lesson, share)
+  const context = contextFor(lesson, share, lesson.page === 'practice')
   const user: ChatMessage = {
     role: 'user',
     text,

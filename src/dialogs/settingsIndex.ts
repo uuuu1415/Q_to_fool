@@ -17,6 +17,7 @@ const options = {
   expand: option('general', '展开左栏', '收起 折叠 侧边栏 导航 sidebar'),
   theme: option('general', '深色主题', '外观 浅色 暗色 黑暗 夜间 模式 配色 theme dark'),
   width: option('general', '左栏宽度', '侧边栏 导航 恢复默认 sidebar'),
+  autoMistakes: option('general', '答错时自动加入错题本', '练习 错题 自动收录 mistakes'),
   groups: option('sidebar', '分类名称与顺序', '重命名 移除 排序 分组 侧边栏'),
   addGroup: option('sidebar', '添加分类', '新增 新建 分组 侧边栏'),
   resetGroups: option('sidebar', '恢复默认布局', '重置 侧边栏 分类'),

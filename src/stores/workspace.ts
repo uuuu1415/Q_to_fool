@@ -29,6 +29,7 @@ export interface Local {
   share: boolean
 }
 interface State extends Local {
+  grading: boolean
   profile: AgentProfile
   hasKey: boolean | null
   chat: boolean
@@ -40,6 +41,7 @@ interface State extends Local {
   profileWarning: string
 }
 export const useApp = create<State>(() => ({
+  grading: false,
   enabledUiPlugins: [],
   homeLayout: defaultLayout,
   study: initialStudy,

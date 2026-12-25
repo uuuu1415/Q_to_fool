@@ -23,6 +23,7 @@ pub(crate) async fn load_workspace(
         .and_then(|s| s.as_object_mut())
         .ok_or("工作区格式错误")?;
     let progress = serde_json::to_value(&remote.progress).map_err(|_| "学习记录无效")?;
+    study.remove("mistakeMarks");
     study.extend(progress.as_object().unwrap().clone());
     row.data = Some(local.to_string());
     Ok(row)

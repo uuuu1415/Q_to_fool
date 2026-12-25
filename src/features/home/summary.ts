@@ -1,4 +1,4 @@
-import type { Attempt } from '../study/study.ts'
+import { isCorrect, type Attempt } from '../study/study.ts'
 import type { Question } from '../../contracts/catalog.ts'
 import { validGoal } from './layout.ts'
 
@@ -48,7 +48,7 @@ export function studySummary(
     if (q) {
       graded++
       if (recent) weekGraded++
-      if (q.answer === attempt.choice) {
+      if (isCorrect(attempt, q)) {
         correct++
         if (recent) weekCorrect++
       }
@@ -64,9 +64,9 @@ export function studySummary(
     const question = byId.get(id)
     if (!question) continue
     todayGraded++
-    const right = first.choice === question.answer
+    const right = isCorrect(first, question)
     if (right) firstCorrect++
-    if (last.choice === question.answer) {
+    if (isCorrect(last, question)) {
       if (!right) corrected++
       credit += right ? 1 : 0.5
     }

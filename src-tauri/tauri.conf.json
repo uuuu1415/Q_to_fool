@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Q_to_fool",
-  "version": "0.1.0",
+  "version": "0.2026.1225+01",
   "identifier": "com.uuuu1415.qtofool",
   "build": {
     "beforeDevCommand": "npm run dev",

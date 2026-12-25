@@ -1,4 +1,5 @@
 import { SetupForm } from '../features/setup/SetupForm'
+import { displayVersion } from '../../package.json'
 import { useSetup } from '../features/setup/state'
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import {
@@ -79,6 +80,14 @@ function Contents() {
           <span>左栏宽度</span>
           <button onClick={() => commands.invoke('sidebar.width', 210)}>恢复默认</button>
         </div>
+        {panel === 'settings' && (
+          <Switch
+            id="autoMistakes"
+            name="答错时自动加入错题本"
+            on={study.autoMistakes}
+            toggle={() => commands.invoke('study.autoMistakes', !study.autoMistakes)}
+          />
+        )}
       </>
     )
   if (panel === 'plugins')
@@ -112,6 +121,7 @@ function Contents() {
   if (panel === 'help')
     return (
       <>
+        <p>Q_to_fool　{displayVersion}</p>
         <p>
           目前可使用 Agent
           聊天和管理会话。在题库中按编号查看和整理题目。模型提议的操作需要逐项确认。
@@ -180,7 +190,15 @@ export function Preferences() {
   }
   useEffect(() => {
     const esc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !e.isComposing && e.keyCode !== 229) close()
+      if (e.key !== 'Escape' || e.isComposing || e.keyCode === 229 || e.defaultPrevented) return
+      if (e.target instanceof HTMLOptionElement) return
+      if (
+        e.target instanceof HTMLSelectElement &&
+        CSS.supports('selector(:open)') &&
+        e.target.matches(':open')
+      )
+        return
+      close()
     }
     const resize = () => {
       const w = ref.current!

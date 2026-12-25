@@ -64,7 +64,7 @@
   min-width: 0;
   gap: 6px;
 }
-.app .setup-form :is(input:not([type='checkbox'], [type='file']), select) {
+.app .setup-form input:not([type='checkbox'], [type='file']) {
   font: inherit;
   padding: 7px 10px;
   border-radius: 9px;
@@ -75,7 +75,7 @@
   height: 37px;
   min-width: 0;
 }
-.setup-form :is(input, select):focus-visible {
+.setup-form input:focus-visible {
   outline: 1px solid var(--label);
 }
 .app .setup-form button {

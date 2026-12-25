@@ -16,6 +16,7 @@ interface AgentRequest {
   id: string
   base: string
   turn: {
+    studyTask?: boolean
     context: unknown
     messages: { role: ChatMessage['role']; content: string }[]
   }
@@ -23,8 +24,9 @@ interface AgentRequest {
 
 export const readCatalog = () => invoke<Catalog>('load_catalog')
 export const writeBank = (bank: BankInput) => invoke<QuestionBank>('save_bank', { bank })
-export const writeQuestionTags = (id: number, tags: readonly string[]) =>
-  invoke<void>('save_question_tags', { id, tags })
+export const deleteBank = (id: number) => invoke<void>('delete_bank', { id })
+export const writeQuestionTags = (id: number, tags: readonly string[], difficulty?: number) =>
+  invoke<void>('save_question_tags', { id, tags, difficulty })
 export const readWorkspace = (initial: string) =>
   invoke<{ data: string | null; revision: number }>('load_workspace', { initial })
 export const writeWorkspace = (data: string, revision: number) =>

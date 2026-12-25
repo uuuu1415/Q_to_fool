@@ -3,7 +3,7 @@ import { commands } from '../../services/commands'
 import { useApp } from '../../stores/workspace'
 import { useUiPlugins, type UiRegion } from './uiRegistry'
 
-class Fallback extends Component<
+export class Fallback extends Component<
   { children: ReactNode; original: ReactNode },
   { failed: boolean }
 > {

@@ -1,5 +1,7 @@
 import { SetupForm } from '../features/setup/SetupForm'
 import { Home } from '../features/home/Home'
+import { Practice } from '../features/study/Practice'
+import { SavedQuestions } from '../features/study/SavedQuestions'
 import { PluginRegion } from '../features/plugins/PluginRegion'
 import { useSetup } from '../features/setup/state'
 import { BankPage } from '../features/banks/BankPage'
@@ -81,6 +83,10 @@ export function App() {
                       <Home />
                     ) : page === 'bank' ? (
                       <BankPage />
+                    ) : page === 'practice' ? (
+                      <Practice />
+                    ) : page === 'mistakes' || page === 'favorites' ? (
+                      <SavedQuestions key={page} favorites={page === 'favorites'} />
                     ) : (
                       <h2 key={page}>{pages[page]}</h2>
                     )}

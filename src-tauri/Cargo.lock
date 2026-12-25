@@ -2886,7 +2886,7 @@ dependencies = [
 
 [[package]]
 name = "q-to-fool"
-version = "0.1.0"
+version = "0.2026.1225+01"
 dependencies = [
  "keyring",
  "reqwest 0.12.28",

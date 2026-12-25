@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { X } from 'lucide-react'
-import type { QuestionBank } from '../../contracts/catalog'
+import { levels, type QuestionBank } from '../../contracts/catalog'
 import { commands } from '../../services/commands'
 import { useQuestionFilter } from './QuestionFilter'
 import { questionLabel, useQuestions } from '../study/questions'
@@ -20,12 +20,33 @@ export function BankEditor({ bank, close }: { bank?: QuestionBank; close: () => 
     el.showModal()
     return () => el.close()
   }, [])
-  async function save(e: FormEvent) {
+  async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (saving || !name.trim()) return
     setSaving(true)
     try {
-      await commands.invoke('bank.save', { id: bank?.id, name, description, questionIds: ids })
+      const fields = new FormData(e.currentTarget)
+      const value = (key: string) => String(fields.get(key) ?? '').trim()
+      const meta = {
+        subject: value('subject'),
+        category: value('category'),
+        difficulty: Number(value('difficulty')),
+        tags: [
+          ...new Set(
+            value('tags')
+              .split(/[,，、]/)
+              .map((t) => t.trim())
+              .filter(Boolean),
+          ),
+        ],
+      }
+      await commands.invoke('bank.save', {
+        id: bank?.id,
+        name,
+        description,
+        questionIds: ids,
+        meta,
+      })
       close()
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : String(reason))
@@ -67,6 +88,30 @@ export function BankEditor({ bank, close }: { bank?: QuestionBank; close: () => 
             value={description}
             onChange={(e) => setDescription(e.target.value)}
           />
+        </label>
+        <div className="bank-fields">
+          <label>
+            学科
+            <input name="subject" maxLength={40} defaultValue={bank?.meta?.subject} />
+          </label>
+          <label>
+            分类
+            <input name="category" maxLength={40} defaultValue={bank?.meta?.category} />
+          </label>
+          <label>
+            难度
+            <select name="difficulty" defaultValue={bank?.meta?.difficulty ?? 0}>
+              {levels.map((name, i) => (
+                <option key={i} value={i}>
+                  {i ? name : '自动'}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <label>
+          题库标签
+          <input name="tags" placeholder="用逗号分隔" defaultValue={bank?.meta?.tags.join('，')} />
         </label>
         <div>题目 · 已选 {ids.length} 题</div>
         {controls}

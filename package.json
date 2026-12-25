@@ -1,6 +1,7 @@
 {
   "name": "q-to-fool",
-  "version": "0.1.0",
+  "version": "0.2026.1225+01",
+  "displayVersion": "0.2026122501",
   "private": true,
   "license": "MIT",
   "type": "module",

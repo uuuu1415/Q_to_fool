@@ -1,9 +1,10 @@
-import type { BankInput } from './catalog.ts'
+import type { BankInput, Json, PracticeOrder, PracticeSource } from './catalog.ts'
 import type { HomeLayout } from '../features/home/layout.ts'
 
 /** 应用操作契约。此文件只描述类型，不依赖 React 或 Tauri。 */
 export type PanelId = 'view' | 'plugins' | 'settings' | 'help'
-export type SettingsPage = 'account' | 'sidebar' | 'general' | 'database' | 'data' | 'keys' | 'agent'
+export type SettingsPage =
+  'account' | 'sidebar' | 'general' | 'database' | 'data' | 'keys' | 'agent'
 export type BuiltinPage =
   'home' | 'bank' | 'practice' | 'mistakes' | 'favorites' | 'history' | 'stats'
 export type PluginPage = `plugin:${string}:${string}`
@@ -119,8 +120,25 @@ export interface DesktopActions {
   'plugin.enable': { pluginId: string; enabled: boolean }
   'bank.open': number | null
   'bank.save': BankInput
-  'question.tags': { id: number; tags: readonly string[] }
+  'bank.delete': number
+  'question.tags': { id: number; tags: readonly string[]; difficulty?: number }
+  'study.configure': {
+    source: PracticeSource
+    order: PracticeOrder
+    batch?: boolean
+    skipCompleted?: boolean
+  }
+  'study.skipCompleted': boolean
+  'study.practiceList': number[]
+  'study.mark': { id: number; kind: 'favorite' | 'mistake'; enabled: boolean }
   'study.action': Pick<Proposal, 'operation' | 'target'>
+  'study.autoMistakes': boolean
+  'study.submit': { id: number; response: Json }
+  'study.batch': boolean
+  'study.draft': { id: number; response: Json }
+  'study.submitAll': void
+  'study.next': void
+  'study.jump': number
   'database.select': DatabaseType
   'data.import': void
   'data.export': void

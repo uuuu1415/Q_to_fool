@@ -40,6 +40,30 @@ function TagIcon({ tag }: { tag: string }) {
   return <Icon aria-hidden style={{ color: `hsl(${hue} 75% var(--icon-lightness))` }} />
 }
 
+export function QuestionSearch({
+  query,
+  onChange,
+}: {
+  query: string
+  onChange: (value: string) => void
+}) {
+  return (
+    <label className="question-search">
+      <Search aria-hidden />
+      <input
+        type="search"
+        aria-label="查找题目"
+        placeholder="题号、标签或关键词"
+        value={query}
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && !e.nativeEvent.isComposing) e.preventDefault()
+        }}
+      />
+    </label>
+  )
+}
+
 export function useQuestionFilter(questions: readonly Question[]) {
   const panelId = useId()
   const [query, setQuery] = useState('')
@@ -86,19 +110,7 @@ export function useQuestionFilter(questions: readonly Question[]) {
           </div>
         </div>
         <div className="filter-tools">
-          <label className="question-search">
-            <Search aria-hidden />
-            <input
-              type="search"
-              aria-label="查找题目"
-              placeholder="题号、标签或关键词"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.nativeEvent.isComposing) e.preventDefault()
-              }}
-            />
-          </label>
+          <QuestionSearch query={query} onChange={setQuery} />
           <button className="advanced-toggle" type="button" popoverTarget={panelId}>
             高级{selected.length > 1 && ' · ' + selected.length}
             <ChevronDown aria-hidden />

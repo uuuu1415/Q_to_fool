@@ -84,6 +84,9 @@
   font-size: 13px;
   color: var(--label);
 }
+.app .bank-card[data-menu-open] {
+  border-color: color-mix(in srgb, var(--accent) 44%, var(--edge));
+}
 .bank-line strong {
   font-size: 17px;
   color: var(--fg);
@@ -104,6 +107,53 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   margin-top: 8px;
+}
+.bank-labels,
+.bank-stats {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--label);
+  font-size: 13px;
+  min-width: 0;
+}
+.bank-labels {
+  margin-top: auto;
+  flex-wrap: wrap;
+  padding-top: 14px;
+}
+.bank-labels span {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.bank-tag {
+  background: var(--hover);
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+.bank-stats {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--edge);
+  justify-content: space-between;
+}
+.bank-tools {
+  flex: none;
+}
+.bank-trail {
+  min-width: 0;
+}
+@container (max-width:490px) {
+  .bank-bar:has(.bank-trail) {
+    flex-wrap: wrap;
+  }
+  .bank-tools {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
 }
 .question-number {
   font-family: Consolas, monospace;
@@ -195,6 +245,17 @@
   display: grid;
   gap: 6px;
 }
+.bank-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr minmax(86px, 0.7fr);
+  gap: 12px;
+}
+.bank-fields label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.bank-fields input,
 .tag-editor input,
 .bank-editor form > label input,
 .bank-editor textarea {
@@ -208,11 +269,11 @@
   border: 1px solid var(--edge);
   resize: vertical;
 }
-.bank-page :is(input, textarea, select):focus-visible {
+.bank-page :is(input, textarea):focus-visible {
   outline: 1px solid var(--label);
 }
 .bank-picker {
-  height: min(208px, 30dvh);
+  height: clamp(94px, calc(100dvh - 565px), 208px);
   overflow: auto;
   scrollbar-width: thin;
   overscroll-behavior: contain;
@@ -291,6 +352,33 @@
 }
 .bank-editor button:disabled {
   opacity: 0.45;
+}
+.bank-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.app .bank-trash {
+  width: 35px;
+  height: 35px;
+  --button-hover: color-mix(in srgb, var(--danger) 9%, var(--page));
+}
+.app .bank-trash:hover svg {
+  color: var(--danger);
+}
+.app .bank-editor.bank-delete {
+  width: min(376px, calc(100% - 24px));
+  padding: 22px;
+  overflow-wrap: anywhere;
+}
+.bank-delete p {
+  color: var(--label);
+  line-height: 1.7;
+}
+.app .bank-delete footer button:last-child {
+  color: white;
+  background-color: #b4302b;
+  --button-hover: #982521;
 }
 @container (max-width:340px) {
   .app .bank-card {

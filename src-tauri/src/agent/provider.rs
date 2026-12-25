@@ -93,6 +93,8 @@ pub struct Message {
 
 #[derive(Deserialize)]
 pub struct Turn {
+    #[serde(default, rename = "studyTask")]
+    pub study_task: bool,
     pub messages: Vec<Message>,
     pub context: Value,
 }
@@ -121,7 +123,7 @@ const INSTRUCTIONS: &str = concat!(
 const ACTIONS: &[(&str, &str)] = &[
     (
         "navigate",
-        "切换页面，题库可浏览，练习暂未开放 home/bank/practice/mistakes/favorites/history/stats",
+        "切换页面 home/bank/practice/mistakes/favorites/history/stats",
     ),
     ("favorite", "要收藏的题号（例如 #1），仅保存记录"),
     ("review", "要加入复习的题号（例如 #1），仅保存记录"),
@@ -156,7 +158,7 @@ fn payload(profile: &Profile, turn: &Turn) -> Value {
             body["messages"] = json!(history);
         }
     }
-    if profile.tools {
+    if profile.tools && !turn.study_task {
         let operations: Vec<_> = ACTIONS.iter().map(|(name, _)| name).collect();
         let targets = ACTIONS
             .iter()
@@ -358,6 +360,7 @@ mod tests {
     #[test]
     fn protocols_use_different_envelopes() {
         let turn = Turn {
+            study_task: false,
             messages: vec![Message {
                 role: Role::User,
                 content: "help".into(),

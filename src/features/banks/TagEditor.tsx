@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import type { Question } from '../../contracts/catalog'
+import { levels, type Question } from '../../contracts/catalog'
 import { commands } from '../../services/commands'
 
 export function TagEditor({ question }: { question: Question }) {
@@ -9,10 +9,15 @@ export function TagEditor({ question }: { question: Question }) {
   async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (saving) return
-    const text = String(new FormData(e.currentTarget).get('tags'))
+    const fields = new FormData(e.currentTarget)
+    const text = String(fields.get('tags'))
     setSaving(true)
     try {
-      await commands.invoke('question.tags', { id: question.id, tags: text.split(/[,，、]/) })
+      await commands.invoke('question.tags', {
+        id: question.id,
+        tags: text.split(/[,，、]/),
+        difficulty: Number(fields.get('difficulty')),
+      })
       setEditing(false)
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : String(reason))
@@ -29,12 +34,24 @@ export function TagEditor({ question }: { question: Question }) {
             setEditing(true)
           }}
         >
-          编辑标签
+          编辑标签和难度
         </button>
       </div>
     )
   return (
     <form className="tag-editor" onSubmit={save}>
+      <select
+        aria-label="题目难度"
+        name="difficulty"
+        defaultValue={question.difficulty ?? 0}
+        disabled={saving}
+      >
+        {levels.map((name, i) => (
+          <option key={name} value={i}>
+            {name}
+          </option>
+        ))}
+      </select>
       <input
         autoFocus
         name="tags"
