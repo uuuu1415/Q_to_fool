@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1184" height="880" viewBox="0 0 1184 880" role="img" aria-labelledby="title desc">
+  <title id="title">提示来了，手还在第 2 步</title>
+  <desc id="desc">同一份二分查找作品的四个片段。首答 1，提示可查看，主动展开后继续填写，最后只读回看。第二和第三幅的第 2 步输入行位置相同。</desc>
+  <style>
+    text{font:16px "Segoe UI","Microsoft YaHei UI",sans-serif;fill:#232827}
+    .title{font-size:26px;font-weight:600}.heading{font-size:19px;font-weight:500}
+    .sub{font-size:14px;fill:#5d6463}.accent{fill:#12685e;font-weight:600;font-size:15px}
+    .num{font:17px Consolas,monospace}.line{stroke:#d4d8d2;fill:none}
+  </style>
+  <defs>
+    <g id="paper">
+      <rect width="548" height="290" fill="#fcfbf8" stroke="#d4d8d2"/>
+      <text x="24" y="36">找出第一个不小于 3 的元素，写出它的下标。</text>
+      <text x="24" y="67" class="num">[ 1, 3, 3, 5 ]</text>
+      <path d="M24 86H524" class="line"/>
+    </g>
+    <g id="draft">
+      <use href="#paper"/>
+      <text x="24" y="122" class="sub">第 1 步</text>
+      <text x="116" y="122">中点 2</text>
+      <rect x="400" y="98" width="124" height="34" rx="10" fill="#e0f0eb"/>
+      <text x="24" y="241" class="sub">第 2 步</text>
+      <rect x="104" y="213" width="420" height="44" rx="9" stroke="#12685e" stroke-width="2" fill="#fcfbf8"/>
+      <text x="118" y="241">继续保留</text>
+      <path d="M185 225v21" stroke="#12685e" stroke-width="1.5"/>
+    </g>
+  </defs>
+  <rect width="1184" height="880" fill="#f3f4f0"/>
+  <text x="32" y="49" class="title">提示来了，手还在第 2 步</text>
+  <text x="1152" y="47" class="sub" text-anchor="end">二分查找　/　四个时刻的局部对照</text>
+  <g transform="translate(32 119)">
+    <text y="-19" class="accent">01</text><text x="40" y="-19" class="heading">留下首答</text>
+    <use href="#paper"/>
+    <text x="24" y="122" class="sub">我的首答</text><text x="116" y="122">下标 1</text>
+    <text x="24" y="164" class="sub">说明</text><text x="116" y="164">猜的</text>
+    <text x="24" y="206" class="sub">操作过程</text><text x="116" y="206" class="sub">未填写</text>
+    <text x="24" y="258" class="sub">首答保留。继续推演时可以补写步骤。</text>
+  </g>
+  <g transform="translate(604 119)">
+    <text y="-19" class="accent">02</text><text x="40" y="-19" class="heading">第 1 步的提示晚到了</text>
+    <use href="#draft"/>
+    <text x="462" y="121" class="accent" text-anchor="middle">展开提示</text>
+    <text x="116" y="166" class="sub">提示可查看</text>
+  </g>
+  <g transform="translate(32 491)">
+    <text y="-19" class="accent">03</text><text x="40" y="-19" class="heading">主动展开，回到原处续写</text>
+    <use href="#draft"/>
+    <text x="462" y="121" class="accent" text-anchor="middle">收起提示</text>
+    <path d="M104 148v44" stroke="#12685e" stroke-width="2"/>
+    <text x="116" y="162" class="accent">第 1 步提示</text>
+    <text x="116" y="188">命中时左边会不会还有相同元素？</text>
+  </g>
+  <g transform="translate(604 491)">
+    <text y="-19" class="accent">04</text><text x="40" y="-19" class="heading">提交后查看回放</text>
+    <use href="#paper"/>
+    <text x="524" y="66" text-anchor="end" class="sub">只读</text>
+    <text x="24" y="119" class="sub">首答</text><text x="116" y="119">下标 1　“猜的”</text>
+    <text x="24" y="158" class="sub">已显示</text><text x="116" y="158">命中时左边会不会还有相同元素？</text>
+    <text x="24" y="197" class="sub">终答</text><text x="116" y="197">下标 1　补交 3 步操作与依据</text>
+    <path d="M24 219H524" class="line"/>
+    <text x="24" y="254" class="sub">第 2 步</text><text x="116" y="254">“继续保留左侧。”</text>
+  </g>
+  <text x="32" y="826">对照 02 与 03，提示出现在原来求助的地方。输入行保持原位，草稿仍是“继续保留”。</text>
+  <text x="32" y="855" class="sub">中间两幅是交互假设。首答和终答来自现有测试样例，历史没有逐字记录键入过程。</text>
+</svg>

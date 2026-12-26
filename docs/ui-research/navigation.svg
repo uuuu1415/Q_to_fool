@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1184" height="788" viewBox="0 0 1184 788" role="img" aria-labelledby="title desc">
+  <title id="title">五个常用去处，四条查证路径</title>
+  <desc id="desc">信息架构研究图。左侧列出学习、题库与资料、知识图谱、学习记录、计划。中间展示各自的局部功能。右侧列出从结果、节点、记录、安排查看同一活动后分别回到哪里。题库只定义题目，不能靠题号决定是哪一次作答。</desc>
+  <style>
+    text{font:16px "Segoe UI","Microsoft YaHei UI",sans-serif;fill:#232827}
+    .h{font-size:26px;font-weight:600}.name{font-size:19px;font-weight:500}
+    .muted{font-size:15px;fill:#5d6463}.label{font-size:15px;fill:#12685e;font-weight:600}
+    .rule{fill:none;stroke:#d3d9d3}.to{fill:none;stroke:#12685e;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  </style>
+  <defs><path id="arrow" d="M0 0H40m-6 -6 6 6 -6 6" class="to"/></defs>
+  <rect width="1184" height="788" fill="#fcfbf8"/>
+  <text x="38" y="54" class="h">五个常用去处，四条查证路径</text>
+  <text x="1146" y="51" text-anchor="end" class="muted">信息架构草案　/　完整功能阶段</text>
+  <rect x="38" y="86" width="1108" height="56" rx="12" fill="#eef0eb"/>
+  <text x="60" y="121" class="label">全局工具</text>
+  <text x="236" y="121">视图　　 插件　　 Agent　　 设置　　 帮助</text>
+  <text x="1122" y="121" text-anchor="end" class="muted">随时可用，关闭后留在原任务</text>
+  <text x="60" y="195" class="label">去哪里</text>
+  <text x="236" y="195" class="label">到了以后再展开</text>
+  <text x="606" y="195" class="label">当时查看的对象</text>
+  <text x="864" y="195" class="label">查完同一份依据，回到哪里</text>
+  <rect x="38" y="214" width="169" height="410" rx="12" fill="#f2f3ef"/>
+  <path d="M58 296H1146 M58 378H1146 M58 460H1146 M58 542H1146 M218 214H1146 M218 624H1146" class="rule"/>
+  <g transform="translate(0 261)">
+    <text x="60" class="name">学习</text>
+    <text x="236">继续作答　练习　学习实验</text>
+    <text x="606">本次结果</text><use href="#arrow" x="778" y="-6"/>
+    <text x="864">第 3 题 · 提交评定</text>
+  </g>
+  <g transform="translate(0 343)">
+    <text x="60" class="name">题库与资料</text>
+    <text x="236">题库　教材　收藏　导入</text>
+    <text x="606" class="muted">只有题号</text>
+    <text x="864" class="muted">先选哪次作答，再查依据</text>
+  </g>
+  <g transform="translate(0 425)">
+    <text x="60" class="name">知识图谱</text>
+    <text x="236">概念关系　个人判断　证据</text>
+    <text x="606">整线历时节点</text><use href="#arrow" x="778" y="-6"/>
+    <text x="864">原节点 · 原缩放和视角</text>
+  </g>
+  <g transform="translate(0 507)">
+    <text x="60" class="name">学习记录</text>
+    <text x="236">回放　错题本　统计分析</text>
+    <text x="606">改判记录</text><use href="#arrow" x="778" y="-6"/>
+    <text x="864">仅看改判 · 原记录行</text>
+  </g>
+  <g transform="translate(0 589)">
+    <text x="60" class="name">计划</text>
+    <text x="236">今日安排　学习目标　课程</text>
+    <text x="606">一项补练</text><use href="#arrow" x="778" y="-6"/>
+    <text x="864">原日期 · 原项或相邻项</text>
+  </g>
+  <path d="M38 665V749" stroke="#12685e" stroke-width="3"/>
+  <text x="60" y="688" class="name">共用的查证内容　　平均速率　/　一次实验</text>
+  <text x="60" y="727">首答 40　　提示已显示　　提交 60　　判据由 40 更正为 60</text>
+  <text x="1146" y="726" text-anchor="end" class="muted">入口改变返回位置，评定仍指向同一次提交。</text>
+</svg>

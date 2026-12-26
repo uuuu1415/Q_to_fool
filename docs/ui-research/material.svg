@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1184" height="700" viewBox="0 0 1184 700" role="img" aria-labelledby="title desc">
+<title id="title">边读边算时，材料留在哪里？</title>
+<desc id="desc">平均速率案例。左栏是题目原始条件，右栏是首答和主动查看的提示。时间轴只在提示区出现，表示甲运行两小时，乙与甲的第一小时重叠。</desc>
+<style>
+text{font:16px "Segoe UI","Microsoft YaHei UI",sans-serif;fill:#232827}
+.note{font-size:15px;fill:#5D6463}.label{font-size:15px;fill:#12685E;font-weight:600}
+.body{font-size:18px}.num{font-family:Consolas,monospace;font-size:18px}.rule{fill:none;stroke:#D3D7D1}
+</style>
+<rect width="1184" height="700" fill="#F5F5F2"/>
+<text x="32" y="44" style="font-size:26px;font-weight:600">边读边算时，材料留在哪里？</text>
+<text x="1152" y="42" class="note" text-anchor="end">平均速率 · 求助后</text>
+<g transform="translate(32,88)">
+<rect width="1120" height="432" fill="#FCFBF8"/>
+<rect width="192" height="432" fill="#EFEFEA"/>
+<text x="32" y="49" class="note">题库</text><text x="32" y="94" class="label">练习</text><text x="32" y="139" class="note">学习记录</text>
+<path d="M18 79v19" stroke="#12685E" stroke-width="3" stroke-linecap="round"/>
+<path d="M192 0V432 M624 40V392" class="rule"/>
+<g transform="translate(240,0)">
+<text y="56" class="note">材料</text>
+<text y="105" class="body">一条生产线上有甲、乙两台机器。</text>
+<text y="150">甲连续运行了两小时，共生产 60 件。</text>
+<text y="182">乙只在第一小时与甲同时运行，</text>
+<text y="214">也生产了 60 件。</text>
+</g>
+<g transform="translate(656,0)">
+<text y="56" class="note">作答</text>
+<text y="105" class="body">整条生产线平均每小时生产多少件？</text>
+<text y="152" class="note">我的首答</text><text x="90" y="153" class="num">40</text><text x="120" y="152">件 / 小时</text>
+<path d="M0 186H432" class="rule"/>
+<text y="224" class="label">已显示提示</text>
+<text y="260">把两台机器的时间轴对齐。哪些时间重叠了？</text>
+<g transform="translate(0,298)">
+<path d="M56 0V64 M216 0V64 M376 0V64" class="rule"/>
+<text y="21">甲</text><text y="55">乙</text>
+<rect x="56" y="11" rx="3" width="320" height="7" fill="#12685E"/>
+<rect x="56" y="45" rx="3" width="160" height="7" fill="#596E72"/>
+<g text-anchor="middle"><text x="56" y="90" class="note">开始</text><text x="216" y="90" class="note">1 小时</text><text x="376" y="90" class="note">2 小时</text></g>
+</g></g>
+<rect width="1120" height="432" class="rule"/>
+</g>
+<g transform="translate(32,562)">
+<text class="label">留在原位</text><text x="104">题目给出的数量和条件。左右两栏按同一条基线起读，方便回看。</text>
+<text y="39" class="label">求助后出现</text><text x="104" y="39">对齐的时间轴已经给出了解题线索。把它放在提示里，保留上方的首答。</text>
+</g>
+<text x="32" y="671" class="note">材料按案例改写，时间轴为研究插图。窄窗先读材料，再顺着同一列作答。</text>
+<text x="1152" y="671" class="note" text-anchor="end">构图研究　02 / 03</text>
+</svg>

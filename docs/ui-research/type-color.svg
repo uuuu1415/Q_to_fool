@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1184" height="716" viewBox="0 0 1184 716" role="img" aria-labelledby="title desc">
+<title id="title">答案没变，推理多了什么？</title>
+<desc id="desc">同一份二分查找回放，浅色和深色各排一次。首答为下标 1，没写步骤。查看提示后仍然回答下标 1，补交了三步和依据。下方是两种底色的独立色样。</desc>
+<style>text{font-family:"Segoe UI","Microsoft YaHei UI",sans-serif;font-size:16px}text.note{font-size:15px}.note text{font-size:15px}.code{font-family:Consolas,monospace;font-size:17px}</style>
+<rect width="1184" height="716" fill="#F5F5F2"/>
+<g fill="#232827">
+<text x="32" y="44" style="font-size:26px;font-weight:600">答案没变，推理多了什么？</text>
+<text x="1152" y="42" class="note" text-anchor="end" fill="#5D6463">同一份记录 · 两种明度</text>
+<text x="32" y="87">浅色</text><text x="600" y="87">深色</text></g>
+<g transform="translate(32,106)" style="fill:#232827">
+<rect width="552" height="456" fill="#FCFBF8" stroke="#D3D7D1"/>
+<g transform="translate(36,0)">
+<text y="45" class="note" fill="#5D6463">学习记录　/　二分查找</text>
+<text x="480" y="45" text-anchor="end" class="note" fill="#5D6463">只读回放</text>
+<text y="91" style="font-size:18px">找出第一个不小于 3 的元素，写出它的下标。</text>
+<text y="126" class="code">[ 1, 3, 3, 5 ]</text>
+<path d="M0 152H480 M0 365H480" stroke="#232827" stroke-opacity=".18"/>
+<g fill="#5D6463" class="note"><text y="191">首答</text><text y="256">已显示提示</text><text y="320">提示后提交</text></g>
+<text x="112" y="191">下标 <tspan class="code">1</tspan></text><text x="208" y="191">“猜的”</text>
+<rect x="345" y="170" width="135" height="30" rx="6" fill="#EFEFEA"/>
+<text x="412" y="191" class="note" fill="#5D6463" text-anchor="middle">未填写步骤</text>
+<path d="M112 238v24" stroke="#12685E" stroke-width="2"/>
+<text x="127" y="256">命中时左边会不会还有相同元素？</text>
+<text x="112" y="320">下标 <tspan class="code">1</tspan></text>
+<text x="208" y="320">“左边可能也有 3。”</text>
+<text x="208" y="345" class="note" fill="#5D6463">第 1 步的说明</text>
+<text y="409" class="note" fill="#5D6463">提交评定</text>
+<text x="112" y="409">下标正确，3 步操作和所选依据均通过。</text></g>
+</g>
+<g transform="translate(600,106)" style="fill:#E7EAE6">
+<rect width="552" height="456" fill="#1C2021" stroke="#1C2021"/>
+<g transform="translate(36,0)">
+<text y="45" class="note" fill="#AEB8B5">学习记录　/　二分查找</text>
+<text x="480" y="45" text-anchor="end" class="note" fill="#AEB8B5">只读回放</text>
+<text y="91" style="font-size:18px">找出第一个不小于 3 的元素，写出它的下标。</text>
+<text y="126" class="code">[ 1, 3, 3, 5 ]</text>
+<path d="M0 152H480 M0 365H480" stroke="#E7EAE6" stroke-opacity=".18"/>
+<g fill="#AEB8B5" class="note"><text y="191">首答</text><text y="256">已显示提示</text><text y="320">提示后提交</text></g>
+<text x="112" y="191">下标 <tspan class="code">1</tspan></text><text x="208" y="191">“猜的”</text>
+<rect x="345" y="170" width="135" height="30" rx="6" fill="#252A2B"/>
+<text x="412" y="191" class="note" fill="#AEB8B5" text-anchor="middle">未填写步骤</text>
+<path d="M112 238v24" stroke="#84D4C4" stroke-width="2"/>
+<text x="127" y="256">命中时左边会不会还有相同元素？</text>
+<text x="112" y="320">下标 <tspan class="code">1</tspan></text>
+<text x="208" y="320">“左边可能也有 3。”</text>
+<text x="208" y="345" class="note" fill="#AEB8B5">第 1 步的说明</text>
+<text y="409" class="note" fill="#AEB8B5">提交评定</text>
+<text x="112" y="409">下标正确，3 步操作和所选依据均通过。</text></g>
+</g>
+<g transform="translate(32,578)">
+<rect width="552" height="57" fill="#FCFBF8"/>
+<text x="36" y="35" fill="#232827">正文</text>
+<text x="136" y="35" fill="#5D6463">辅助信息</text>
+<rect x="247" y="11" width="110" height="35" rx="9" fill="#E0F0EB"/>
+<text x="302" y="35" fill="#12685E" text-anchor="middle">当前选中</text>
+<rect x="376" y="11" width="140" height="35" rx="9" fill="#FAEAE4"/>
+<text x="446" y="35" fill="#A1412E" text-anchor="middle">需修正的步骤</text></g>
+<g transform="translate(600,578)">
+<rect width="552" height="57" fill="#1C2021"/>
+<text x="36" y="35" fill="#E7EAE6">正文</text>
+<text x="136" y="35" fill="#AEB8B5">辅助信息</text>
+<rect x="247" y="11" width="110" height="35" rx="9" fill="#233F3C"/>
+<text x="302" y="35" fill="#84D4C4" text-anchor="middle">当前选中</text>
+<rect x="376" y="11" width="140" height="35" rx="9" fill="#412E29"/>
+<text x="446" y="35" fill="#FFA993" text-anchor="middle">需修正的步骤</text></g>
+<g fill="#5D6463"><text x="32" y="684" class="note">下方是独立色样。首答没有步骤，保留原文，不把缺失标成错误。</text>
+<text x="1152" y="684" class="note" text-anchor="end">构图研究　03 / 03</text></g>
+</svg>

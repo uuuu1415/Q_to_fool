@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1184" height="832" viewBox="0 0 1184 832" role="img" aria-labelledby="title desc">
+<title id="title">短提示的两个位置</title><desc id="desc">两张同尺度横向切片。上图正文在内容区居中，提示放在数组下方。下图主栏左移，提示与数组并排。下方数字为列宽。</desc>
+<style>text{font-family:"Segoe UI","Microsoft YaHei UI",sans-serif;font-size:17px;fill:#232827}.code{font-family:Consolas,monospace;font-variant-numeric:tabular-nums}.small{font-size:15px;fill:#5D6463}.label{font-size:16px;fill:#12685E;font-weight:600}.lead{font-size:22px;font-weight:500}.line{stroke:#CFD4CE;stroke-width:1}.dim{fill:#5D6463}.teal{fill:#12685E}</style>
+<rect width="1184" height="832" fill="#F5F5F2"/>
+<text x="32" y="44" style="font-size:26px;font-weight:600">同一道题，提示放在哪里？</text><text x="1152" y="42" class="small" text-anchor="end">1120 逻辑像素 · 等比例横切面</text>
+<text x="32" y="93" class="label">A</text><text x="67" y="93" class="lead">行间批注</text><text x="205" y="92" class="small">短提示沿阅读方向展开，后续内容可能下移。</text>
+<g transform="translate(32,113)">
+<rect width="1120" height="247" fill="#FCFBF8"/>
+<rect width="192" height="247" fill="#EFEFEA"/>
+<path d="M192 0V247" class="line"/>
+<text x="32" y="49" class="dim">题库</text><text x="32" y="94" class="label">练习</text><text x="32" y="139" class="dim">学习记录</text>
+<path d="M18 79v19" stroke="#12685E" stroke-width="3" stroke-linecap="round"/>
+<text x="376" y="45" style="font-size:18px">找出第一个不小于 3 的元素，写出它的下标。</text>
+<g transform="translate(376,70)">
+<path d="M0 25H384 M0 80H384" stroke="#939C96" fill="none"/>
+<text x="48" y="13" class="code small" text-anchor="middle">0</text><text x="48" y="61" class="code" style="font-size:24px" text-anchor="middle">1</text><text x="144" y="13" class="code small" text-anchor="middle">1</text><text x="144" y="61" class="code" style="font-size:24px" text-anchor="middle">3</text><path d="M96 34v36" class="line"/><text x="240" y="13" class="code small" text-anchor="middle">2</text><text x="240" y="61" class="code" style="font-size:24px" text-anchor="middle">3</text><path d="M192 34v36" class="line"/><text x="336" y="13" class="code small" text-anchor="middle">3</text><text x="336" y="61" class="code" style="font-size:24px" text-anchor="middle">5</text><path d="M288 34v36" class="line"/>
+<path d="M193 79h94" stroke="#12685E" stroke-width="3"/>
+<text x="240" y="104" class="label" text-anchor="middle">已选中点</text></g>
+<path d="M376 196v24" stroke="#78A99E" stroke-width="2"/><text x="391" y="214" class="label">提示</text><text x="446" y="214" >中点已经等于 3。它左边还可能有 3 吗？</text>
+<rect width="1120" height="247" fill="none" class="line"/>
+<path d="M0 266H1120 M0 259v14 M192 259v14 M376 259v14 M936 259v14 M1120 259v14" fill="none" stroke="#87918B"/>
+<text x="96" y="289" class="small code" text-anchor="middle">192</text><text x="284" y="289" class="small code" text-anchor="middle">184</text><text x="656" y="289" class="small code" text-anchor="middle">560</text><text x="1028" y="289" class="small code" text-anchor="middle">184</text>
+</g>
+<text x="32" y="459" class="label">B</text><text x="67" y="459" class="lead">页边批注</text><text x="205" y="458" class="small">适合反复对照。进入练习前确定列宽，展开时不挪动题面。</text>
+<g transform="translate(32,479)">
+<rect width="1120" height="247" fill="#FCFBF8"/>
+<rect width="192" height="247" fill="#EFEFEA"/>
+<path d="M192 0V247" class="line"/>
+<text x="32" y="49" class="dim">题库</text><text x="32" y="94" class="label">练习</text><text x="32" y="139" class="dim">学习记录</text>
+<path d="M18 79v19" stroke="#12685E" stroke-width="3" stroke-linecap="round"/>
+<text x="256" y="45" style="font-size:18px">找出第一个不小于 3 的元素，写出它的下标。</text>
+<g transform="translate(256,70)">
+<path d="M0 25H384 M0 80H384" stroke="#939C96" fill="none"/>
+<text x="48" y="13" class="code small" text-anchor="middle">0</text><text x="48" y="61" class="code" style="font-size:24px" text-anchor="middle">1</text><text x="144" y="13" class="code small" text-anchor="middle">1</text><text x="144" y="61" class="code" style="font-size:24px" text-anchor="middle">3</text><path d="M96 34v36" class="line"/><text x="240" y="13" class="code small" text-anchor="middle">2</text><text x="240" y="61" class="code" style="font-size:24px" text-anchor="middle">3</text><path d="M192 34v36" class="line"/><text x="336" y="13" class="code small" text-anchor="middle">3</text><text x="336" y="61" class="code" style="font-size:24px" text-anchor="middle">5</text><path d="M288 34v36" class="line"/>
+<path d="M193 79h94" stroke="#12685E" stroke-width="3"/>
+<text x="240" y="104" class="label" text-anchor="middle">已选中点</text></g>
+<path d="M848 82v82" stroke="#78A99E" stroke-width="2"/>
+<text x="868" y="99" class="label">提示</text><text x="868" y="130" >中点已经等于 3。</text><text x="868" y="157" >它左边还可能有 3 吗？</text>
+<rect width="1120" height="247" fill="none" class="line"/>
+<path d="M0 266H1120 M0 259v14 M192 259v14 M256 259v14 M816 259v14 M848 259v14 M1088 259v14 M1120 259v14" fill="none" stroke="#87918B"/>
+<text x="96" y="289" class="small code" text-anchor="middle">192</text><text x="224" y="289" class="small code" text-anchor="middle">64</text><text x="536" y="289" class="small code" text-anchor="middle">560</text><text x="832" y="289" class="small code" text-anchor="middle">32</text><text x="968" y="289" class="small code" text-anchor="middle">240</text><text x="1104" y="289" class="small code" text-anchor="middle">32</text>
+</g>
+<text x="32" y="811" class="small">两图均在主动求助之后。青色横线表示用户所选的中点，未标注正误。</text>
+<text x="1152" y="811" class="small" text-anchor="end">构图研究     01 / 03</text>
+</svg>

@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>二分查找 · 窗口研究稿</title>
+<style>
+* { box-sizing:border-box }
+:root { --ink:#272e36; --soft:#616b75; --line:#d9dce0; --blue:#275d91; --paper:#faf8f1; --edge:40px }
+body { margin:0; background:white; color:var(--ink); font:15px/1.6 "Segoe UI","Microsoft YaHei UI",sans-serif; overflow:hidden }
+[hidden] { display:none !important }
+::selection { color:#173551; background:#cfe5fa }
+:focus-visible { outline:2px solid var(--blue); outline-offset:-2px }
+button { font:inherit; background:none; border:none; border-radius:8px; padding:4px 10px; color:inherit; cursor:pointer; transition:background .13s }
+button:hover { background:#2239560d }
+button:active { background:#22395619 }
+button:disabled { color:#868d93; cursor:default; background:none }
+svg { display:block; max-width:100%; height:auto }
+#desk { display:flex; height:100dvh; --book:40% }
+#desk.left { flex-direction:row-reverse }
+main,aside { min-width:0; display:flex; flex-direction:column }
+main { flex:1 }
+aside { flex:0 0 var(--book); background:var(--paper); color:#393932 }
+header { height:var(--edge); flex:none; display:flex; align-items:center; padding:0 8px; gap:3px; font-size:14px; color:#484f57; background:#f5f6f7; border-bottom:1px solid var(--line); user-select:none }
+aside header { background:#f3f1e9; border-color:#dfddd4; padding-left:18px; color:#55544b }
+aside header svg { margin-right:6px }
+#hide { margin-left:auto; width:30px; height:30px; display:grid; place-items:center; padding:0; font:20px/1 "Segoe UI",sans-serif }
+[role=tablist] { display:flex; height:100%; gap:3px; min-width:0; margin-right:auto }
+[role=tab] { border-radius:0; padding:0 15px; border-bottom:2px solid transparent; padding-top:2px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+[role=tab][aria-selected=true] { background:white; border-color:var(--blue); color:#1e4265 }
+#layout { display:flex; align-items:center; gap:7px }
+#notice { font-size:13px; color:var(--blue); white-space:nowrap }
+#menu { position:fixed; z-index:4; padding:5px; min-width:175px; background:white; border:1px solid var(--line); box-shadow:0 6px 18px #1e29351a; border-radius:11px; font-size:14px; max-height:calc(100dvh - 48px); overflow:auto }
+#menu button { display:block; width:100%; text-align:left; padding:6px 12px }
+hr { margin:5px; border:0; border-top:1px solid var(--line) }
+#split { width:12px; margin:0 -6px; cursor:col-resize; touch-action:none; position:relative; z-index:1 }
+#split:after { content:""; position:absolute; top:0; bottom:0; left:5px; width:1px; background:#d6d6cf }
+#split:is(:hover,:focus-visible,.moving):after { background:var(--blue); width:2px }
+#split:focus-visible { outline:0 }
+.scroll { flex:1; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#afb6bc transparent }
+.scroll { container-type:inline-size; margin-inline:6px }
+article { margin:auto; max-width:730px; padding:clamp(30px,7vh,68px) clamp(16px,50cqi - 240px,46px) 36px }
+h1,h2,p,figure { margin:0 }
+h1 { font-weight:500; font-size:20px; line-height:1.65; text-wrap:balance }
+.problem { font-size:16px; margin-top:9px; line-height:1.85 }
+.array { display:grid; grid-template-columns:max-content repeat(4,1fr); text-align:center; align-items:center; margin:30px 0 42px; max-width:492px }
+.array span { font:15px/2.2 Consolas,monospace; color:var(--soft) }
+.array small { text-align:left; color:var(--soft); font-size:13px; padding-right:21px }
+.array b { border:1px solid #b2bdc9; background:#f7f9fc; font:21px/2.35 Cambria,serif }
+.array b+b { border-left:0 }
+label { display:block; font-size:14px; color:var(--blue); margin-bottom:9px }
+textarea { display:block; resize:none; width:100%; min-height:228px; height:40vh; margin:0; border:0; padding:0; background:repeating-linear-gradient(transparent 0 37px,#e2e7ec 37px 38px); color:var(--ink); font:16px/38px "Segoe UI","Microsoft YaHei UI",sans-serif; caret-color:var(--blue) }
+textarea:focus { outline:none }
+article:focus-within label { text-decoration:underline; text-underline-offset:5px }
+aside article { padding-inline:clamp(16px,50cqi - 152px,34px); max-width:540px; font:17px/1.95 "Songti SC","SimSun",serif }
+h2 { font:600 20px/1.65 "Songti SC","SimSun",serif; margin-bottom:16px }
+aside p + p { margin-top:14px }
+i { font:italic 1.08em Cambria,serif }
+figure { padding:26px 0 27px; max-width:350px; margin:auto }
+figcaption { font:13px/1.7 "Microsoft YaHei UI",sans-serif; text-align:center; color:#655f53; margin-top:9px }
+.folio { text-align:center; font:15px Georgia,serif; color:#71695e; margin-top:42px }
+@media(max-width:530px) {
+  header { padding:0 4px; gap:0 }
+  header button,[role=tab] { padding-inline:7px; font-size:13px }
+  article { padding-inline:16px }
+  .array small { padding-right:10px }
+}
+</style>
+<div id="desk">
+<main id="work">
+  <header>
+    <div role="tablist" aria-label="二分查找">
+      <button id="first" role="tab" aria-selected="true" aria-controls="draftA">重复元素</button>
+      <button id="second" role="tab" aria-selected="false" tabindex="-1" aria-controls="draftB">末尾插入</button>
+    </div>
+    <span id="notice" role="status"></span>
+    <button id="read" hidden>看教材</button>
+    <button id="layout" aria-expanded="false" aria-controls="menu">布局<svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+    <div id="menu" hidden>
+      <button id="side">教材移到左侧</button>
+      <button id="wider">加宽教材</button>
+      <button id="thinner">缩窄教材</button>
+      <hr>
+      <button id="save">记住当前布局</button>
+      <button id="restore" disabled>恢复记住的布局</button>
+      <button id="reset">恢复默认布局</button>
+    </div>
+  </header>
+  <div class="scroll" role="tabpanel" id="draftA" aria-labelledby="first">
+    <article>
+      <h1>查找第一个不小于 3 的元素</h1>
+      <p class="problem">从区间 [0, 4) 开始。每次舍弃了哪一段？写下你的理由。</p>
+      <div class="array" aria-label="有序数组，下标从零开始">
+        <small>下标</small><span>0</span><span>1</span><span>2</span><span>3</span>
+        <small>数值</small><b>1</b><b>3</b><b>3</b><b>5</b>
+      </div>
+      <label for="a">我的推演</label>
+      <textarea id="a" spellcheck="false">中点在下标 2，读到的值是 3。
+左边还可能有相同的数，所以</textarea>
+    </article>
+  </div>
+  <div class="scroll" role="tabpanel" id="draftB" aria-labelledby="second" hidden>
+    <article>
+      <h1>把 8 插入数组，保持原来的顺序</h1>
+      <p class="problem">从区间 [0, 4) 开始。最后的插入位置一定有元素吗？</p>
+      <div class="array" aria-label="有序数组，下标从零开始">
+        <small>下标</small><span>0</span><span>1</span><span>2</span><span>3</span>
+        <small>数值</small><b>1</b><b>3</b><b>3</b><b>5</b>
+      </div>
+      <label for="b">我的推演</label>
+      <textarea id="b" spellcheck="false"></textarea>
+    </article>
+  </div>
+</main>
+<div id="split" role="separator" aria-label="教材宽度" aria-orientation="vertical" aria-controls="book" tabindex="0"></div>
+<aside id="book" aria-label="教材">
+  <header>
+    <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 5Q6 2 1 3V16Q6 15 10 18Q14 15 19 16V3Q14 2 10 5V18" stroke="currentColor" stroke-linejoin="round" stroke-width="1.4" fill="none"/></svg>
+    算法笔记　/　第二章
+    <button id="hide" title="收起教材" aria-label="收起教材">×</button>
+  </header>
+  <div class="scroll" tabindex="0">
+    <article>
+      <h2>半开区间</h2>
+      <p>翻到书的第 2 页，读到第 6 页开头就停下。你读过的是第 2、3、4、5 页，一共四页。</p>
+      <p>写成区间就是 [2, 6)。左端算在里面，右端标出停下来的位置。</p>
+      <figure>
+        <svg viewBox="0 0 340 90" role="img" aria-label="数轴上 2 是实心点，6 是空心点，区间长度为 4">
+          <path d="M9 51H331M20 46v10m50-10v10m50-10v10m50-10v10m50-10v10m50-10v10m50-10v10" stroke="#847f75" fill="none"/>
+          <path d="M70 34V24H148M192 24H270V34" stroke="#96542f" fill="none"/>
+          <path d="M70 51H270" stroke="#96542f" stroke-width="2.5"/>
+          <circle cx="70" cy="51" r="5" fill="#96542f"/>
+          <circle cx="270" cy="51" r="5" fill="#faf8f1" stroke="#96542f" stroke-width="2.5"/>
+          <g font-family="Georgia,serif" font-size="16" fill="#49453e" text-anchor="middle">
+            <text x="170" y="29" fill="#884321">4</text>
+            <text x="20" y="78">1</text><text x="70" y="78">2</text><text x="120" y="78">3</text><text x="170" y="78">4</text><text x="220" y="78">5</text><text x="270" y="78">6</text><text x="320" y="78">7</text>
+          </g>
+        </svg>
+        <figcaption>图 2.3　区间 [2, 6) 的长度</figcaption>
+      </figure>
+      <p>一般地，区间 [<i>lo</i>, <i>hi</i>) 里有 <i>hi</i> − <i>lo</i> 个整数下标。两端重合时，区间里就没有要读的元素了。</p>
+      <div class="folio">17</div>
+    </article>
+  </div>
+</aside>
+</div>
+<script>
+const el = id => document.getElementById(id)
+const tabs = [el('first'), el('second')]
+const desk = el('desk'), split = el('split'), book = el('book'), work = el('work')
+const layout = el('layout'), menu = el('menu')
+const defaults = { left:false, open:true, ratio:0.4 }
+const key = 'qtfl-study-06'
+let prefs = { ...defaults }
+let active = 0, reading = false
+const editor = () => el(active ? 'b' : 'a')
+const focusEditor = () => editor().focus({preventScroll:true})
+const narrow = () => desk.clientWidth < 904
+const clamp = width => Math.max(364, Math.min(width, desk.clientWidth - 540))
+function paint() {
+  const small = narrow()
+  const show = small ? reading : prefs.open
+  work.hidden = small && reading
+  book.hidden = !show
+  el('read').hidden = show
+  split.hidden = small || !show
+  desk.classList.toggle('left', prefs.left)
+  el('hide').textContent = small ? '←' : '×'
+  el('hide').title = small ? '回到草稿' : '收起教材'
+  el('hide').setAttribute('aria-label',el('hide').title)
+  el('side').textContent = prefs.left ? '教材移到右侧' : '教材移到左侧'
+  el('restore').disabled = !sessionStorage.getItem(key)
+  const width = Math.round(clamp(desk.clientWidth * prefs.ratio))
+  desk.style.setProperty('--book',small ? '100%' : width + 'px')
+  for (const [name,value] of Object.entries({min:364,max:Math.max(364,desk.clientWidth-540),now:width,text:width+' 像素'}))
+    split.setAttribute('aria-value'+name,value)
+  el('side').disabled = split.hidden
+  el('wider').disabled = split.hidden || width >= desk.clientWidth-540
+  el('thinner').disabled = split.hidden || width <= 364
+}
+function resize(width) {
+  prefs.ratio = clamp(width) / desk.clientWidth
+  paint()
+}
+for (const [index,tab] of tabs.entries()) {
+  tab.onclick = () => {
+    active = index
+    for(const item of tabs) {
+      const on = item === tab
+      item.setAttribute('aria-selected', String(on))
+      item.tabIndex = on ? 0 : -1
+      el(item.getAttribute('aria-controls')).hidden = !on
+    }
+    tab.focus()
+  }
+  tab.onkeydown = e => {
+    if (!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) return
+    e.preventDefault()
+    tabs[e.key === 'Home' ? 0 : e.key === 'End' ? 1 : 1-active].click()
+  }
+}
+el('read').onclick = () => {
+  if (narrow()) reading = true
+  else prefs.open = true
+  paint()
+  book.querySelector('.scroll').focus()
+}
+el('hide').onclick = () => {
+  if (narrow()) reading = false
+  else prefs.open = false
+  paint()
+  focusEditor()
+}
+function closeMenu() {
+  menu.hidden = true
+  layout.setAttribute('aria-expanded','false')
+}
+layout.onclick = () => {
+  if (!menu.hidden) return closeMenu()
+  menu.hidden = false
+  layout.setAttribute('aria-expanded','true')
+  menu.style.top = layout.getBoundingClientRect().bottom + 3 + 'px'
+  menu.style.left = Math.max(4, layout.getBoundingClientRect().right - menu.offsetWidth) + 'px'
+  menu.querySelector('button:enabled').focus()
+}
+document.addEventListener('pointerdown', e => {
+  if (!menu.contains(e.target) && !layout.contains(e.target)) closeMenu()
+})
+document.addEventListener('focusin', e => {
+  if (!menu.contains(e.target) && e.target !== layout) closeMenu()
+})
+document.addEventListener('keydown', e => {
+  if (e.isComposing || e.key !== 'Escape') return
+  if (!menu.hidden) { closeMenu(); layout.focus() }
+  else if (reading || book.contains(e.target)) el('hide').click()
+})
+el('side').onclick = () => prefs.left = !prefs.left
+el('wider').onclick = () => resize(book.offsetWidth + 48)
+el('thinner').onclick = () => resize(book.offsetWidth - 48)
+let noticeTimer
+el('save').onclick = () => {
+  sessionStorage.setItem(key,JSON.stringify(prefs))
+  el('notice').textContent = '已记住'
+  clearTimeout(noticeTimer)
+  noticeTimer = setTimeout(() => el('notice').textContent = '',1600)
+}
+el('restore').onclick = () => prefs = JSON.parse(sessionStorage.getItem(key))
+el('reset').onclick = () => prefs = { ...defaults }
+menu.onclick = e => {
+  if (e.target.tagName !== 'BUTTON') return
+  closeMenu()
+  paint()
+  focusEditor()
+}
+split.onpointerdown = e => {
+  if (e.button !== 0) return
+  split.setPointerCapture(e.pointerId)
+  split.classList.add('moving')
+}
+split.onpointermove = e => {
+  if (split.hasPointerCapture(e.pointerId))
+    resize(prefs.left ? e.clientX : desk.clientWidth-e.clientX)
+}
+split.onlostpointercapture = () => split.classList.remove('moving')
+split.onkeydown = e => {
+  if (!['ArrowLeft','ArrowRight','Home','End','Enter'].includes(e.key)) return
+  e.preventDefault()
+  if (e.key === 'Enter') return el('hide').click()
+  const delta = (e.key === 'ArrowLeft') === prefs.left ? -16 : 16
+  resize(e.key === 'Home' ? 364 : e.key === 'End' ? desk.clientWidth-540 : book.offsetWidth+delta)
+}
+window.onresize = () => {
+  closeMenu()
+  const inBook = book.contains(document.activeElement)
+  if (narrow()) reading = inBook
+  else { if (reading) prefs.open = true; reading = false }
+  paint()
+  if (split.hidden && document.activeElement === split) focusEditor()
+}
+paint()
+</script>
+</html>

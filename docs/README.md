@@ -1,8 +1,22 @@
 # 个人学习系统研究目录
 
-**接着开发**　先看[第十二轮工程基线](engineering-convergence.md)，再看[第十一轮完整案例](integrated-learning.md)。新项目从空库启动，不承接旧客户端、旧数据格式和插件接口。各轮的合成实验用于检查模型与设计，未证明真实教学效果。
+**接着开发**　先看[当前进度](progress.md)和[新工程结构](architecture.md)，再看[第十二轮工程基线](engineering-convergence.md)与[第十一轮完整案例](integrated-learning.md)。新项目从空库启动，不承接旧客户端、旧数据格式和插件接口。各轮的合成实验用于检查模型与设计，未证明真实教学效果。
 
-**回顾讨论**　按下方顺序，从知识图谱、个人学习模型读到十二轮收敛。[原始交接记录](progress.md)保留当时的倒序摘要、Gemini 分工和未决问题。这里收录的是当时保存的文档和演示，未补写聊天逐字稿。
+**回顾讨论**　按下方顺序，从知识图谱、个人学习模型读到十二轮收敛。[原始交接记录](progress-history.md)保留当时的倒序摘要、Gemini 分工和未决问题。这里收录的是当时保存的文档和演示，未补写聊天逐字稿。
+
+## Windows 界面研究
+
+[第一轮 · 阅读、推演与回看](ui-research/round-01.md)　[提示位置](ui-research/composition.svg) · [材料与作答](ui-research/material.svg) · [回放排版和配色](ui-research/type-color.svg)
+
+[第二轮 · 认知心理学与操作连续性](ui-research/round-02.md)　[首答、提示晚到、续写与回放](ui-research/continuity.svg)
+
+[第三轮 · 反馈心理学与学习自主权](ui-research/round-03.md)　[四种帮法、判据更正与 AI 退出实验](ui-research/feedback-cases.md)
+
+[第四轮 · 信任、可解释性与用户控制权](ui-research/round-04.md)　[异议处理、影响范围与信任验证](ui-research/trust-cases.md)
+
+[第五轮 · 信息架构与空间导航](ui-research/round-05.md)　[功能归属与来路图](ui-research/navigation.svg) · [跨页走查与验证](ui-research/navigation-cases.md)
+
+[第六轮 · 桌面窗口与操作方式](ui-research/round-06.md)　[草稿与教材交互稿](ui-research/window-study.html) · [分屏、布局恢复与视觉验证](ui-research/window-cases.md)
 
 ## 最初的设想
 
@@ -41,7 +55,7 @@
 
 ## 历史资料
 
-- [开发路线](roadmap.md) · [旧工程约定](architecture.md) · [题目与作答格式](question-format.md) · [界面规范](ui-guidelines.md)
+- [开发路线](roadmap.md) · [旧工程约定](architecture-legacy.md) · [题目与作答格式](question-format.md) · [界面规范](ui-guidelines.md)
 - [顶栏](archive/ui/windows-titlebar.html) · [侧栏](archive/ui/windows-sidebar.html) · [导航](archive/ui/windows-navigation.html) · [浮窗](archive/ui/windows-panels.html) · [Agent 会话](archive/ui/windows-chat.html)
 - [练习页](archive/ui/windows-practice.html) · [练习排版比较](archive/ui/practice-directions.html) · [桌面](archive/ui/study-desk.html) · [磨砂首页](archive/ui/study-glass.html) · [细节调整](archive/ui/study-glass-detail.html) · [首页](archive/ui/study-home.html)
 
