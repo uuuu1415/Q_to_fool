@@ -1,0 +1,133 @@
+<div class="viz-carousel" id="practice-directions" aria-label="Windows 练习页设计" data-previous-label="上一版" data-next-label="下一版">
+ <section data-variant="纸质试卷" aria-label="纸质试卷"><div class="exam paper" id="paper-preview" aria-label="纸质试卷"></div></section>
+ <section data-variant="桌面工作台" aria-label="桌面工作台" hidden><div class="exam studio" id="studio-preview" aria-label="桌面工作台"></div></section>
+ <section data-variant="深色分栏" aria-label="深色分栏" hidden><div class="exam night" id="night-preview" aria-label="深色分栏"></div></section>
+</div>
+<style>
+#practice-directions .exam{container-type:inline-size;border-radius:12px;overflow:hidden;border:1px solid var(--edge);font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);--fs:22px;--good:light-dark(#167451,#72d4ab);--bad:light-dark(#ac3822,#ff9785)}
+#practice-directions .exam *{box-sizing:border-box}
+#practice-directions .exam button{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;color:inherit;background:none;border:none;padding:7px 10px;min-height:40px;border-radius:6px;cursor:pointer}
+#practice-directions .exam button:disabled{cursor:default}
+#practice-directions .exam button:enabled:hover{background:var(--tint);color:var(--accent)}
+#practice-directions .exam button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#practice-directions .exam .line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#practice-directions .exam .apart{justify-content:space-between}
+#practice-directions .exam .shell{min-height:548px;display:flex;flex-direction:column}
+#practice-directions .exam .mini{font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;color:var(--dim)}
+#practice-directions .exam .save{font-size:14px}
+#practice-directions .exam .save[aria-pressed=true]{color:var(--accent)}
+#practice-directions .exam h2{color:inherit;font-size:var(--fs);letter-spacing:.01em;line-height:1.62;font-weight:600;margin:0}
+#practice-directions .exam .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#practice-directions .exam .figure svg{display:block;width:100%;max-width:422px;margin:auto}
+#practice-directions .exam .figure{margin:24px 0;color:var(--accent)}
+#practice-directions .exam .option{position:relative;font-size:18px;min-height:48px}
+#practice-directions .exam .option .code{font:600 14px/1 "Segoe UI",sans-serif}
+#practice-directions .exam .option.chosen{color:var(--accent)}
+#practice-directions .exam .option.yes{color:var(--good)}
+#practice-directions .exam .option.no{color:var(--bad)}
+#practice-directions .exam .note{font-size:15px;line-height:1.7;margin:15px 0 0}
+#practice-directions .exam .note b{margin-right:10px}
+#practice-directions .exam .actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:auto;padding-top:22px}
+#practice-directions .exam .actions button:disabled{opacity:.48}
+#practice-directions .exam .submit{padding:11px 24px;font-weight:600;min-height:44px;background:var(--accent);color:var(--on);margin-left:auto}
+#practice-directions .exam .submit:hover:enabled{background:color-mix(in srgb,var(--accent) 87%,var(--ink));color:var(--on)}
+#practice-directions .exam .move{color:var(--dim);font-size:15px}
+#practice-directions .paper{--bg:light-dark(#fbf8f0,#262320);--ink:light-dark(#312a23,#faf4df);--dim:light-dark(#766953,#c1b7a0);--edge:light-dark(#d6cbb5,#5a5145);--accent:light-dark(#a23d29,#ffac88);--on:var(--bg);--tint:light-dark(#f4e9dc,#403129);--song:"Songti SC","SimSun","Noto Serif SC",serif}
+#practice-directions .paper .shell{padding:0 6cqw 22px}
+#practice-directions .paper .head{min-height:73px;border-bottom:3px double var(--ink);padding:10px 0;flex-wrap:wrap}
+#practice-directions .paper .brand{font:700 21px var(--song);letter-spacing:.12em}
+#practice-directions .paper .seal{display:grid;place-items:center;font:italic bold 22px Georgia;color:var(--on);background:var(--accent);border-radius:3px;width:32px;height:32px}
+#practice-directions .paper .head .mini{letter-spacing:.07em}
+#practice-directions .paper .text{padding:31px 3cqw 20px}
+#practice-directions .paper .label{font:600 15px var(--song);color:var(--accent);letter-spacing:.12em}
+#practice-directions .paper .label em{font:italic 31px Georgia;letter-spacing:0;margin-right:12px}
+#practice-directions .paper h2{font-family:var(--song);line-height:1.75;margin:12px 0;font-weight:700}
+#practice-directions .paper .figure{margin:18px 0 24px}
+#practice-directions .paper .choices{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#practice-directions .paper .option{gap:15px;font:24px Georgia;padding:6px;border-radius:1px}
+#practice-directions .paper .option .code{font:italic 19px Georgia;position:relative}
+#practice-directions .paper .option[aria-pressed=true] .code:before{content:"";position:absolute;inset:-6px -11px;border:2px solid;border-radius:58% 43% 57% 39%;transform:rotate(-14deg)}
+#practice-directions .paper .actions{border-top:1px solid var(--edge);padding-top:17px}
+#practice-directions .paper .submit{border-radius:3px;letter-spacing:.13em}
+#practice-directions .paper .pagination{font:italic 17px Georgia;color:var(--dim)}
+#practice-directions .studio{--bg:light-dark(#fff,#1d2524);--rail:light-dark(#f0f4f2,#15201e);--ink:light-dark(#182d2b,#edf7f5);--dim:light-dark(#506864,#b2c3be);--edge:light-dark(#d5e1dc,#364742);--accent:light-dark(#056651,#89e2c5);--tint:light-dark(#d8eee5,#22483d);--on:var(--bg)}
+#practice-directions .studio .shell{display:grid;grid-template-columns:clamp(187px,24cqw,245px) minmax(0,1fr)}
+#practice-directions .studio .side{padding:24px 14px 18px;background:var(--rail);border-right:1px solid var(--edge);display:flex;flex-direction:column}
+#practice-directions .studio .book{margin:0 8px 28px;font-weight:650;font-size:19px}
+#practice-directions .studio .book svg{color:var(--accent)}
+#practice-directions .studio .cap{margin:0 8px 9px;font-size:14px;color:var(--dim)}
+#practice-directions .studio .topic{width:100%;justify-content:flex-start;font-size:14px;gap:9px;margin:1px 0;min-height:41px}
+#practice-directions .studio .topic span{font:13px Consolas,monospace}
+#practice-directions .studio .topic b{margin-left:auto}
+#practice-directions .studio .topic[aria-current=true]{background:var(--tint);color:var(--accent);font-weight:600}
+#practice-directions .studio .track{height:5px;border-radius:4px;background:var(--edge);margin:9px 0}
+#practice-directions .studio .track div{background:var(--accent);height:100%;border-radius:4px}
+#practice-directions .studio .progresslabel{margin-top:auto;padding:15px 8px 0}
+#practice-directions .studio .core{padding:16px 4cqw 24px;display:flex;flex-direction:column}
+#practice-directions .studio .head{padding-bottom:12px;border-bottom:1px solid var(--edge);margin-bottom:23px}
+#practice-directions .studio .kind{font-size:14px;color:var(--accent);font-weight:600;margin-bottom:6px}
+#practice-directions .studio .figure{margin:17px 0;padding:10px;background:var(--rail);border-radius:8px}
+#practice-directions .studio .figure svg{max-width:352px}
+#practice-directions .studio .choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#practice-directions .studio .option{border:1px solid var(--edge);justify-content:start;gap:13px;min-height:58px;padding:10px 14px;border-radius:9px}
+#practice-directions .studio .chosen{border-color:currentColor;background:var(--tint)}
+#practice-directions .studio .option .code{background:var(--rail);padding:7px 9px;border-radius:6px}
+#practice-directions .studio .option.chosen .code{background:var(--accent);color:var(--on)}
+#practice-directions .studio .option .flag{margin-left:auto;font-size:16px}
+#practice-directions .studio .actions{gap:4px}
+#practice-directions .night{--bg:light-dark(#191922,#14141c);--panel:light-dark(#23232e,#20202b);--ink:#f7f6ff;--dim:#bdbdcc;--edge:#3b3b4a;--accent:#e3f68d;--on:#202518;--tint:#32362c;--good:#b5ee9a;--bad:#ffa693}
+#practice-directions .night .shell{display:grid;grid-template-rows:auto 1fr auto}
+#practice-directions .night .head{padding:14px 3cqw;border-bottom:1px solid var(--edge)}
+#practice-directions .night .brand{font-size:16px;font-weight:600}
+#practice-directions .night .brand svg{color:var(--accent)}
+#practice-directions .night .body{display:grid;grid-template-columns:58% 42%}
+#practice-directions .night .source{padding:40px 4cqw 25px;display:flex;flex-direction:column}
+#practice-directions .night .serial{font:500 15px/1.4 Consolas,monospace;letter-spacing:.08em;color:var(--accent);margin-bottom:21px}
+#practice-directions .night .figure{margin:auto 0;padding:22px 0 0}
+#practice-directions .night .picks{background:var(--panel);padding:35px 3.4cqw 25px;border-left:1px solid var(--edge);display:flex;flex-direction:column}
+#practice-directions .night .choices{margin:15px 0 0}
+#practice-directions .night .option{width:100%;gap:18px;border-radius:0;justify-content:start;border-bottom:1px solid var(--edge);min-height:56px;font-size:21px}
+#practice-directions .night .option .code{font:15px Consolas,monospace}
+#practice-directions .night .option .dot{border:1.5px solid var(--dim);border-radius:50%;width:18px;height:18px;margin-left:auto}
+#practice-directions .night .chosen .dot{border:5px solid currentColor;background:var(--on)}
+#practice-directions .night .submit{width:100%;border-radius:24px}
+#practice-directions .night .foot{padding:14px 3cqw;border-top:1px solid var(--edge);gap:6px}
+#practice-directions .night .jump{color:var(--dim);min-width:37px;padding:7px 5px;font:15px Consolas,monospace;position:relative}
+#practice-directions .night .jump[aria-current=true]{background:var(--accent);color:var(--on);font-weight:700}
+#practice-directions .night .jump small{position:absolute;bottom:0;font-size:11px}
+#practice-directions .night .jump:not([aria-current=true]) small{color:var(--good)}
+#practice-directions .night .jump.wrong:not([aria-current=true]) small{color:var(--bad)}
+@container(max-width:690px){
+ #practice-directions .studio .shell{grid-template-columns:1fr}
+ #practice-directions .studio .side{display:grid;grid-template-columns:repeat(8,1fr);padding:9px 12px;border:0}
+ #practice-directions .studio .side .book{grid-column:1/-1;margin:3px 4px 8px;font-size:17px}
+ #practice-directions .studio .topic{justify-content:center;padding:0;gap:0}
+ #practice-directions .studio .topic i,#practice-directions .studio .topic b,#practice-directions .studio .side .cap,#practice-directions .studio .progresslabel{display:none}
+ #practice-directions .night .body{grid-template-columns:1fr}
+ #practice-directions .night .source{padding:19px 5cqw 16px}
+ #practice-directions .night .serial{margin-bottom:8px}
+ #practice-directions .night .figure{padding-top:6px}
+ #practice-directions .night .figure svg{max-width:320px}
+ #practice-directions .night .picks{padding:18px 5cqw;border:0}
+ #practice-directions .night .choices{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;margin-top:4px}
+ #practice-directions .night .foot{justify-content:center;gap:4px}
+ #practice-directions .night .nums{order:-1;width:100%;justify-content:center;gap:3px}
+ #practice-directions .night .nums .jump{min-width:29px}
+ #practice-directions .paper .choices{grid-template-columns:1fr 1fr}
+ #practice-directions .paper .text{padding:20px 0}
+ #practice-directions .paper .head .mini,#practice-directions .night .brand .mini{display:none}
+ #practice-directions .exam .shell{min-height:610px}
+}
+@container(max-width:450px){
+ #practice-directions .exam .option{gap:9px}
+ #practice-directions .exam .actions button{padding:8px 10px}
+ #practice-directions .paper .pagination{display:none}
+ #practice-directions .exam .actions{gap:4px}
+ #practice-directions .exam .move svg{display:none}
+ #practice-directions .studio .option{padding:7px}
+ #practice-directions .studio .side{grid-template-columns:repeat(4,1fr)}
+ #practice-directions .night .nums{display:grid;grid-template-columns:repeat(4,1fr)}
+ #practice-directions .night .option{gap:8px}
+}
+@media(pointer:coarse){#practice-directions .exam button{min-height:44px}}
+</style>

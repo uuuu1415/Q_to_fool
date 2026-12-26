@@ -1,0 +1,61 @@
+<div id="advice-eight">
+  <h3>100 道二选一题 · 30 次人机分歧</h3>
+  <div class="viz-row text-small">
+    <span>人独立答对 72 题</span><span>AI 独立答对 78 题</span><span>共同答错 10 题</span>
+  </div>
+  <hr>
+  <div class="viz-controls">
+    <label class="form-label">分歧时采纳 AI <output class="tabular-nums" id="a8count"></output>
+      <input id="a8n" class="form-range" type="range" min="0" max="30" value="15">
+    </label>
+    <label class="form-label">其中成功纠错 <output class="tabular-nums" id="a8hits"></output>
+      <input id="a8k" class="form-range" type="range" min="3" max="15" value="12">
+    </label>
+  </div>
+  <table class="table table-sm">
+    <thead><tr><th>分歧来源</th><th class="text-end">听 AI</th><th class="text-end">保留原答</th></tr></thead>
+    <tbody>
+      <tr><td>只有 AI 对 · 18 题</td><td class="text-end" id="a8fix"></td><td class="text-end" id="a8miss"></td></tr>
+      <tr><td>只有人对 · 12 题</td><td class="text-end" id="a8harm"></td><td class="text-end" id="a8keep"></td></tr>
+    </tbody>
+  </table>
+  <div class="viz-row tabular-nums" aria-live="polite">
+    <strong id="a8final"></strong><span id="a8person"></span><span id="a8machine"></span>
+  </div>
+  <div id="a8bounds" class="text-small tabular-nums"></div>
+</div>
+<script>
+(()=>{
+ const root=document.getElementById("advice-eight")
+ const get=id=>root.querySelector("#a8"+id)
+ const N=get("n"),K=get("k")
+ const show=(key,value)=>get(key).textContent=value
+ const diff=n=>n===0?"持平":(n>0?"多 ":"少 ")+Math.abs(n)+" 题"
+ function render(count,correct){
+   const n=Number.isInteger(count)&&count>=0&&count<=30?count:15
+   const lo=Math.max(0,n-12),hi=Math.min(n,18)
+   const k=Math.max(lo,Math.min(hi,Number.isInteger(correct)?correct:12))
+   N.value=n
+   K.min=lo
+   K.max=hi
+   K.value=k
+   K.disabled=lo===hi
+   const lost=n-k,score=72+k-lost
+   show("count",n+" 次")
+   show("hits",k+" 次")
+   show("fix",k+" 题改对")
+   show("miss",(18-k)+" 题仍错")
+   show("harm",lost+" 题改错")
+   show("keep",(12-lost)+" 题答对")
+   show("final","协作答对 "+score+" 题")
+   show("person","比独立作答"+diff(score-72))
+   show("machine","比 AI "+diff(score-78))
+   show("bounds","固定采纳 "+n+" 次 · 可答对 "+(lo===hi?score:(72+2*lo-n)+" 至 "+(72+2*hi-n))+" 题")
+ }
+ const restore=s=>{const m=s?.modelContent??s;render(m?.accepted,m?.corrected)}
+ root.addEventListener("input",()=>render(+N.value,+K.value))
+ root.addEventListener("change",()=>window.openai?.setWidgetState?.({modelContent:{accepted:+N.value,corrected:+K.value},privateContent:null}).catch(()=>{}))
+ window.addEventListener("openai:set_globals",e=>{if(e.detail?.globals&&"widgetState" in e.detail.globals)restore(e.detail.globals.widgetState)})
+ restore(window.openai?.widgetState)
+})()
+</script>

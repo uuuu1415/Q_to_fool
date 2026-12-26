@@ -1,0 +1,55 @@
+<section id="source-dependence">
+  <h3>三份支持，一份反对</h3>
+  <div class="text-small text-muted">假设模型 · 先验 50% · 报告 D 独立</div>
+  <div class="viz-controls">
+    <label class="form-label">B、C 各自直接转引 A 的概率　<output class="tabular-nums" id="sd-value"></output>
+      <input class="form-range" type="range" min="0" max="100" value="50" id="sd-copy">
+    </label>
+  </div>
+  <div class="viz-row">
+    <button type="button" class="btn" id="sd-independent">三份独立</button>
+    <button type="button" class="btn" id="sd-mixed">各一半可能</button>
+    <button type="button" class="btn" id="sd-same">同一来源</button>
+  </div>
+  <table class="table table-sm tabular-nums">
+    <thead><tr><th>依次读到</th><th class="text-end">赔率乘数</th><th class="text-end">主张成立的概率</th></tr></thead>
+    <tbody id="sd-steps"></tbody>
+  </table>
+  <div id="sd-summary" class="tabular-nums" aria-live="polite"></div>
+  <div class="text-small text-muted">独立正报告的似然比为 4，反报告为 1/9。</div>
+</section>
+<script>
+(()=>{
+ const root=document.getElementById('source-dependence')
+ const el=k=>root.querySelector('#sd-'+k)
+ const field=el('copy')
+ const presets=[['independent',0],['mixed',50],['same',100]]
+ const percent=p=>(100*p).toFixed(1)+'%'
+ function draw(n,save){
+   field.value=n
+   el('value').value=n+'%'
+   for(const [key,v] of presets)el(key).setAttribute('aria-pressed',String(v===n))
+   const c=n/100
+   const lr=(c+(1-c)*.8)/(c+(1-c)*.2)
+   let odds=1
+   el('steps').innerHTML=[4,lr,lr,1/9].map((r,i)=>{
+     odds*=r
+     const label=['A 支持','B 支持','C 支持','D 反对'][i]
+     return '<tr><td>'+label+'</td><td class="text-end">× '+(i===3?'1/9':Number(r.toFixed(3)))+'</td><td class="text-end">'+percent(odds/(1+odds))+'</td></tr>'
+   }).join('')
+   el('summary').textContent='综合判断　'+percent(odds/(1+odds))+'　·　'+(n===50?'正反证据恰好抵消':n<50?'更支持该主张':'更支持相反结论')
+   if(save)window.openai?.setWidgetState?.({modelContent:{copy:n},privateContent:null}).catch(()=>{})
+ }
+ function restore(s){
+   const v=(s?.modelContent??s)?.copy
+   draw(Number.isInteger(v)&&v>=0&&v<=100?v:50,false)
+ }
+ field.addEventListener('input',()=>draw(Number(field.value),true))
+ for(const [key,v] of presets)el(key).addEventListener('click',()=>draw(v,true))
+ window.addEventListener('openai:set_globals',event=>{
+   const g=event.detail?.globals
+   if(g&&'widgetState' in g)restore(g.widgetState)
+ })
+ restore(window.openai?.widgetState)
+})()
+</script>

@@ -1,0 +1,97 @@
+<section id="hypothesis-test">
+  <h3>新计时器 · 先预测，再测量</h3>
+  <div class="text-small text-muted">三段各 4 分钟，互不重叠 · 整分钟精确读数</div>
+  <div class="viz-controls">
+    <label class="form-label">第一处空档　<output class="tabular-nums"></output>
+      <input class="form-range" type="range" name="a" min="1" max="4" value="1">
+    </label>
+    <label class="form-label">第二处空档　<output class="tabular-nums"></output>
+      <input class="form-range" type="range" name="b" min="1" max="4" value="2">
+    </label>
+  </div>
+  <div class="viz-controls">
+    <label class="form-label">我的预测（分钟）
+      <select class="form-select" id="ht-pred"></select>
+    </label>
+    <button type="button" class="btn btn-primary" id="ht-run">锁定预测并读取</button>
+    <button type="button" class="btn" id="ht-swap">交换空档</button>
+  </div>
+  <div id="ht-note" aria-live="polite"></div>
+  <table class="table table-sm tabular-nums">
+    <thead><tr><th>空档顺序</th><th class="text-end">预测</th><th class="text-end">读数</th><th>符合的假设</th></tr></thead>
+    <tbody id="ht-data"></tbody>
+  </table>
+  <div id="ht-status" aria-live="polite"></div>
+  <div class="viz-row">
+    <button type="button" class="btn btn-ghost" id="ht-hint" aria-expanded="false" aria-controls="ht-details">比较三种预测</button>
+    <button type="button" class="btn btn-ghost" id="ht-clear">新一轮实验</button>
+  </div>
+  <div id="ht-details" hidden></div>
+</section>
+<script>
+(()=>{
+ const root=document.getElementById('hypothesis-test')
+ const el=k=>root.querySelector('#ht-'+k)
+ const inputs=Array.from(root.querySelectorAll('input'))
+ const labels=Array.from(root.querySelectorAll('output'))
+ const validGap=x=>Number.isInteger(x)&&x>0&&x<=4
+ const values=(a,b)=>[12+Number(a===1)+Number(b===1),12+(a<=2?a:0)+(b<=2?b:0),12+(a+b<=2?a+b:0)]
+ const read=(a,b)=>12+Number(a===1)
+ const names=['甲','乙','丙']
+ let log=[],hint=false
+ const pair=()=>inputs.map(f=>Number(f.value))
+ function save(){
+   const modelContent={trials:log}
+   window.openai?.setWidgetState?.({modelContent,privateContent:{pair:pair(),hint}}).catch(()=>{})
+ }
+ function draw(){
+   const [a,b]=pair()
+   labels[0].value=a+' 分钟'
+   labels[1].value=b+' 分钟'
+   el('pred').innerHTML='<option value="">选择读数</option>'+Array.from({length:a+b+1},(_,i)=>'<option>'+(12+i)+'</option>').join('')+'<option value="0">暂时无法预测</option>'
+   const seen=log.some(r=>r.a===a&&r.b===b)
+   el('run').disabled=true
+   el('pred').disabled=seen
+   el('swap').disabled=a===b
+   el('note').textContent=seen?'这组已有记录，可更改空档。':''
+   el('data').innerHTML=log.slice(-5).reverse().map(r=>{
+     const y=read(r.a,r.b)
+     const fits=names.filter((_,i)=>values(r.a,r.b)[i]===y)
+     return '<tr><td>'+r.a+' → '+r.b+'</td><td class="text-end">'+(r.p||'待定')+'</td><td class="text-end">'+y+'</td><td>'+(fits.join('、')||'都不符合')+'</td></tr>'
+   }).join('')
+   const remain=names.filter((_,i)=>log.every(r=>values(r.a,r.b)[i]===read(r.a,r.b)))
+   el('status').textContent=(log.length>5?'近 5 组 / 共 '+log.length+' 组　':'')+(remain.length?'符合全部记录的候选　'+remain.join('、'):'甲、乙、丙均无法解释全部记录。')
+   el('details').hidden=!hint
+   el('hint').textContent=hint?'收起预测':'比较三种预测'
+   el('hint').setAttribute('aria-expanded',String(hint))
+   el('details').textContent=values(a,b).map((v,i)=>names[i]+' '+v+' 分钟').join('　')
+ }
+ function restore(s){
+   const p=s?.privateContent
+   const t=s?.modelContent?.trials
+   log=Array.isArray(t)?t.filter(r=>validGap(r?.a)&&validGap(r?.b)&&Number.isInteger(r?.p)&&(r.p===0||(r.p>=12&&r.p<=12+r.a+r.b))).slice(0,16):[]
+   hint=p?.hint===true
+   inputs.forEach((f,i)=>{const v=p?.pair?.[i];f.value=validGap(v)?v:f.defaultValue})
+   draw()
+ }
+ for(const f of inputs)f.addEventListener('input',()=>{draw();save()})
+ el('pred').addEventListener('change',()=>{el('run').disabled=el('pred').value===''})
+ el('run').addEventListener('click',()=>{
+   const [a,b]=pair()
+   log.push({a,b,p:Number(el('pred').value)})
+   draw();save()
+ })
+ el('swap').addEventListener('click',()=>{
+   const [a,b]=pair();inputs[0].value=b;inputs[1].value=a;draw();save()
+ })
+ el('hint').addEventListener('click',()=>{
+   const v=el('pred').value;hint=!hint;draw();el('pred').value=v;el('run').disabled=!v;save()
+ })
+ el('clear').addEventListener('click',()=>{restore(null);save()})
+ window.addEventListener('openai:set_globals',e=>{
+   const g=e.detail?.globals
+   if(g&&'widgetState' in g)restore(g.widgetState)
+ })
+ restore(window.openai?.widgetState)
+})()
+</script>

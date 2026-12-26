@@ -1,0 +1,76 @@
+<div id="probe-evsi">
+  <h3>追问对 7 天后新题正确率的净影响</h3>
+  <div class="text-small text-muted">模拟 · 与直接选最优练法相比，单位为百分点</div>
+  <div id="probe-plot" data-visualize-await-ready></div>
+  <div aria-live="polite" class="tabular-nums" id="probe-choice"></div>
+  <hr>
+  <label class="form-label">当前规则混淆概率　<output class="tabular-nums"></output>
+    <input class="form-range" type="range" name="prior" min="0" max="100" value="60">
+  </label>
+  <div class="viz-controls">
+    <label class="form-label">追问辨别准确率　<output class="tabular-nums"></output>
+      <input class="form-range" type="range" name="accuracy" min="50" max="100" value="80">
+    </label>
+    <label class="form-label">追问耗时　<output class="tabular-nums"></output>
+      <input class="form-range" type="range" name="seconds" min="0" max="120" step="5" value="30">
+    </label>
+  </div>
+  <div class="text-muted text-small">假设两类错因的辨别准确率相同，每占用 10 秒训练时间，复测正确率降低 1 个百分点。</div>
+</div>
+<script type="module">
+import * as Plot from "https://persistent.oaistatic.com/plugins/visualize/charts/1.13.7/plot.js"
+const root=document.getElementById('probe-evsi')
+const fields=[...root.querySelectorAll('input')]
+const out=root.querySelectorAll('output')
+let view
+function draw(){
+  const [prior,accuracy,seconds]=fields.map((el,i)=>{
+    out[i].value=el.value+(i===2?' 秒':'%')
+    return Number(el.value)
+  })
+  const r=accuracy/100
+  const best=(a,b)=>Math.max(.8*a+.4*b,.5*a+.9*b)
+  const rows=Array.from({length:201},(_,i)=>{
+    const p=i/2,b=100-p
+    const direct=best(p,b)
+    const test=best(p*r,b*(1-r))+best(p*(1-r),b*r)-seconds/10
+    return {p,net:+(test-direct).toFixed(4),direct,test}
+  })
+  const point=rows[prior*2]
+  const choice=point.net>0?'先追问':prior>=62.5?'直接练规则对比':'直接练队列推演'
+  const sign=point.net>0?'+':''
+  root.querySelector('#probe-choice').textContent=choice+'　·　追问净收益 '+sign+point.net.toFixed(2)+' 个百分点　｜　直接练 '+point.direct.toFixed(1)+'%　追问后练 '+point.test.toFixed(1)+'%'
+  const options={
+    height:245,marginLeft:37,marginRight:18,
+    x:{label:'规则混淆概率',ticks:5,tickFormat:d=>d+'%',domain:[0,100]},
+    y:{label:null,ticks:5,grid:true,domain:[-13,20],tickFormat:d=>d>0?'+'+d:d},
+    marks:[
+      Plot.areaY(rows,{x:'p',y:d=>Math.max(d.net,0),fill:'var(--green)',fillOpacity:.16,curve:'linear'}),
+      Plot.ruleY([0],{strokeOpacity:.6}),
+      Plot.lineY(rows,{x:'p',y:'net',stroke:'var(--viz-series-1)',tip:true,channels:{'混淆概率 (%)':'p','净收益':d=>d.net.toFixed(2)},format:{x:false,y:false}}),
+      Plot.ruleX([prior],{strokeDasharray:'4 4',strokeOpacity:.6}),
+      Plot.dot([point],{x:'p',y:'net',r:5,fill:'var(--viz-series-1)'}),
+      Plot.text([point],{x:'p',y:'net',text:()=>sign+point.net.toFixed(2),dx:prior>80?-9:9,dy:point.net>16?13:-10,textAnchor:prior>80?'end':'start'})
+    ]
+  }
+  if(view)view.update(options)
+  else view=Plot.mount(document.getElementById('probe-plot'),options)
+}
+function restore(state){
+  const data=state?.modelContent??state
+  for(const field of fields){
+    const v=data?.[field.name]
+    field.value=Number.isFinite(v)&&v>=+field.min&&v<=+field.max?String(v):field.defaultValue
+  }
+  draw()
+}
+root.addEventListener('input',draw)
+root.addEventListener('change',()=>{
+  const modelContent=Object.fromEntries(fields.map(el=>[el.name,+el.value]))
+  window.openai?.setWidgetState?.({modelContent,privateContent:null}).catch(()=>{})
+})
+window.addEventListener('openai:set_globals',e=>{
+  if(e.detail?.globals?.widgetState)restore(e.detail.globals.widgetState)
+})
+restore(window.openai?.widgetState)
+</script>

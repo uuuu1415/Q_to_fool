@@ -1,0 +1,206 @@
+<div id="qt-practice" aria-label="Windows 刷题页">
+<style>
+#qt-practice{--paper:light-dark(#fff,#1c2027);--ink:light-dark(#192737,#eef4fa);--sub:light-dark(#536578,#b5c1cb);--line:light-dark(#dce3e9,#39444e);--soft:light-dark(#f4f7fa,#242b34);--brand:light-dark(#2756cd,#99baff);--wash:light-dark(#edf3ff,#243555);--right:light-dark(#00745c,#69dfbe);--wrong:light-dark(#b43c28,#ffab96);--sz:20px;container-type:inline-size;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:14px;overflow:hidden;font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+#qt-practice *{box-sizing:border-box}
+#qt-practice [hidden]{display:none}
+#qt-practice button{font:inherit;color:inherit;line-height:1.4;background:transparent;border:1px solid transparent;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 13px;min-height:39px;cursor:pointer}
+#qt-practice button:hover:enabled{background:var(--wash);color:var(--brand)}
+#qt-practice button:disabled{cursor:default}
+#qt-practice .qh,#qt-practice .flex{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#qt-practice .qh{padding:14px 24px;border-bottom:1px solid var(--line);gap:25px}
+#qt-practice .logo{font:650 19px "Segoe UI",sans-serif;letter-spacing:-.6px;gap:9px}
+#qt-practice .logo svg{color:var(--brand)}
+#qt-practice .modes{gap:3px}
+#qt-practice .modes button[aria-pressed=true],#qt-practice #qt-star[aria-pressed=true]{color:var(--brand);background:var(--wash);font-weight:600}
+#qt-practice .body{display:grid;grid-template-columns:minmax(0,1fr) 258px}
+#qt-practice .sheet{padding:26px clamp(22px,4cqw,45px) 28px;min-width:0}
+#qt-practice .rail{background:var(--soft);border-left:1px solid var(--line);padding:28px 21px}
+#qt-practice .split{justify-content:space-between}
+#qt-practice .meta{color:var(--sub);font-size:14px}
+#qt-practice #qt-star{padding:6px 8px}
+#qt-practice .type{font-size:14px;color:var(--brand);font-weight:600}
+#qt-practice h2{color:inherit;font-size:var(--sz);line-height:1.6;font-weight:600;margin:9px 0 17px;letter-spacing:0}
+#qt-practice .figure{background:var(--soft);border-radius:10px;display:flex;justify-content:center;color:var(--brand);padding:12px 4px;margin-bottom:20px}
+#qt-practice .figure svg{width:100%;height:68px;max-width:425px;display:block}
+#qt-practice .answers{display:grid;gap:10px}
+#qt-practice .opt{width:100%;text-align:left;justify-content:start;gap:14px;border:1px solid var(--line);padding:11px 15px;min-height:53px;font-size:calc(var(--sz) - 3px)}
+#qt-practice .letter{display:grid;place-items:center;font:600 15px "Segoe UI",sans-serif;background:var(--soft);border-radius:7px;width:29px;height:29px;flex:none}
+#qt-practice .opt[aria-pressed=true]{border-color:var(--brand);background:var(--wash)}
+#qt-practice .opt[aria-pressed=true] .letter,#qt-practice .main{background:var(--brand);color:var(--paper)}
+#qt-practice .main:enabled:hover{color:var(--paper);background:color-mix(in srgb,var(--brand) 84%,var(--ink))}
+#qt-practice .opt.good,#qt-practice .opt.bad{color:var(--state);background:color-mix(in srgb,var(--state) 7%,var(--paper));border-color:var(--state)}
+#qt-practice .good{--state:var(--right)}
+#qt-practice .bad{--state:var(--wrong)}
+#qt-practice .mark{margin-left:auto;font-size:14px;flex:none}
+#qt-practice .footer{margin-top:23px;gap:8px}
+#qt-practice .footer button{border-color:var(--line);padding:10px 18px}
+#qt-practice .footer button:disabled{opacity:.45}
+#qt-practice .footer .main{margin-left:auto;border-color:transparent}
+#qt-practice #qt-result{margin-top:18px;border-left:3px solid var(--state);padding-left:14px;font-size:16px;line-height:1.7}
+#qt-practice #qt-result strong{display:block;color:var(--state);font-size:15px;margin-bottom:3px}
+#qt-practice .progress-area{gap:16px;margin-bottom:26px}
+#qt-practice .ring{position:relative;color:var(--brand);width:76px;height:76px}
+#qt-practice .ring b{position:absolute;inset:0;display:grid;place-items:center;font:600 18px "Segoe UI",sans-serif;color:var(--ink)}
+#qt-practice h3{font-size:16px;color:inherit;font-weight:600;margin:0 0 3px}
+#qt-practice .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:15px 0 17px}
+#qt-practice .tile{position:relative;background:var(--paper);min-height:44px;padding:5px;border-color:var(--line);font-weight:500;font-size:16px}
+#qt-practice .tile.good,#qt-practice .tile.bad{background:color-mix(in srgb,var(--state) 10%,var(--paper));color:var(--state);border-color:transparent}
+#qt-practice .tile[aria-current=true]{box-shadow:0 0 0 2px var(--brand);font-weight:700}
+#qt-practice .tile small{position:absolute;right:2px;bottom:1px;font-size:12px;line-height:1}
+#qt-practice .stats{gap:12px;font-size:14px;margin-bottom:14px}
+#qt-practice .stats span{color:var(--state)}
+#qt-practice .divider{height:1px;background:var(--line);margin:22px 0}
+#qt-practice .empty{padding:20px 0;color:var(--sub)}
+@container(max-width:760px){#qt-practice .body{grid-template-columns:1fr}#qt-practice .rail{border:0;border-top:1px solid var(--line);padding:20px 24px}#qt-practice .grid{grid-template-columns:repeat(auto-fit,minmax(45px,1fr))}#qt-practice .progress-area{margin-bottom:15px}#qt-practice .divider{display:none}#qt-practice .qh{gap:12px;padding:12px 20px}}
+@container(max-width:520px){#qt-practice .sheet,#qt-practice .rail{padding:17px 15px}#qt-practice .qh{padding:15px;gap:10px}#qt-practice .modes{width:100%}#qt-practice .modes button{padding:7px 11px}#qt-practice .footer button{padding:9px 12px}#qt-practice .opt{padding:10px;gap:9px}#qt-practice .grid{grid-template-columns:repeat(4,1fr)}#qt-practice .opt .mark{font-size:12px}#qt-practice .figure svg{height:58px}}
+@media(pointer:coarse){#qt-practice button{min-height:44px}}
+</style>
+<div class="qh">
+  <div class="logo flex"><svg width="33" height="33" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="currentColor"/><g stroke="var(--paper)" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="17" cy="17" r="10"/><path d="m13 17 3 3 5-6m1 9 6 6"/></g></svg>Q_to_fool</div>
+  <nav class="flex modes" aria-label="练习范围"><button>章节练习</button><button>错题本</button><button>我的收藏</button></nav>
+</div>
+<div class="body">
+  <div class="sheet">
+    <div class="flex split meta">
+      <div class="flex">数据结构 <span aria-hidden="true">›</span> 栈与队列</div>
+      <button id="qt-star"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.1 6.2 6.9 1-5 4.9 1.2 6.9-6.2-3.3L5.8 21 7 14.1 2 9.2l6.9-1Z"/></svg><span>收藏</span></button>
+    </div>
+    <div id="qt-empty" class="empty" hidden></div>
+    <div id="qt-item">
+      <div class="type" id="qt-number"></div>
+      <h2 id="qt-title"></h2>
+      <div class="figure" id="qt-fig">
+       <svg viewBox="0 0 382 64" role="img" aria-label="队列从队头到队尾依次是 3、5、8、2">
+        <g fill="var(--sub)" font-size="17" text-anchor="middle"><text x="25" y="38">队头</text><text x="357" y="38">队尾</text></g>
+        <path d="M75 32H50m8-7-8 7 8 7m272-7h-25m8-7-8 7 8 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <g fill="var(--wash)" stroke="currentColor" stroke-width="1.3"><rect x="85" y="9" width="46" height="46" rx="8"/><rect x="140" y="9" width="46" height="46" rx="8"/><rect x="195" y="9" width="46" height="46" rx="8"/><rect x="250" y="9" width="46" height="46" rx="8"/></g>
+        <g fill="currentColor" font-size="23" font-weight="600" text-anchor="middle"><text x="108" y="40">3</text><text x="163" y="40">5</text><text x="218" y="40">8</text><text x="273" y="40">2</text></g>
+       </svg>
+      </div>
+      <div id="qt-options" class="answers" role="group" aria-labelledby="qt-title"></div>
+      <div aria-live="polite"><div id="qt-result" hidden></div></div>
+      <div class="footer flex"><button id="qt-prev">上一题</button><button id="qt-go" class="main">提交答案</button></div>
+    </div>
+  </div>
+  <aside class="rail">
+    <div class="flex progress-area">
+      <div class="ring" aria-hidden="true"><svg viewBox="0 0 80 80" width="76" height="76" fill="none" stroke-width="7"><circle cx="40" cy="40" r="35" stroke="var(--line)"/><circle id="qt-arc" cx="40" cy="40" r="35" pathLength="100" stroke="currentColor" stroke-linecap="round" transform="rotate(-90 40 40)"/></svg><b id="qt-percent"></b></div>
+      <div><h3>本章进度</h3><div class="meta" id="qt-progress"></div></div>
+    </div>
+    <div class="divider"></div>
+    <h3 id="qt-grid-title">答题卡</h3>
+    <div class="grid" id="qt-grid"></div>
+    <div class="flex stats"><span class="good" id="qt-correct"></span><span class="bad" id="qt-wrong"></span><span class="meta" id="qt-remaining"></span></div>
+  </aside>
+</div>
+</div>
+<script>
+(()=>{
+ const root=document.getElementById('qt-practice')
+ const get=id=>root.querySelector('#qt-'+id)
+ const modes=[...root.querySelectorAll('.modes button')]
+ const qs=[
+ ['栈中最后压入的元素会在什么时候弹出？',['最先弹出','最后弹出','随机弹出','按大小弹出'],0,'栈遵循后进先出原则，最后压入的元素位于栈顶。'],
+ ['先将 1、2、3 依次压栈，再连续弹出两次。此时栈顶是哪一个数？',['3','2','1','栈已空'],2,'第一次弹出 3，第二次弹出 2，栈中只剩 1。'],
+ ['打印任务按到达顺序依次处理，适合使用哪种结构？',['栈','队列','集合','二叉搜索树'],1,'队列遵循先进先出原则，最先到达的任务最先处理。'],
+ ['下图中的队列先出队一次，再将 7 入队。此时队头元素是多少？',['3','5','8','7'],1,'队头的 3 先出队，5 成为新的队头。7 从队尾入队后，队列依次为 5、8、2、7。'],
+ ['用栈实现编辑器的撤销功能时，应该先撤销哪一步？',['最早的操作','耗时最长的操作','最近的操作','随机一次操作'],2,'最近的操作位于栈顶，弹出它即可按相反顺序回退。'],
+ ['一个空队列依次入队 4、6，出队一次后再入队 9。此时队尾是哪个数？',['4','6','队列为空','9'],3,'出队移除 4，随后 9 从队尾加入，队列依次为 6、9。'],
+ ['一个含有 5 个元素的栈，弹出 2 个元素后再压入 1 个元素，栈内还有几个元素？',['2','3','4','5'],2,'栈内元素数量为 5 − 2 + 1 = 4。'],
+ ['哪种结构支持在两端都插入和删除元素？',['双端队列','普通队列','栈','单向循环队列'],0,'双端队列允许从队头和队尾插入或删除元素。']
+ ]
+ const keys='ABCD'
+ const valid=i=>Number.isInteger(i)&&i>=0&&i<4
+ let s
+ function restore(value){
+   const d=value?.privateContent
+   s={index:3,mode:0,picks:[0,1,1,1,null,null,null,null],done:[true,true,true,false,false,false,false,false],stars:[]}
+   if(d?.v===1 && qs[d.index] && Number.isInteger(d.index) && [0,1,2].includes(d.mode) && [d.picks,d.done,d.stars].every(Array.isArray)){
+     s={index:d.index,mode:d.mode,picks:qs.map((q,i)=>valid(d.picks[i])?d.picks[i]:null),done:qs.map((q,i)=>valid(d.picks[i])&&d.done[i]===true),stars:qs.map((q,i)=>d.stars[i]===true)}
+   }
+   draw()
+ }
+ function update(){
+   draw()
+   window.openai?.setWidgetState?.({modelContent:null,privateContent:{v:1,...s}})?.catch(()=>{})
+ }
+ function active(){
+   return qs.map((_,i)=>i).filter(i=>s.mode===0||(s.mode===1?s.done[i]&&s.picks[i]!==qs[i][2]:s.stars[i]))
+ }
+ function go(index){s.index=index;update()}
+ function draw(){
+   const list=active()
+   if(list.length&&!list.includes(s.index))s.index=list[0]
+   const i=s.index,[title,options,key,reason]=qs[i],pick=s.picks[i],done=s.done[i],star=s.stars[i]
+   const total=s.done.filter(Boolean).length,correct=qs.filter((q,j)=>s.done[j]&&s.picks[j]===q[2]).length
+   const pct=100*total/qs.length
+   modes.forEach((b,n)=>b.setAttribute('aria-pressed',n===s.mode))
+   get('percent').textContent=Math.round(pct)+'%'
+   get('arc').setAttribute('stroke-dasharray',pct+' 100')
+   get('progress').textContent='已答 '+total+' / '+qs.length+' 题'
+   get('correct').textContent='✓ 正确 '+correct
+   get('wrong').textContent='× 错误 '+(total-correct)
+   get('remaining').textContent='未答 '+(qs.length-total)
+   get('grid-title').textContent=['答题卡','本章错题','本章收藏'][s.mode]
+   get('grid').replaceChildren(...list.map(j=>{
+     const b=document.createElement('button'),ok=qs[j][2]===s.picks[j]
+     b.className='tile'+(s.done[j]?(ok?' good':' bad'):'')
+     b.textContent=j+1
+     b.setAttribute('aria-current',j===i)
+     b.setAttribute('aria-label','第 '+(j+1)+' 题，'+(s.done[j]?(ok?'正确':'错误'):'未答'))
+     if(s.done[j]){const mark=document.createElement('small');mark.textContent=ok?'✓':'×';b.append(mark)}
+     b.onclick=()=>go(j)
+     return b
+   }))
+   get('item').hidden=get('star').hidden=!list.length
+   get('empty').hidden=!!list.length
+   get('empty').textContent=s.mode===1?'本章还没有错题。':'本章还没有收藏的题目。'
+   if(!list.length)return
+   get('star').setAttribute('aria-pressed',!!star)
+   get('star').querySelector('span').textContent=star?'已收藏':'收藏'
+   get('star').querySelector('svg').setAttribute('fill',star?'currentColor':'none')
+   get('number').textContent='第 '+(i+1)+' 题　·　单选题'
+   get('title').textContent=title
+   get('fig').hidden=i!==3
+   get('options').replaceChildren(...options.map((text,n)=>{
+     const b=document.createElement('button'),tag=document.createElement('span'),label=document.createElement('span'),mark=document.createElement('span')
+     tag.className='letter';tag.textContent=keys[n];label.textContent=text;mark.className='mark'
+     b.className='opt'+(done?(n===key?' good':n===pick?' bad':''):'')
+     b.setAttribute('aria-pressed',pick===n)
+     b.disabled=done
+     mark.textContent=done?(n===key?'✓ 正确':n===pick?'× 已选':''):n===pick?'✓ 已选':''
+     b.append(tag,label,mark)
+     b.onclick=()=>{s.picks[i]=n;update();get('options').children[n].focus({preventScroll:true})}
+     return b
+   }))
+   const result=get('result')
+   result.hidden=!done
+   if(done){
+     result.className=pick===key?'good':'bad'
+     const caption=document.createElement('strong')
+     caption.textContent=pick===key?'回答正确':'回答错误，正确答案为 '+keys[key]
+     result.replaceChildren(caption,reason)
+   }
+   const pos=list.indexOf(i),next=list[pos+1]??list.find(j=>!s.done[j])
+   get('prev').disabled=pos===0
+   get('prev').onclick=()=>go(list[pos-1])
+   const action=get('go')
+   action.textContent=!done?'提交答案':next!==undefined?'下一题':s.mode?'返回章节练习':'查看错题'
+   action.disabled=!done&&!valid(pick)
+   action.onclick=()=>{
+     if(!done){s.done[i]=true;update()}
+     else if(next!==undefined)go(next)
+     else {s.mode=s.mode?0:1;update()}
+   }
+ }
+ modes.forEach((b,m)=>b.onclick=()=>{s.mode=m;update()})
+ get('star').onclick=()=>{s.stars[s.index]=!s.stars[s.index];update()}
+ restore(window.openai?.widgetState)
+ window.addEventListener('openai:set_globals',e=>{if(e.detail?.globals&&'widgetState' in e.detail.globals)restore(e.detail.globals.widgetState)})
+ if(globalThis.Tweak){
+  const style={size:20}
+  const tweak=new Tweak({container:root,onChange:()=>root.style.setProperty('--sz',style.size+'px')})
+  tweak.addSlider(style,'size',{label:'题干字号',min:18,max:26,unit:'px'})
+ }
+})()
+</script>

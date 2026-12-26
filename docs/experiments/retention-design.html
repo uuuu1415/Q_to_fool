@@ -1,0 +1,68 @@
+<div id="retention-design">
+  <h3>哪天复测更能区分短期和长期保持？</h3>
+  <div class="text-small text-muted">模拟 · 已有即时测量，比较第 1 至 28 天的延迟测量</div>
+  <div id="rd-chart" data-visualize-await-ready></div>
+  <div id="rd-window" class="tabular-nums" aria-live="polite"></div>
+  <hr>
+  <div class="viz-controls">
+    <label class="form-label">第 7 天按时复测概率　<output class="tabular-nums"></output>
+      <input class="form-range" type="range" min="10" max="100" step="5" name="returnRate" value="50">
+    </label>
+    <label class="form-label">长保持半衰期　<output class="tabular-nums"></output>
+      <input class="form-range" type="range" min="3" max="42" name="halfLife" value="14">
+    </label>
+  </div>
+  <div class="text-small text-muted">相对值为预期信息矩阵行列式与本组最大值之比。虚线为 99% 参考线。假设到测概率随间隔指数下降。</div>
+</div>
+<script type="module">
+import * as Plot from "https://persistent.oaistatic.com/plugins/visualize/charts/1.13.7/plot.js"
+const root=document.getElementById('retention-design')
+const fields=[...root.querySelectorAll('input')]
+const outputs=root.querySelectorAll('output')
+let view
+function draw(){
+  const [r,h]=fields.map(f=>Number(f.value))
+  outputs[0].value=r+'%'
+  outputs[1].value=h+' 天'
+  const rows=Array.from({length:28},(_,j)=>{
+    const d=j+1,a=2**(-d),b=2**(-d/h)
+    const p=.2+.7*(.64*a+.2*b),p0=.2+.7*.84
+    const reach=(r/100)**(d/7)
+    const det=reach*.7**4*(b-a)**2/(p0*(1-p0)*p*(1-p))
+    return {d,det,reach}
+  })
+  const best=rows.reduce((a,b)=>a.det>=b.det?a:b)
+  rows.forEach(row=>row.pct=100*row.det/best.det)
+  const near=rows.filter(row=>row.pct>=99)
+  root.querySelector('#rd-window').textContent='最高为第 '+best.d+' 天　·　达到峰值 99% 的日期为第 '+near.map(row=>row.d).join('、')+' 天'
+  const options={
+    height:225,marginLeft:42,marginRight:17,marginTop:12,
+    x:{label:null,ticks:[1,4,7,14,21,28],tickFormat:d=>d+'天',domain:[.5,28.5]},
+    y:{label:null,domain:[0,100],ticks:5,grid:true,tickFormat:x=>x+'%'},
+    marks:[
+      Plot.rectY(rows,{x1:x=>x.d-.42,x2:x=>x.d+.42,y1:0,y2:'pct',fill:'var(--viz-series-1)',fillOpacity:x=>x.pct>=99?1:.42,tip:true,channels:{'第几天':'d','相对值':x=>x.pct.toFixed(2)+'%','到测概率':x=>(x.reach*100).toFixed(1)+'%'},format:{x1:false,x2:false,y1:false,y2:false,fillOpacity:false}}),
+      Plot.ruleY([99],{strokeDasharray:'4 3',strokeOpacity:.7}),
+      Plot.dot([best],{x:'d',y:'pct',fill:'var(--foreground)',r:3.5})
+    ]
+  }
+  if(view)view.update(options)
+  else view=Plot.mount(document.getElementById('rd-chart'),options)
+}
+function restore(state){
+  const m=state?.modelContent??state
+  for(const f of fields){
+    const val=m?.[f.name]
+    f.value=Number.isFinite(val)&&val>=+f.min&&val<=+f.max?String(val):f.defaultValue
+  }
+  draw()
+}
+root.addEventListener('input',draw)
+root.addEventListener('change',()=>{
+  const modelContent=Object.fromEntries(fields.map(f=>[f.name,+f.value]))
+  window.openai?.setWidgetState?.({modelContent,privateContent:null}).catch(()=>{})
+})
+window.addEventListener('openai:set_globals',e=>{
+  if(e.detail?.globals?.widgetState)restore(e.detail.globals.widgetState)
+})
+restore(window.openai?.widgetState)
+</script>

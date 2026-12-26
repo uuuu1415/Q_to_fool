@@ -1,0 +1,96 @@
+<div id="qtf-top-preview" class="viz-dotted-background">
+<style>
+#qtf-top-preview{container-type:inline-size;padding:18px 0}
+#qtf-bar{--bg:#f7f6f1;--fg:#292925;--brand:#45453f;--label:#64645e;--key:#fbfaf6;--edge:#e7e5de;--hover:#eae9e2;--down:#dfded7;--curve:12px;--size:16px;--height:58px;box-sizing:border-box;display:flex;align-items:center;width:100%;min-height:var(--height);padding:0 4px 0 18px;background:var(--bg);color:var(--fg);font:400 var(--size)/1.4 "Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif;border:1px solid var(--edge);border-radius:9px 9px 0 0;user-select:none}
+#qtf-bar[data-theme=dark]{--bg:#252522;--fg:#f2f1ec;--brand:#f4f3ee;--label:#d2d1ca;--key:#2d2d2a;--edge:#41413b;--hover:#3e3e38;--down:#484840}
+#qtf-bar .qtf-name{font:650 19px/1.2 "Segoe UI",sans-serif;letter-spacing:-.45px;color:var(--brand);margin-right:clamp(22px,4cqw,70px);white-space:nowrap}
+#qtf-bar .qtf-group{display:flex;align-items:center;gap:3px}
+#qtf-bar button{appearance:none;border:0;display:inline-grid;place-items:center;box-sizing:border-box;color:inherit;font:inherit;background:transparent;border-radius:var(--curve);padding:0;height:38px;width:42px;transition:background-color .1s ease;cursor:default}
+#qtf-bar .qtf-menu button{color:var(--label);width:auto;min-width:56px;padding:0 12px}
+#qtf-bar .qtf-tools{margin-left:auto;gap:8px;padding-left:12px}
+#qtf-bar .qtf-tools button{background:var(--key);border:1px solid var(--edge);width:39px;height:39px}
+#qtf-bar .qtf-window{margin-left:16px;gap:1px;color:var(--brand)}
+#qtf-bar .qtf-window button{width:44px}
+#qtf-bar svg{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#qtf-bar .qtf-window svg{width:16px;height:16px;stroke-width:1.45}
+#qtf-bar button:hover{background:var(--hover);color:var(--fg)}
+#qtf-bar button:active{background:var(--down)}
+#qtf-bar .qtf-window .qtf-x:hover{background:#c42b1c;color:#fff}
+#qtf-bar button:focus-visible{outline:2px solid var(--label);outline-offset:1px}
+#qtf-bar[data-theme=dark] .qtf-sun,#qtf-bar[data-theme=light] .qtf-moon{display:none}
+@container(max-width:737px){
+ #qtf-bar{padding-left:12px;--height:52px}
+ #qtf-bar .qtf-name{font-size:17px;margin-right:14px}
+ #qtf-bar .qtf-menu button{font-size:15px;min-width:0;padding:0 8px}
+ #qtf-bar .qtf-tools{gap:4px;padding-left:5px}
+ #qtf-bar .qtf-tools button{width:34px;height:34px}
+ #qtf-bar .qtf-window{margin-left:6px}
+ #qtf-bar .qtf-window button{width:34px}
+}
+@container(max-width:545px){
+ #qtf-bar{flex-wrap:wrap;padding:6px 6px 2px 10px;row-gap:2px}
+ #qtf-bar .qtf-menu{order:3;flex-basis:100%}
+ #qtf-bar .qtf-name{margin-right:0;font-size:16px}
+ #qtf-bar .qtf-tools{gap:2px;padding-left:2px}
+ #qtf-bar .qtf-tools button,#qtf-bar .qtf-window button{width:31px;height:32px}
+}
+@media(pointer:coarse){#qtf-bar button,#qtf-bar .qtf-tools button,#qtf-bar .qtf-window button{min-width:44px;min-height:44px}}
+@media(pointer:coarse){@container(max-width:615px){#qtf-bar{flex-wrap:wrap;padding:5px 6px;row-gap:2px}#qtf-bar .qtf-menu{order:3;flex-basis:100%}}}
+@media(pointer:coarse){@container(max-width:390px){#qtf-bar .qtf-tools{margin-left:0;order:4}#qtf-bar .qtf-window{margin-left:auto}#qtf-bar .qtf-menu{flex-basis:auto}#qtf-bar .qtf-menu button{padding:0 4px}}}
+</style>
+<header id="qtf-bar" aria-label="Windows 顶栏" data-theme="light">
+ <span class="qtf-name">Q_to_fool</span>
+ <nav class="qtf-group qtf-menu" aria-label="主菜单">
+  <button type="button">文件</button><button type="button">编辑</button><button type="button">视图</button><button type="button">帮助</button>
+ </nav>
+ <div class="qtf-group qtf-tools" role="group" aria-label="工具">
+  <button type="button" id="qtf-refresh" aria-label="刷新"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 10a8.6 8.6 0 1 0 .1 4M20.5 3.6V10h-6.4"/></svg></button>
+  <button type="button" id="qtf-theme" aria-label="切换主题" aria-pressed="false">
+   <svg class="qtf-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.2 2.2m11.2 11.2 2.2 2.2M4.2 19.8l2.2-2.2M17.6 6.4l2.2-2.2"/></svg>
+   <svg class="qtf-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.2A9.2 9.2 0 0 1 9.8 3.1a9.1 9.1 0 1 0 11 11.1Z"/></svg>
+  </button>
+  <button type="button" aria-label="设置"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.9 2-.5 2.4-2.1 1.2-2.4-.7-2.1 3.6 1.8 1.7v3.5l-1.8 1.8 2.1 3.6 2.4-.7 2.1 1.2.5 2.4h4.2l.5-2.4 2.1-1.2 2.4.7 2.1-3.6-1.8-1.8v-3.5l1.8-1.7-2.1-3.6-2.4.7-2.1-1.2-.5-2.4Z"/><circle cx="12" cy="12" r="3.5"/></svg></button>
+ </div>
+ <div class="qtf-group qtf-window" role="group" aria-label="窗口控制">
+  <button type="button" aria-label="最小化"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12"/></svg></button>
+  <button type="button" aria-label="最大化"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.25" y="2.25" width="11.5" height="11.5" rx="1.35"/></svg></button>
+  <button type="button" class="qtf-x" aria-label="关闭"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m2.5 2.5 11 11m0-11-11 11"/></svg></button>
+ </div>
+</header>
+</div>
+<script>
+(()=>{
+ const root=document.getElementById('qtf-top-preview')
+ const bar=root.querySelector('#qtf-bar')
+ const theme=root.querySelector('#qtf-theme')
+ const refresh=root.querySelector('#qtf-refresh')
+ function restore(state){
+   const dark=state?.privateContent?.dark===true
+   bar.dataset.theme=dark?'dark':'light'
+   theme.setAttribute('aria-pressed',String(dark))
+ }
+ restore(window.openai?.widgetState)
+ window.addEventListener('openai:set_globals',event=>{
+   if(event.detail?.globals && 'widgetState' in event.detail.globals)restore(event.detail.globals.widgetState)
+ })
+ theme.addEventListener('click',()=>{
+   const state={modelContent:null,privateContent:{dark:bar.dataset.theme!=='dark'}}
+   restore(state)
+   window.openai?.setWidgetState?.(state)?.catch(()=>{})
+ })
+ refresh.addEventListener('click',()=>{
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)refresh.querySelector('svg').animate([{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:430,easing:'ease-out'})
+ })
+ const design={radius:12,size:16,height:58}
+ if(globalThis.Tweak){
+   const tweak=new Tweak({container:bar,onChange:()=>{
+     bar.style.setProperty('--curve',design.radius+'px')
+     bar.style.setProperty('--size',design.size+'px')
+     bar.style.setProperty('--height',design.height+'px')
+   }})
+   tweak.addSlider(design,'radius',{label:'按钮圆角',min:5,max:19,unit:'px'})
+   tweak.addSlider(design,'size',{label:'菜单字号',min:14,max:18,unit:'px'})
+   tweak.addSlider(design,'height',{label:'顶栏高度',min:48,max:70,unit:'px'})
+ }
+})()
+</script>

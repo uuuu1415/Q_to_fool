@@ -1,0 +1,76 @@
+<div id="diagnostic-stop">
+  <style>
+    #diagnostic-stop{display:grid;gap:16px;container-type:inline-size;font-variant-numeric:tabular-nums}
+    #diagnostic-stop h3{padding-right:80px}
+    #diagnostic-stop .meterRow{display:grid;grid-template-columns:7em 1fr 4em;align-items:center;gap:10px}
+    #diagnostic-stop .rail{display:flex;height:16px;background:var(--secondary);border-radius:4px;overflow:hidden}
+    #diagnostic-stop .rail i,#diagnostic-stop .key i{background:var(--viz-series-1)}
+    #diagnostic-stop .rail b,#diagnostic-stop .key b{background:var(--viz-series-2)}
+    #diagnostic-stop .key i,#diagnostic-stop .key b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+    #diagnostic-stop .meterRow output{text-align:right}
+    #diagnostic-stop .comparison{display:grid;gap:13px}
+    #diagnostic-stop .optimal{font-weight:600}
+    @container(max-width:400px){#diagnostic-stop .meterRow{grid-template-columns:1fr 4em;gap:5px}#diagnostic-stop .rail{grid-row:2;grid-column:1/-1}}
+  </style>
+  <h3>判断是否会按目标选分母</h3>
+  <div class="viz-controls">
+    <label class="form-label">随机猜测概率　<output id="noiseLabel"></output>
+      <input id="noise" class="form-range" type="range" min="0" max="60" step="1" value="20">
+    </label>
+    <label class="form-label">每道题的成本　<output id="costLabel"></output>
+      <input id="price" class="form-range" type="range" min="0" max="0.20" step="0.005" value="0.08">
+    </label>
+  </div>
+  <div class="viz-row text-small key"><span><i></i>误判损失</span><span><b></b>提问成本</span><span class="text-muted">总损失越小越好</span></div>
+  <div class="comparison">
+    <div class="meterRow"><span>不提问</span><div class="rail"><i></i><b></b></div><output></output></div>
+    <div class="meterRow"><span>只问一题</span><div class="rail"><i></i><b></b></div><output></output></div>
+    <div class="meterRow"><span>按首答追问</span><div class="rail"><i></i><b></b></div><output></output></div>
+  </div>
+  <hr>
+  <div aria-live="polite" class="viz-row"><strong id="pick"></strong><span id="breakEven"></span></div>
+  <div class="text-small text-muted">四种策略等可能 · 误判一次损失 1 · 先问首尾跨度，答对才问累计工时</div>
+</div>
+<script>
+(()=>{
+ const root=document.getElementById('diagnostic-stop')
+ const get=id=>root.querySelector('#'+id)
+ const noise=get('noise'), price=get('price'), rows=root.querySelectorAll('.meterRow')
+ function update(){
+  const e=noise.valueAsNumber/100,c=price.valueAsNumber
+  const a=1-2*e/3,b=e/3
+  const risk=(1-a*a+2*a*b+b*b)/4
+  const n=1+(a+b)/2
+  const values=[[.25,0],[.25,c],[risk,n*c]]
+  const best=risk+n*c<.25-1e-10?2:0
+  get('noiseLabel').textContent=noise.value+'%'
+  get('costLabel').textContent=c.toFixed(3)
+  rows.forEach((row,i)=>{
+   const [mistake,cost]=values[i]
+   row.querySelector('i').style.width=mistake/.55*100+'%'
+   row.querySelector('b').style.width=cost/.55*100+'%'
+   row.querySelector('output').textContent=(mistake+cost).toFixed(4)
+   row.querySelector('.rail').setAttribute('role','img')
+   row.querySelector('.rail').setAttribute('aria-label','误判损失 '+mistake.toFixed(4)+'，提问成本 '+cost.toFixed(4))
+   row.classList.toggle('optimal',i===best)
+  })
+  get('pick').textContent=best===2?'按首答追问更划算':'直接停止'
+  get('breakEven').textContent='单题成本临界值 '+((.25-risk)/n).toFixed(4)
+ }
+ function restore(value){
+  const state=value?.modelContent??value
+  noise.value=Number.isFinite(state?.guessPercent)?state.guessPercent:20
+  price.value=Number.isFinite(state?.cost)?state.cost:0.08
+  update()
+ }
+ restore(window.openai?.widgetState)
+ window.addEventListener('openai:set_globals',event=>{
+  const data=event.detail?.globals
+  if(data&&'widgetState' in data)restore(data.widgetState)
+ })
+ root.addEventListener('input',()=>{
+  update()
+  window.openai?.setWidgetState?.({modelContent:{guessPercent:noise.valueAsNumber,cost:price.valueAsNumber},privateContent:null}).catch(()=>{})
+ })
+})()
+</script>

@@ -1,0 +1,94 @@
+<section id="invent-a-test">
+  <h3>四种规则，怎样让它们各自给出不同的结果？</h3>
+  <label class="form-label">实验条件
+    <select class="form-select" id="it-mode">
+      <option value="0">容量 4 · 只看第一次取出</option>
+      <option value="1">容量 3 · 连续取出两次</option>
+      <option value="2">容量 2 · 独立做两轮，每轮取一次</option>
+    </select>
+  </label>
+  <div class="text-small text-muted" id="it-status"></div>
+  <div class="viz-row" id="it-keys">
+    <button type="button" class="btn" aria-label="放入 1">1</button>
+    <button type="button" class="btn" aria-label="放入 2">2</button>
+    <button type="button" class="btn" aria-label="放入 3">3</button>
+    <button type="button" class="btn" aria-label="放入 4">4</button>
+    <button type="button" class="btn btn-ghost" id="it-undo">撤回</button>
+  </div>
+  <div id="it-input" class="tabular-nums" aria-live="polite"></div>
+  <div class="viz-row">
+    <button type="button" class="btn btn-primary" id="it-test">检验设计</button>
+    <button type="button" class="btn" id="it-hint" aria-expanded="false" aria-controls="it-clue">给个线索</button>
+    <button type="button" class="btn btn-ghost" id="it-clear">重排</button>
+  </div>
+  <div id="it-clue" hidden></div>
+  <div id="it-result" aria-live="polite"></div>
+  <table class="table table-sm tabular-nums">
+    <thead><tr><th>黑箱规则</th><th class="text-end">取出记录</th><th class="text-end">与谁相同</th></tr></thead>
+    <tbody id="it-records"></tbody>
+  </table>
+</section>
+<script>
+(()=>{
+ const root=document.getElementById('invent-a-test')
+ const el=k=>root.querySelector('#it-'+k)
+ const keys=Array.from(root.querySelectorAll('#it-keys button')).slice(0,4)
+ const names=['先进先出','后进先出','取最小值','取最大值']
+ let mode=0,seq=[],tested=false,hint=false
+ const size=()=>[4,3,2][mode]
+ const full=()=>mode===2?4:size()
+ function allowed(n){
+   return Number.isInteger(n)&&n>0&&n<=size()&&seq.length<full()&&!seq.slice(mode===2&&seq.length>=2?2:0).includes(n)
+ }
+ function traces(){
+   const runs=mode===2?[seq.slice(0,2),seq.slice(2)]:[seq]
+   const orders=[s=>s,s=>s.slice().reverse(),s=>s.slice().sort((a,b)=>a-b),s=>s.slice().sort((a,b)=>b-a)]
+   return orders.map(order=>runs.map(s=>order(s).slice(0,mode===1?2:1).join(' → ')).join(' / '))
+ }
+ function draw(){
+   el('mode').value=String(mode)
+   el('status').textContent=mode===2?'按顺序放入 1、2 两个数，每轮各用一次。第二轮从空箱开始。':'按你选的顺序放满，每个数只用一次。'
+   keys.forEach((btn,i)=>{btn.hidden=i>=size();btn.disabled=!allowed(i+1)})
+   const slot=(i)=>seq[i]??'＿'
+   const line=start=>Array.from({length:size()},(_,i)=>slot(i+start)).join(' → ')
+   el('input').textContent=mode===2?'第一轮　'+line(0)+'　　第二轮　'+line(2):'放入顺序　'+line(0)
+   el('undo').disabled=seq.length===0
+   el('test').disabled=seq.length!==full()||tested
+   el('hint').textContent=hint?'收起线索':'给个线索'
+   el('hint').setAttribute('aria-expanded',String(hint))
+   el('clue').hidden=!hint
+   el('clue').textContent=['哪些规则看位置，哪些规则看大小？','第一次取出相同的两种规则，第二次还会相同吗？','两轮实验如果完全一样，第二轮能多知道什么？'][mode]
+   const results=tested?traces():[]
+   const count=new Set(results).size
+   el('result').textContent=!tested?'':count===4?'四种记录各不相同，可以唯一判断规则。':'得到 '+count+' 种记录，还有规则无法区分。'
+   el('records').innerHTML=names.map((name,i)=>{
+     const others=names.filter((_,j)=>i!==j&&results[i]===results[j])
+     return '<tr><td>'+name+'</td><td class="text-end">'+(results[i]??'—')+'</td><td class="text-end">'+(tested?(others.join('、')||'无'):'—')+'</td></tr>'
+   }).join('')
+ }
+ function update(){
+   draw()
+   window.openai?.setWidgetState?.({modelContent:{mode,seq:seq.slice(),tested},privateContent:{hint}}).catch(()=>{})
+ }
+ function restore(s){
+   const m=s?.modelContent??s
+   mode=[0,1,2].includes(m?.mode)?m.mode:0
+   seq=[]
+   if(Array.isArray(m?.seq))for(const n of m.seq.slice(0,full())){if(!allowed(n))break;seq.push(n)}
+   tested=m?.tested===true&&seq.length===full()
+   hint=s?.privateContent?.hint===true
+   draw()
+ }
+ keys.forEach((btn,i)=>btn.addEventListener('click',()=>{if(allowed(i+1)){seq.push(i+1);update()}}))
+ el('mode').addEventListener('change',()=>{mode=Number(el('mode').value);seq=[];tested=false;hint=false;update()})
+ el('undo').addEventListener('click',()=>{seq.pop();tested=false;update()})
+ el('clear').addEventListener('click',()=>{seq=[];tested=false;update()})
+ el('test').addEventListener('click',()=>{tested=true;update()})
+ el('hint').addEventListener('click',()=>{hint=!hint;update()})
+ window.addEventListener('openai:set_globals',e=>{
+   const g=e.detail?.globals
+   if(g&&'widgetState' in g)restore(g.widgetState)
+ })
+ restore(window.openai?.widgetState)
+})()
+</script>

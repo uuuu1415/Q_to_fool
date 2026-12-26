@@ -1,0 +1,50 @@
+# 个人学习系统研究目录
+
+**接着开发**　先看[第十二轮工程基线](engineering-convergence.md)，再看[第十一轮完整案例](integrated-learning.md)。新项目从空库启动，不承接旧客户端、旧数据格式和插件接口。各轮的合成实验用于检查模型与设计，未证明真实教学效果。
+
+**回顾讨论**　按下方顺序，从知识图谱、个人学习模型读到十二轮收敛。[原始交接记录](progress.md)保留当时的倒序摘要、Gemini 分工和未决问题。这里收录的是当时保存的文档和演示，未补写聊天逐字稿。
+
+## 最初的设想
+
+1. [知识图谱与自适应练习](knowledge-map.md) → [个人学习模型与训练引擎](learning-model.md)
+2. [学习实验室、策略分支与个人数字孪生](learning-lab.md) → [题目生命周期与题库进化](question-lifecycle.md)
+
+## 纵向深化
+
+| 研究问题 | 讨论顺序 | 交互推演 |
+| --- | --- | --- |
+| 一次作答能说明什么 | [作答证据](attempt-evidence.md) → [时间、犹豫与置信度](response-behavior.md) → [认知状态变化](cognitive-dynamics.md) → [迁移、干扰与联合推断](transfer-inference.md) | [栈与队列联合诊断](joint-diagnosis.html) |
+| 下一次怎么教 | [因果与干预](causal-scheduling.md) → [世界模型、奖励与信用分配](learning-world-model.md) → [系统辨识与滚动规划](world-model-identification.md) → [双重控制](dual-control.md) | [追问价值](experiments/probe-value.html) · [训练顺序](experiments/learning-order.html) · [辨识](experiments/model-identification.html) · [双重控制](experiments/dual-control.html) |
+| 如何验证学会了 | [不确定性、Fisher 信息与实验设计](learning-experiment-design.md) → [图式、分块与概念重构](schema-learning.md) → [重建范围](learning-rebuild.md) | [复测时点](experiments/retention-design.html) · [平均速率](experiments/average-rate-experiment.html) |
+| 如何迁移到其他学科 | [统一知识本体](knowledge-ontology.md) → [知识距离、课程规划与创新](curriculum-planning.md) → [知识经济学、信息论与拓扑](knowledge-economics.md) | [产量与时间](experiments/transfer-clock.html) · [二分法课程选择](experiments/course-choice.html) · [诊断成本](experiments/knowledge-value.html) |
+| 怎样逐步摆脱系统依赖 | [复杂系统与自组织](learning-emergence.md) → [元认知与自主学习](autonomous-learning.md) | [撤除提示](experiments/strategy-feedback.html) · [人机分歧](experiments/judging-advice.html) |
+| 如何发现、创造和核验知识 | [科学发现与自主研究](scientific-discovery.md) → [创造力与高阶思维](creative-thinking.md) → [认识论与知识可信度](epistemology.md) | [选择证据](experiments/choose-evidence.html) · [假设检验](experiments/hypothesis-test.html) · [设计实验](experiments/invent-a-test.html) · [来源依赖](experiments/source-dependence.html) |
+
+## 十二轮收敛
+
+每轮的主文与评审分开保存。查推导、反例、参数假设和实验限制时，配合右栏阅读。
+
+| 轮次 | 主文 | 实验与评审 |
+| --- | --- | --- |
+| 01 | [统一个人认知架构](cognitive-architecture.md) | [工程与评审记录](cognitive-architecture-review.md) |
+| 02 | [认知状态空间与数学内核](cognitive-state-kernel.md) | [可辨识性、稳定性与复算](cognitive-kernel-validation.md) |
+| 03 | [知识表示与认知结构](knowledge-structure.md) | [知识结构重构](knowledge-structure-review.md) |
+| 04 | [学习行为、认知证据与实验测量](learning-measurement.md) | [诊断与题库演化](measurement-experiments.md) · [何时停止追问](experiments/diagnostic-stop.html) |
+| 05 | [学习决策、教学干预与课程生成](learning-decisions.md) | [十分钟课程](course-policy-experiments.md) · [教学分支](experiments/course-decision.html) |
+| 06 | [长期记忆、知识巩固与复习调度](long-term-memory.md) | [记忆与排程](memory-experiments.md) · [复习日选择](experiments/memory-planning.html) |
+| 07 | [认知资源、注意力与学习负荷](cognitive-resources.md) | [强度与恢复](intensity-experiments.md) · [练习与休息](experiments/study-intensity.html) |
+| 08 | [元认知、自主学习与个人认知数字孪生](metacognitive-autonomy.md) | [控制权转移与孪生修正](autonomy-experiments.md) |
+| 09 | [科学发现、创造力与知识创新](research-innovation.md) | [竞争解释](discovery-experiments.md) · [黑箱实验](experiments/discovery-lab.html) |
+| 10 | [认识论、可信度与真理维护](truth-maintenance.md) | [证据、冲突与未知](evidence-experiments.md) · [转引与独立证据](experiments/evidence-decision.html) |
+| 11 | [一次学习经历如何贯穿十轮理论](integrated-learning.md) | [全局回放与反例](integration-experiments.md) |
+| 12 | [Rust 工程架构、存储与权限](engineering-convergence.md) | [事务、回执与增量回放](storage-experiments.md) |
+
+## 历史资料
+
+- [开发路线](roadmap.md) · [旧工程约定](architecture.md) · [题目与作答格式](question-format.md) · [界面规范](ui-guidelines.md)
+- [顶栏](archive/ui/windows-titlebar.html) · [侧栏](archive/ui/windows-sidebar.html) · [导航](archive/ui/windows-navigation.html) · [浮窗](archive/ui/windows-panels.html) · [Agent 会话](archive/ui/windows-chat.html)
+- [练习页](archive/ui/windows-practice.html) · [练习排版比较](archive/ui/practice-directions.html) · [桌面](archive/ui/study-desk.html) · [磨砂首页](archive/ui/study-glass.html) · [细节调整](archive/ui/study-glass-detail.html) · [首页](archive/ui/study-home.html)
+
+原文中的旧源码、协作规则和构建说明可在 Git 提交 `3cd67a8` 中查阅。指向旧工程目录的链接在新工作区不再有效。旧版功能清单和界面草图仅作历史参考。
+
+原始研究文件来自本地 Git stash `dd80d1d` 的工作树及未跟踪文件。另存的 HTML 为当时的演示源文件，部分依赖在线图表库或原预览环境。

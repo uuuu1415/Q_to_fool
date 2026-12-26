@@ -1,0 +1,72 @@
+<section id="knowledge-value">
+  <h3>这一分钟，值得用来诊断吗？</h3>
+  <div class="text-small text-muted">两项任务 · 假设用时 · 同一验收标准</div>
+  <div class="viz-controls">
+    <label class="form-label">能独立复用原理的概率　<output class="tabular-nums"></output>
+      <input class="form-range" name="ready" type="range" min="0" max="100" value="50">
+    </label>
+    <label class="form-label">分别教学的总用时　<output class="tabular-nums"></output>
+      <input class="form-range" name="direct" type="range" min="3" max="12" value="8">
+    </label>
+  </div>
+  <div aria-live="polite">
+    <h3 id="kv-choice"></h3>
+    <div class="tabular-nums" id="kv-gain"></div>
+  </div>
+  <table class="table table-sm tabular-nums">
+    <thead><tr><th>决策时点</th><th class="text-end">可复用概率</th><th>最省时路线</th><th class="text-end">预计还需</th></tr></thead>
+    <tbody id="kv-options"></tbody>
+  </table>
+  <div id="kv-net" class="tabular-nums"></div>
+  <div class="text-small text-muted">诊断用时 1 分钟，能用与不能用时判对的概率均为 80%。重教原理共 7 分钟。直接复用成功共 2 分钟，误用后补救共 12 分钟。</div>
+</section>
+<script>
+(()=>{
+  const root=document.getElementById('knowledge-value')
+  const fields=Array.from(root.querySelectorAll('input'))
+  const outputs=Array.from(root.querySelectorAll('output'))
+  const fmt=n=>Number(n.toFixed(3))
+  const percent=n=>Number((100*n).toFixed(1))+'%'
+  const put=(id,value)=>{root.querySelector(id).textContent=value}
+  const h=p=>p<=0||p>=1?0:-p*Math.log2(p)-(1-p)*Math.log2(1-p)
+  function draw(){
+    const p=Number(fields[0].value)/100
+    const direct=Number(fields[1].value)
+    outputs[0].value=percent(p)
+    outputs[1].value=direct+' 分钟'
+    const pos=0.2+0.6*p
+    const cases=[['不测',p],['测出能用',0.8*p/pos],['测出不能用',0.2*p/(1-pos)]]
+    const costs=[]
+    root.querySelector('#kv-options').innerHTML=cases.map(([label,q])=>{
+      const routes=[direct,7,12-10*q]
+      const best=Math.min(...routes)
+      costs.push(best)
+      const names=['分别教','重教原理','直接复用'].filter((_,i)=>Math.abs(routes[i]-best)<1e-8)
+      return '<tr><td>'+label+'</td><td class="text-end">'+percent(q)+'</td><td>'+names.join(' 或 ')+'</td><td class="text-end">'+fmt(best)+' 分</td></tr>'
+    }).join('')
+    const after=1+pos*costs[1]+(1-pos)*costs[2]
+    const net=fmt(costs[0]-after)
+    put('#kv-choice',net===0?'两种选择平均用时相同':net>0?'先测，平均省 '+net+' 分钟':'跳过诊断，平均省 '+(-net)+' 分钟')
+    put('#kv-gain','不测 '+fmt(costs[0])+' 分钟　·　先测再选 '+fmt(after)+' 分钟')
+    put('#kv-net','信息增益 '+fmt(h(pos)-h(0.2))+' 比特　·　根据结果改选可省 '+fmt(costs[0]-after+1)+' 分钟（未扣测试用时）')
+  }
+  function restore(saved){
+    for(const field of fields){
+      const n=saved?.[field.name]
+      field.value=Number.isInteger(n)&&n>=Number(field.min)&&n<=Number(field.max)?n:field.defaultValue
+    }
+    draw()
+  }
+  root.addEventListener('input',()=>{
+    draw()
+    const modelContent=Object.fromEntries(fields.map(f=>[f.name,Number(f.value)]))
+    window.openai?.setWidgetState?.({modelContent,privateContent:null}).catch(()=>{})
+  })
+  window.addEventListener('openai:set_globals',e=>{
+    const g=e.detail?.globals
+    if(g&&'widgetState' in g)restore(g.widgetState?.modelContent??g.widgetState)
+  })
+  const state=window.openai?.widgetState
+  restore(state?.modelContent??state)
+})()
+</script>

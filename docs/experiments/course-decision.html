@@ -1,0 +1,84 @@
+<div id="course-decision">
+  <style>
+    #course-decision{display:grid;gap:16px;font-variant-numeric:tabular-nums;container-type:inline-size}
+    #course-decision h3{padding-right:76px}
+    #course-decision .rows{display:grid;gap:14px}
+    #course-decision .choice{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:baseline}
+    #course-decision .choice small{grid-column:1/-1}
+    #course-decision .pct{font-size:1.2em}
+    #course-decision .swatch{display:inline-block;width:.72em;height:.72em;border-radius:3px;margin-right:.55em}
+    #course-decision .a{background:var(--viz-series-1)}
+    #course-decision .b{background:var(--viz-series-2)}
+    #course-decision .zones{position:relative;display:flex;height:16px;margin:12px 0 8px;border-radius:5px;background:var(--viz-series-2)}
+    #course-decision #zoneA{border-radius:5px 0 0 5px}
+    #course-decision #marker{position:absolute;top:-5px;height:26px;width:3px;transform:translateX(-50%);background:var(--foreground)}
+    #course-decision .axis{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+    #course-decision .axis span:nth-child(2){text-align:center}
+    #course-decision .picked{font-weight:600}
+    @container(max-width:420px){#course-decision .pct{font-size:1.05em}}
+  </style>
+  <h3>10 分钟小课 · 第 7 天独立通过率</h3>
+  <div class="viz-controls">
+    <label class="form-label">判定及时到达率　<output id="rtxt"></output>
+      <input type="range" class="form-range" min="0" max="100" step="1" value="80" id="arrival">
+    </label>
+    <label class="form-label">及时判定中的误判率　<output id="etxt"></output>
+      <input type="range" class="form-range" min="0" max="50" step="1" value="0" id="flip">
+    </label>
+  </div>
+  <div class="rows">
+    <div class="choice" id="guide"><span><i class="swatch a"></i>先看引导例</span><output class="pct" id="va"></output><small class="text-small" id="secondA"></small></div>
+    <div class="choice" id="try"><span><i class="swatch b"></i>先独立尝试</span><output class="pct" id="vb"></output><small class="text-small" id="secondB"></small></div>
+  </div>
+  <hr>
+  <div>
+    <div class="viz-row" aria-live="polite"><strong id="winner"></strong><span id="delta"></span></div>
+    <div class="zones" aria-hidden="true"><div class="a" id="zoneA"></div><div id="marker"></div></div>
+    <div class="axis text-small"><span>0%</span><span id="switch"></span><span>100%</span></div>
+  </div>
+  <div class="text-small text-muted">合成算例 · 每段 5 分钟 · 两个方向的误判概率相同</div>
+</div>
+<script>
+(()=>{
+ const root=document.getElementById('course-decision')
+ const el=id=>root.querySelector('#'+id)
+ const arrival=el('arrival'), flip=el('flip')
+ const pct=x=>(100*x).toFixed(2)+'%'
+ function draw(){
+   const r=arrival.valueAsNumber/100,e=flip.valueAsNumber/100
+   const riseA=Math.max(0,.05-.13*e),riseB=Math.max(0,.12-.295*e)
+   const a=.71+riseA*r,b=.685+riseB*r
+   const tied=Math.abs(b-a)<1e-10
+   const threshold=riseB>riseA?.025/(riseB-riseA):Infinity
+   el('rtxt').textContent=arrival.value+'%'
+   el('etxt').textContent=flip.value+'%'
+   el('va').textContent=pct(a)
+   el('vb').textContent=pct(b)
+   el('guide').classList.toggle('picked',a>b&&!tied)
+   el('try').classList.toggle('picked',b>a&&!tied)
+   el('secondA').textContent=r&&riseA?'未通过时纠错，其余做迁移练习':'第二段做迁移练习'
+   el('secondB').textContent=r&&riseB?'通过时做迁移练习，其余纠错':'第二段做纠错练习'
+   el('winner').textContent=tied?'两条路线持平':a>b?'先看引导例':'先独立尝试'
+   el('delta').textContent=tied?'':'预计领先 '+(100*Math.abs(a-b)).toFixed(2)+' 个百分点'
+   el('marker').style.left=arrival.value+'%'
+   el('zoneA').style.width=100*Math.min(1,threshold)+'%'
+   el('zoneA').style.borderRadius=threshold>=1?'5px':'5px 0 0 5px'
+   el('switch').textContent=threshold>1?'所有及时率下均以引导例开场':'及时率分界点 '+(threshold*100).toFixed(1)+'%'
+ }
+ function restore(data){
+   const s=data?.modelContent??data
+   arrival.value=Number.isFinite(s?.arrival)?s.arrival:80
+   flip.value=Number.isFinite(s?.flip)?s.flip:0
+   draw()
+ }
+ restore(window.openai?.widgetState)
+ window.addEventListener('openai:set_globals',event=>{
+   const d=event.detail?.globals
+   if(d&&'widgetState' in d)restore(d.widgetState)
+ })
+ root.addEventListener('input',()=>{
+   draw()
+   window.openai?.setWidgetState?.({modelContent:{arrival:arrival.valueAsNumber,flip:flip.valueAsNumber},privateContent:null}).catch(()=>{})
+ })
+})()
+</script>

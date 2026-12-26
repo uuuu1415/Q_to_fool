@@ -1,0 +1,55 @@
+<div id="intensity-seven">
+  <h3>同样的起点，还剩多久？</h3>
+  <div class="viz-controls">
+    <label class="form-label">初始负担指数 <output id="s7level" class="tabular-nums"></output>
+      <input id="s7f" class="form-range" type="range" min="0" max="100" value="65">
+    </label>
+    <label class="form-label">休息 5 分钟消退的比例 <output id="s7drop" class="tabular-nums"></output>
+      <input id="s7d" class="form-range" type="range" min="0" max="100" value="55">
+    </label>
+  </div>
+  <table class="table table-sm">
+    <caption class="text-small" style="caption-side:top">合成实验 · 每段 5 分钟 · 第七天独立通过率</caption>
+    <thead><tr><th>可用时间</th><th>模型选出的安排</th><th class="text-end">预计通过率</th></tr></thead>
+    <tbody aria-live="polite" id="s7rows"></tbody>
+  </table>
+  <div class="viz-row text-small"><span>完整练习</span><span>减负练习（保留关键判断）</span><span>休息</span><span>立即结束为 50%</span></div>
+</div>
+<script>
+(()=>{
+ const root=document.getElementById("intensity-seven")
+ const el=k=>root.querySelector("#s7"+k)
+ const labels={H:"完整",L:"减负",R:"休息"}
+ function best(n,f,r){
+   let result={v:0,path:""}
+   if(n===0)return result
+   for(const [letter,gain,next] of [["H",.12-.2*f,.7*f+.3],["L",.055-.075*f,.85*f+.075],["R",0,r*f]]){
+     const tail=best(n-1,next,r)
+     const v=gain+tail.v,path=letter+tail.path
+     if(v>result.v+1e-12||(Math.abs(v-result.v)<1e-12&&path.length<result.path.length))result={v,path}
+   }
+   return result
+ }
+ function draw(){
+   const f=+el("f").value/100, d=+el("d").value
+   el("level").textContent=f.toFixed(2)
+   el("drop").textContent=d+"%"
+   el("rows").innerHTML=[1,2,3,4].map(n=>{
+     const {v,path}=best(n,f,1-d/100)
+     const steps=Array.from(path,c=>labels[c])
+     if(path.length<n)steps.push("结束")
+     const plan=steps.map((s,i)=>i===0?"<strong>"+s+"</strong>":s).join(" → ")
+     return '<tr><td class="text-nowrap">'+5*n+' 分钟</td><td>'+plan+'</td><td class="text-end">'+(50+100*v).toFixed(2)+'%</td></tr>'
+   }).join("")
+ }
+ function restore(s){
+   const o=s?.modelContent??s
+   for(const [key,v] of [["f",65],["d",55]])el(key).value=Number.isInteger(o?.[key])&&o[key]>=0&&o[key]<=100?o[key]:v
+   draw()
+ }
+ root.addEventListener("input",draw)
+ root.addEventListener("change",()=>window.openai?.setWidgetState?.({modelContent:{f:+el("f").value,d:+el("d").value},privateContent:null}).catch(()=>{}))
+ window.addEventListener("openai:set_globals",e=>{if(e.detail?.globals&&"widgetState" in e.detail.globals)restore(e.detail.globals.widgetState)})
+ restore(window.openai?.widgetState)
+})()
+</script>

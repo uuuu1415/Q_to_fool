@@ -1,0 +1,73 @@
+<div id="course-choice">
+  <h3>会二分查找，怎样学二分求根？</h3>
+  <div class="text-small text-muted">假设用时 · 三条路线使用相同的独立验收标准</div>
+  <div class="viz-controls">
+    <label class="form-label">能正确复用旧方法的概率　<output class="tabular-nums"></output>
+      <input class="form-range" name="prior" type="range" min="0" max="100" value="60">
+    </label>
+    <label class="form-label">今天可用时间　<output class="tabular-nums"></output>
+      <input class="form-range" name="budget" type="range" min="10" max="40" value="20">
+    </label>
+  </div>
+  <div class="tabular-nums" aria-live="polite">
+    <table class="table table-sm">
+      <thead><tr><th>路线</th><th class="text-end">平均用时</th><th class="text-end">按时完成</th></tr></thead>
+      <tbody id="cc-rows"></tbody>
+    </table>
+    <div id="cc-decision"></div>
+  </div>
+  <hr>
+  <h3>先诊断 2 分钟后的选择</h3>
+  <table class="table table-sm tabular-nums">
+    <thead><tr><th>结果</th><th class="text-end">出现概率</th><th class="text-end">复用成功率估计</th><th class="text-end">后续</th></tr></thead>
+    <tbody id="cc-next"></tbody>
+  </table>
+  <div class="text-small text-muted">直接学 20 分钟。复用成功用 12 分钟，误用后补救共 32 分钟。诊断识别可复用者的概率为 80%，误认率为 10%。诊断后按平均用时最短选路线。</div>
+</div>
+<script>
+(()=>{
+  const root=document.getElementById('course-choice')
+  const fields=[...root.querySelectorAll('input')]
+  const labels=root.querySelectorAll('output')
+  const pct=x=>Number((x*100).toFixed(2))+'%'
+  function draw(){
+    const p=Number(fields[0].value)/100,budget=Number(fields[1].value)
+    labels[0].value=pct(p)
+    labels[1].value=budget+' 分钟'
+    const direct=[[20,1]], reuse=[[12,p],[32,1-p]]
+    const timed=[]
+    root.querySelector('#cc-next').innerHTML=[['支持复用',.8,.1],['存疑',.2,.9]].map(([name,t,f])=>{
+      const h=p*t,c=(1-p)*f,m=h+c,post=h/m
+      const use=post>.6+1e-10
+      if(use)timed.push([14,h],[34,c])
+      else timed.push([22,m])
+      return '<tr><td>'+name+'</td><td class="text-end">'+pct(m)+'</td><td class="text-end">'+pct(post)+'</td><td class="text-end">'+(use?'复用':'直接学')+'</td></tr>'
+    }).join('')
+    const rows=[['直接学',direct],['复用旧方法',reuse],['先诊断',timed]].map(([name,paths])=>({
+      name,minutes:paths.reduce((n,[t,w])=>n+t*w,0),finish:paths.reduce((n,[t,w])=>n+(t<=budget?w:0),0)
+    }))
+    const shortest=Math.min(...rows.map(x=>x.minutes)),highest=Math.max(...rows.map(x=>x.finish))
+    const bestTime=rows.filter(x=>x.minutes<shortest+1e-8)
+    const bestDeadline=rows.filter(x=>x.finish>highest-1e-8)
+    const cell=(value,bold)=>'<td class="text-end">'+(bold?'<strong>'+value+'</strong>':value)+'</td>'
+    root.querySelector('#cc-rows').innerHTML=rows.map(x=>'<tr><td>'+x.name+'</td>'+cell(Number(x.minutes.toFixed(2))+' 分钟',bestTime.includes(x))+cell(pct(x.finish),bestDeadline.includes(x)&&highest>0)+'</tr>').join('')
+    const names=xs=>xs.map(x=>x.name).join('、')
+    root.querySelector('#cc-decision').textContent='平均最快 · '+names(bestTime)+'　　'+(highest<1e-8?'均无法按时完成':bestDeadline.length===3?'按时完成概率相同':'最易按时完成 · '+names(bestDeadline))
+  }
+  function load(state){
+    const m=state?.modelContent??state
+    fields.forEach(f=>{
+      const v=m?.[f.name]
+      f.value=Number.isInteger(v)&&v>=+f.min&&v<=+f.max?String(v):f.defaultValue
+    })
+    draw()
+  }
+  root.addEventListener('input',draw)
+  root.addEventListener('change',()=>{
+    const modelContent=Object.fromEntries(fields.map(f=>[f.name,+f.value]))
+    window.openai?.setWidgetState?.({modelContent,privateContent:null}).catch(()=>{})
+  })
+  window.addEventListener('openai:set_globals',e=>{if(e.detail?.globals?.widgetState)load(e.detail.globals.widgetState)})
+  load(window.openai?.widgetState)
+})()
+</script>

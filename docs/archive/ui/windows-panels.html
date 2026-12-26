@@ -1,0 +1,716 @@
+<div id="qtf-top-preview" aria-label="Windows 导航布局">
+<style>
+#qtf-top-preview{container-type:inline-size}
+#qtf-bar{--bg:#f7f6f1;--fg:#292925;--brand:#45453f;--label:#64645e;--key:#fbfaf6;--edge:#e7e5de;--hover:#eae9e2;--down:#dfded7;--curve:12px;--size:16px;--height:58px;box-sizing:border-box;display:flex;align-items:center;width:100%;min-height:var(--height);padding:0 4px 0 18px;background:var(--bg);color:var(--fg);font:400 var(--size)/1.4 "Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif;border:1px solid var(--edge);border-radius:9px 9px 0 0;user-select:none}
+#qtf-bar[data-theme=dark]{--bg:#252522;--fg:#f2f1ec;--brand:#f4f3ee;--label:#d2d1ca;--key:#2d2d2a;--edge:#41413b;--hover:#3e3e38;--down:#484840}
+#qtf-bar .qtf-name{font:650 19px/1.2 "Segoe UI",sans-serif;letter-spacing:-.45px;color:var(--brand);margin-right:clamp(22px,4cqw,70px);white-space:nowrap}
+#qtf-bar .qtf-group{display:flex;align-items:center;gap:3px}
+#qtf-bar button{appearance:none;border:0;display:inline-grid;place-items:center;box-sizing:border-box;color:inherit;font:inherit;background:transparent;border-radius:var(--curve);padding:0;height:38px;width:42px;transition:background-color .1s ease;cursor:default}
+#qtf-bar .qtf-menu button{color:var(--label);width:auto;min-width:56px;padding:0 12px}
+#qtf-bar .qtf-tools{margin-left:auto;gap:8px;padding-left:12px}
+#qtf-bar .qtf-tools button{background:var(--key);border:1px solid var(--edge);width:39px;height:39px}
+#qtf-bar .qtf-window{margin-left:16px;gap:1px;color:var(--brand)}
+#qtf-bar .qtf-window button{width:44px}
+#qtf-bar svg{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#qtf-bar .qtf-window svg{width:16px;height:16px;stroke-width:1.45}
+#qtf-bar button:hover{background:var(--hover);color:var(--fg)}
+#qtf-bar button:active{background:var(--down)}
+#qtf-bar .qtf-window .qtf-x:hover{background:#c42b1c;color:#fff}
+#qtf-bar button:focus-visible{outline:2px solid var(--label);outline-offset:1px}
+#qtf-bar[data-theme=dark] .qtf-sun,#qtf-bar[data-theme=light] .qtf-moon{display:none}
+@container(max-width:737px){
+ #qtf-bar{padding-left:12px;--height:52px}
+ #qtf-bar .qtf-name{font-size:17px;margin-right:14px}
+ #qtf-bar .qtf-menu button{font-size:15px;min-width:0;padding:0 8px}
+ #qtf-bar .qtf-tools{gap:4px;padding-left:5px}
+ #qtf-bar .qtf-tools button{width:34px;height:34px}
+ #qtf-bar .qtf-window{margin-left:6px}
+ #qtf-bar .qtf-window button{width:34px}
+}
+@container(max-width:545px){
+ #qtf-bar{flex-wrap:wrap;padding:6px 6px 2px 10px;row-gap:2px}
+ #qtf-bar .qtf-menu{order:3;flex-basis:100%}
+ #qtf-bar .qtf-name{margin-right:0;font-size:16px}
+ #qtf-bar .qtf-tools{gap:2px;padding-left:2px}
+ #qtf-bar .qtf-tools button,#qtf-bar .qtf-window button{width:31px;height:32px}
+}
+@media(pointer:coarse){#qtf-bar button,#qtf-bar .qtf-tools button,#qtf-bar .qtf-window button{min-width:44px;min-height:44px}}
+@media(pointer:coarse){@container(max-width:615px){#qtf-bar{flex-wrap:wrap;padding:5px 6px;row-gap:2px}#qtf-bar .qtf-menu{order:3;flex-basis:100%}}}
+@media(pointer:coarse){@container(max-width:390px){#qtf-bar .qtf-tools{margin-left:0;order:4}#qtf-bar .qtf-window{margin-left:auto}#qtf-bar .qtf-menu{flex-basis:auto}#qtf-bar .qtf-menu button{padding:0 4px}}}
+#qtf-bar{display:block;position:relative;border-radius:10px;overflow:hidden;padding:0;--page:#fff;--selected:#f1e5da;--accent:#ab4b21;--navw:210px}
+#qtf-bar[data-theme=dark]{--page:#1e1e1c;--selected:#48392f;--accent:#f2a574}
+#qtf-bar *{box-sizing:border-box}
+#qtf-bar [hidden]{display:none!important}
+#qtf-bar .frame{display:flex;align-items:center;min-height:var(--height);padding:0 4px 0 18px;border-bottom:1px solid var(--edge)}
+#qtf-bar .qtf-menu button[aria-expanded=true]{background:var(--hover);color:var(--fg)}
+#qtf-bar .panel{display:grid;grid-template-columns:var(--navw) minmax(0,1fr);min-height:491px}
+#qtf-bar .rail{padding:7px 10px 11px;display:flex;flex-direction:column;gap:2px;min-width:0}
+#qtf-bar .rail button,#qtf-bar .drop button{display:flex;gap:13px;justify-content:flex-start;align-items:center;width:100%;min-height:39px;height:auto;padding:8px 15px;line-height:1.35;text-align:left;font-size:15px;color:var(--brand)}
+#qtf-bar .rail button svg,#qtf-bar .drop button svg{width:18px;height:18px;stroke-width:1.65;flex:none}
+#qtf-bar .rail button[aria-current=page]{background:var(--selected);color:var(--fg);font-weight:600}
+#qtf-bar .rail button[aria-current=page] svg{color:var(--accent)}
+#qtf-bar .rail .section{color:var(--label);margin:18px 15px 5px;font-size:13px;font-weight:500}
+#qtf-bar .rail .tools{display:flex;align-items:center;justify-content:flex-end;padding-top:9px;margin-top:auto}
+#qtf-bar .rail .tools .fold{justify-content:center;flex:none;width:39px;padding:0}
+#qtf-bar .rail .tools .fold svg{width:17px}
+#qtf-bar .rail .item-text{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#qtf-bar .page{background:var(--page);border-left:1px solid var(--edge);padding:23px 26px;min-width:0;overflow-wrap:anywhere}
+#qtf-bar .panel{position:relative}
+#qtf-bar .splitter{position:absolute;inset:0 auto 0 calc(var(--navw) - 5px);height:100%;width:11px;min-width:0;min-height:0;padding:0;touch-action:none;cursor:col-resize;border-radius:0;background:transparent;z-index:1}
+#qtf-bar.compact .splitter{display:none}
+#qtf-bar .page h2{font:600 19px/1.5 "Segoe UI","Microsoft YaHei UI",sans-serif;color:var(--fg);margin:0}
+#qtf-bar.compact .panel{grid-template-columns:60px minmax(0,1fr)}
+#qtf-bar.compact .rail .item-text,#qtf-bar.compact .rail .section{display:none}
+#qtf-bar.compact .rail{padding-inline:9px}
+#qtf-bar.compact .rail button{justify-content:center;padding-inline:0}
+#qtf-bar.compact .rail .tools{flex-direction:column;padding-top:5px}
+#qtf-bar.compact .rail .tools .fold svg{transform:scaleX(-1)}
+@container(max-width:737px){#qtf-bar .frame{padding-left:12px}#qtf-bar .panel{--navw:180px}}
+@container(max-width:545px){#qtf-bar .frame{flex-wrap:wrap;padding:6px 6px 2px 10px}#qtf-bar .panel{--navw:156px}#qtf-bar .page{padding:18px 12px}#qtf-bar .rail button{padding-inline:10px;gap:9px}#qtf-bar .page h2 small{display:block}}
+@media(pointer:coarse){#qtf-bar .rail button,#qtf-bar .drop button{min-height:44px}
+ @container(max-width:615px){#qtf-bar .frame{flex-wrap:wrap;padding:5px 6px;row-gap:2px}}
+ @container(max-width:390px){#qtf-bar .qtf-tools{order:0;margin-left:auto;gap:2px}#qtf-bar .qtf-menu{flex-basis:100%}#qtf-bar .qtf-window{margin-left:0}#qtf-bar .frame{padding-inline:3px}#qtf-bar .qtf-name{font-size:14px}#qtf-bar .qtf-window button,#qtf-bar .qtf-tools button{min-width:40px}}
+}
+#qtf-bar .splitter:is(:hover,:active,.moving,:focus-visible){background:transparent;outline:none}
+#qtf-bar .splitter:is(:hover,:focus-visible,.moving):before{content:"";width:1px;height:100%;background:var(--label);opacity:.38}
+#qtf-bar .panel{min-height:535px}
+#qtf-bar .entries{display:flex;flex-direction:column;gap:2px;min-width:0}
+#qtf-bar .entries button{touch-action:none;position:relative}
+#qtf-bar .entries .dragged{opacity:.4}
+#qtf-bar .entries .target{box-shadow:0 1px var(--label)}
+#qtf-bar .entries .section{overflow-wrap:anywhere}
+#qtf-bar .entries .blank{min-height:29px;margin:0 12px;border-bottom:1px dashed var(--edge);font-size:13px;color:var(--label)}
+#qtf-bar.compact .blank{display:none}
+#qtf-bar .veil{position:absolute;inset:0;background:rgba(30,29,25,.10);backdrop-filter:blur(4px);z-index:4}
+#qtf-bar .window{display:flex;flex-direction:column;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(676px,calc(100% - 30px));max-height:calc(100% - 22px);background:var(--page);border:1px solid var(--edge);border-radius:13px;box-shadow:0 12px 40px #0002,0 1px 5px #0001;overflow:hidden;font-size:15px}
+#qtf-bar .window[data-kind=settings]{height:464px}
+#qtf-bar .window:not([data-kind=settings]){width:min(510px,calc(100% - 26px))}
+#qtf-bar .handle{flex:none;height:51px;display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 21px;cursor:move;touch-action:none;border-bottom:1px solid var(--edge)}
+#qtf-bar .handle h2{margin:0;font:600 16px "Segoe UI","Microsoft YaHei UI",sans-serif;color:var(--fg)}
+#qtf-bar .handle button{width:33px;height:33px;border-radius:8px}
+#qtf-bar .inside{display:flex;flex:1;min-height:0}
+#qtf-bar .prefs{flex:0 0 164px;padding:16px 10px;background:var(--bg);display:flex;flex-direction:column;gap:4px}
+#qtf-bar .prefs button{display:flex;align-items:center;gap:10px;width:100%;font-size:15px;padding:0 13px;height:40px;border-radius:9px}
+#qtf-bar .prefs button[aria-pressed=true]{background:var(--selected);color:var(--accent);font-weight:600}
+#qtf-bar .prefs svg{height:17px;width:17px}
+#qtf-bar .content{flex:1;padding:22px 27px 25px;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#qtf-bar .content h3{color:var(--fg);font-size:17px;line-height:1.5;font-weight:600;margin:0 0 14px}
+#qtf-bar .content .row{display:flex;gap:9px;align-items:center;padding:11px 0;border-bottom:1px solid var(--edge);min-height:49px;flex-wrap:wrap}
+#qtf-bar .content .row:last-child{border-bottom:0}
+#qtf-bar .content .row>span:first-child{flex:1;overflow-wrap:anywhere}
+#qtf-bar .content .muted{font-size:13px;line-height:1.65;color:var(--label);margin:4px 0 9px;overflow-wrap:anywhere}
+#qtf-bar .content .status{font-size:13px;color:var(--accent);margin-top:10px}
+#qtf-bar .content button{display:flex;justify-content:center;align-items:center;background:var(--bg);padding:6px 13px;height:34px;width:auto;font-size:14px;border-radius:8px;white-space:nowrap}
+#qtf-bar .content button:hover{background:var(--hover)}
+#qtf-bar .content button:disabled{opacity:.42}
+#qtf-bar .content .primary{background:var(--brand);color:var(--page)}
+#qtf-bar .content .small{width:29px;min-width:0;padding:0;background:none}
+#qtf-bar .content .small:hover{background:var(--hover)}
+#qtf-bar .content .toggle{width:36px;height:21px;padding:3px;border-radius:12px;justify-content:start;background:var(--label)}
+#qtf-bar .toggle:before{content:"";background:var(--page);border-radius:50%;height:15px;width:15px}
+#qtf-bar .content .toggle[aria-checked=true]{justify-content:end;background:var(--accent)}
+#qtf-bar .content input,#qtf-bar .content select{background:var(--page);color:var(--fg);font:14px/1.4 "Segoe UI","Microsoft YaHei UI",sans-serif;padding:6px 9px;min-width:0;border-radius:7px;border:1px solid var(--edge);height:35px;max-width:100%}
+#qtf-bar .content input:focus,#qtf-bar .content select:focus{outline:1px solid var(--label)}
+#qtf-bar .content .row input{flex:1;width:90px}
+#qtf-bar .content .row select{max-width:57%}
+#qtf-bar .content .field{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;gap:10px;margin:12px 0}
+#qtf-bar .content .endpoint{font:13px/1.5 Consolas,monospace;color:var(--label);overflow-wrap:anywhere;user-select:text}
+#qtf-bar .content .buttons{display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+#qtf-bar .content .buttons button:last-child{margin-left:auto}
+#qtf-bar .content .row .hint{color:var(--label);font-size:14px}
+#qtf-bar .window[data-kind=settings] .content .row{gap:5px}
+@container(max-width:627px){
+ #qtf-bar .frame{flex-wrap:wrap;padding:5px 6px}
+ #qtf-bar .qtf-menu{order:3;flex-basis:100%}
+ #qtf-bar .qtf-menu button{min-width:0;padding-inline:9px}
+ #qtf-bar .inside{flex-direction:column}
+ #qtf-bar .prefs{flex:0 0 auto;flex-direction:row;padding:6px 10px;gap:2px;flex-wrap:wrap}
+ #qtf-bar .prefs button{width:auto;padding:4px 8px;height:33px;font-size:14px}
+ #qtf-bar .prefs svg{display:none}
+ #qtf-bar .content{padding:15px}
+ #qtf-bar .window{width:calc(100% - 14px)}
+ #qtf-bar .window[data-kind=settings]{height:540px}
+ #qtf-bar .content .field{grid-template-columns:1fr;gap:4px}
+ #qtf-bar .content .row input{width:66px}
+}
+@container(max-width:430px){#qtf-bar .qtf-menu{gap:0;justify-content:space-between}#qtf-bar .qtf-menu button{padding-inline:7px}#qtf-bar .qtf-tools{order:0;margin-left:auto}}
+</style>
+<div id="qtf-bar" data-theme="light">
+<div class="workspace">
+<header class="frame" aria-label="Windows 顶栏">
+ <span class="qtf-name">Q_to_fool</span>
+ <nav class="qtf-group qtf-menu" aria-label="主菜单">
+  <button type="button" data-menu="view">视图</button><button type="button" data-menu="plugins">插件</button><button type="button" data-menu="agent">Agent</button><button type="button" data-menu="settings">设置</button><button type="button" data-menu="help">帮助</button>
+ </nav>
+ <div class="qtf-group qtf-tools" role="group" aria-label="工具">
+  <button type="button" id="qtf-refresh" aria-label="刷新"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 10a8.6 8.6 0 1 0 .1 4M20.5 3.6V10h-6.4"/></svg></button>
+  <button type="button" id="qtf-theme" aria-label="切换主题" aria-pressed="false">
+   <svg class="qtf-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.2 2.2m11.2 11.2 2.2 2.2M4.2 19.8l2.2-2.2M17.6 6.4l2.2-2.2"/></svg>
+   <svg class="qtf-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.2A9.2 9.2 0 0 1 9.8 3.1a9.1 9.1 0 1 0 11 11.1Z"/></svg>
+  </button>
+ </div>
+ <div class="qtf-group qtf-window" role="group" aria-label="窗口控制">
+  <button type="button" aria-label="最小化"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12"/></svg></button>
+  <button type="button" aria-label="最大化"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.25" y="2.25" width="11.5" height="11.5" rx="1.35"/></svg></button>
+  <button type="button" class="qtf-x" aria-label="关闭"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m2.5 2.5 11 11m0-11-11 11"/></svg></button>
+ </div>
+</header>
+<div class="panel">
+ <nav class="rail" id="qtf-rail" aria-label="左侧导航">
+  <div class="entries"></div>
+  <div class="tools">
+   <button class="fold" aria-label="收起左栏" data-icon="fold"></button>
+  </div>
+ </nav>
+ <button type="button" class="splitter" role="separator" aria-controls="qtf-rail" aria-label="调整左栏宽度" aria-orientation="vertical"></button>
+ <div class="page"><h2 aria-live="polite">首页</h2></div>
+</div>
+</div>
+<div class="veil" hidden>
+ <section class="window" role="dialog" aria-modal="true" aria-labelledby="qtf-dialog-title">
+  <div class="handle"><h2 id="qtf-dialog-title"></h2><button aria-label="关闭浮窗"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div>
+  <div class="inside"><nav class="prefs" aria-label="设置分类"></nav><div class="content"></div></div>
+ </section>
+</div>
+</div>
+</div>
+<script>
+(()=>{
+ const root=document.getElementById('qtf-top-preview')
+ const bar=root.querySelector('#qtf-bar')
+ const theme=root.querySelector('#qtf-theme')
+ const refresh=root.querySelector('#qtf-refresh')
+ const rail=bar.querySelector('.rail')
+ const fold=rail.querySelector('.fold')
+ const title=bar.querySelector('h2')
+ const icons={
+   house:'M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z',
+   book:'M4 18V5a2 2 0 0 1 2-2h14v14H6a2 2 0 0 0 0 4h14M18 17v4M8 7h8M8 11h5',
+   pen:'M12 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7M9 15l1-4 8-8a2.1 2.1 0 0 1 3 3l-8 8Z',
+   errors:'M5 3h11l4 4v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 1-2ZM9 10l6 6m0-6-6 6',
+   bookmark:'M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z',
+   history:'M3 10a9 9 0 1 1 .7 6M3 5v5h5m4-3v5l3 2',
+   chart:'M3 3v18h18M8 16v-6m5 6V4m5 12v-4',
+   fold:'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM9 3v18m7-12-3 3 3 3',
+   cards:'M3 7V5a2 2 0 0 1 2-2h12M3 10h14v11H3ZM7 7h14v10M7 14h6',
+   plus:'M4 12h16M12 4v16',
+   sliders:'M4 7h6m4 0h6M4 17h11m4 0h1M10 4v6m5 4v6',
+   database:'M3 6a9 3.5 0 1 0 18 0 9 3.5 0 1 0-18 0M3 6v12c0 5 18 5 18 0V6M3 12c0 5 18 5 18 0',
+   transfer:'M7 3v17m-5-5 5 5 5-5m5 6V4m-5 5 5-5 5 5',
+   keyboard:'M3 5h18v14H3zM7 10h.1M12 10h.1M17 10h.1M8 15h8'
+ }
+ function decorate(button,label,icon){
+   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+   const path=document.createElementNS(svg.namespaceURI,'path')
+   svg.setAttribute('viewBox','0 0 24 24')
+   svg.setAttribute('aria-hidden','true')
+   path.setAttribute('d',Object.hasOwn(icons,icon)?icons[icon]:icons.plus)
+   svg.append(path)
+   button.replaceChildren(svg)
+   if(label){
+     const span=document.createElement('span')
+     span.className='item-text'
+     span.textContent=label
+     button.setAttribute('aria-label',label)
+     button.append(span)
+   }
+ }
+ function setCompact(compact){
+   bar.classList.toggle('compact',compact)
+   fold.setAttribute('aria-label',compact?'展开左栏':'收起左栏')
+ }
+ function setTheme(dark){
+   bar.dataset.theme=dark?'dark':'light'
+   theme.setAttribute('aria-pressed',String(dark))
+ }
+ const panel=bar.querySelector('.panel')
+ const splitter=bar.querySelector('.splitter')
+ let preferredWidth=null,drag=null
+ function resizeRail(){
+   const space=panel.clientWidth
+   const defaultWidth=space<=545?156:space<=737?180:210
+   const min=space<=545?136:152
+   const max=Math.max(min,Math.min(380,Math.floor(space*.56)))
+   const width=Math.max(min,Math.min(max,Math.round(preferredWidth??defaultWidth)))
+   panel.style.setProperty('--navw',width+'px')
+   splitter.setAttribute('aria-valuemin',min)
+   splitter.setAttribute('aria-valuemax',max)
+   splitter.setAttribute('aria-valuenow',width)
+   splitter.setAttribute('aria-valuetext',width+' 像素')
+   return width
+ }
+ new ResizeObserver(resizeRail).observe(panel)
+ splitter.onpointerdown=e=>{
+   if(!e.isPrimary||e.button!==0)return
+   drag={pointer:e.pointerId,x:e.clientX,width:rail.offsetWidth,original:preferredWidth}
+   splitter.setPointerCapture(e.pointerId)
+   splitter.classList.add('moving')
+ }
+ splitter.onpointermove=e=>{
+   if(drag?.pointer!==e.pointerId)return
+   preferredWidth=drag.width+e.clientX-drag.x
+   preferredWidth=resizeRail()
+ }
+ function endDrag(e){
+   if(drag?.pointer!==e.pointerId)return
+   if(e.type==='pointercancel')preferredWidth=drag.original
+   splitter.classList.remove('moving')
+   drag=null
+   resizeRail()
+   save()
+ }
+ splitter.onpointerup=splitter.onpointercancel=splitter.onlostpointercapture=endDrag
+ splitter.ondblclick=()=>{preferredWidth=null;resizeRail();save()}
+ splitter.onkeydown=e=>{
+   if(e.key==='Enter'){preferredWidth=null;resizeRail();save();return}
+   if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+   e.preventDefault()
+   preferredWidth=rail.offsetWidth+(e.key==='ArrowLeft'?-8:8)
+   preferredWidth=resizeRail()
+   save()
+ }
+ const find=s=>bar.querySelector(s)
+ const list=find('.entries'),veil=find('.veil'),win=find('.window'),content=find('.content'),prefs=find('.prefs'),handle=find('.handle')
+ const defaultGroups=()=>[
+   {id:'main',name:'常用',items:['home','bank','practice']},
+   {id:'learn',name:'我的学习',items:['mistakes','favorites','history','stats']}
+ ]
+ const buttons=new Map([
+   ['home',['首页','house']],['bank',['题库','book']],['practice',['练习','pen']],
+   ['mistakes',['错题本','errors']],['favorites',['收藏夹','bookmark']],['history',['学习记录','history']],['stats',['统计分析','chart']]
+ ])
+ let groups=defaultGroups(),current='home',pluginOff=null,opener=null,activeTab='sidebar'
+ const commands=new Map()
+ function register(id,run){
+   if(commands.has(id))throw Error('重复的操作编号')
+   commands.set(id,run)
+   return ()=>{if(commands.get(id)===run)commands.delete(id)}
+ }
+ function invoke(id,payload){return commands.get(id)?.(payload)}
+ function save(){
+   const state={dark:bar.dataset.theme==='dark',compact:bar.classList.contains('compact'),cards:!!pluginOff,current,preferredWidth,groups}
+   window.openai?.setWidgetState?.({modelContent:null,privateContent:structuredClone(state)})?.catch(()=>{})
+ }
+ function el(tag,cls='',text=''){
+   const node=document.createElement(tag)
+   node.className=cls
+   node.textContent=text
+   return node
+ }
+ function button(text,action,cls=''){
+   const b=el('button',cls,text)
+   b.type='button'
+   b.onclick=action
+   return b
+ }
+ function select(id){
+   current=buttons.has(id)?id:'home'
+   title.textContent=buttons.get(current)[0]
+   for(const b of list.querySelectorAll('button')){
+     if(b.dataset.id===current)b.setAttribute('aria-current','page')
+     else b.removeAttribute('aria-current')
+   }
+ }
+ function activate(id){
+   if(!buttons.has(id))return
+   select(id)
+   buttons.get(id)[2]?.()
+   save()
+ }
+ function registerSidebarButton(pluginId,{id,label,icon,onSelect}){
+   const key='plugin:'+pluginId+':'+id
+   if(![pluginId,id].every(x=>typeof x==='string'&&/^[a-zA-Z0-9._-]+$/.test(x))||!label.trim()||typeof onSelect!=='function'||buttons.has(key))throw Error('无效的插件入口')
+   buttons.set(key,[label,icon,onSelect])
+   if(!groups.some(g=>g.items.includes(key))){
+     let group=groups.find(g=>g.id==='extras')
+     if(!group){group={id:'extras',name:'扩展',items:[]};groups.push(group)}
+     group.items.push(key)
+   }
+   const dispose=register('nav.'+key,()=>activate(key))
+   renderRail()
+   let active=true
+   return ()=>{
+     if(!active)return
+     active=false
+     dispose()
+     buttons.delete(key)
+     for(const group of groups)group.items=group.items.filter(i=>i!==key)
+     groups=groups.filter(g=>g.id!=='extras'||g.items.length)
+     renderRail()
+   }
+ }
+ function setPlugin(on){
+   if(on&&!pluginOff)pluginOff=registerSidebarButton('memory',{id:'cards',label:'记忆卡片',icon:'cards',onSelect:()=>{}})
+   if(!on&&pluginOff){pluginOff();pluginOff=null}
+ }
+ function renderRail(){
+   list.replaceChildren()
+   for(const group of groups){
+     const heading=el('div','section',group.name)
+     heading.dataset.group=group.id
+     list.append(heading)
+     for(const id of group.items){
+       if(!buttons.has(id))continue
+       const [label,icon]=buttons.get(id)
+       const b=button('',()=>invoke('nav.'+id))
+       decorate(b,label,icon)
+       b.dataset.id=id
+       b.dataset.group=group.id
+       b.onkeydown=e=>{
+         if(!e.altKey||!['ArrowUp','ArrowDown'].includes(e.key))return
+         e.preventDefault()
+         const idx=group.items.indexOf(id)+(e.key==='ArrowUp'?-1:1)
+         if(idx<0||idx>=group.items.length)return
+         group.items.splice(group.items.indexOf(id),1)
+         group.items.splice(idx,0,id)
+         renderRail()
+         ;[...list.querySelectorAll('button')].find(x=>x.dataset.id===id)?.focus()
+         save()
+       }
+       list.append(b)
+     }
+     if(!group.items.length){
+       const gap=el('div','blank','拖到这里')
+       gap.dataset.group=group.id
+       list.append(gap)
+     }
+   }
+   select(current)
+ }
+ function moveItem({id,groupId,after}){
+   const dest=groups.find(g=>g.id===groupId)
+   if(!dest||!buttons.has(id)||id===after)return
+   for(const g of groups)g.items=g.items.filter(x=>x!==id)
+   dest.items.splice(after?dest.items.indexOf(after)+1:0,0,id)
+   renderRail()
+   save()
+ }
+ let moving=null
+ list.onpointerdown=e=>{
+   const b=e.target.closest('button')
+   if(!b||e.button!==0||!e.isPrimary)return
+   moving={b,x:e.clientX,y:e.clientY,p:e.pointerId}
+   b.setPointerCapture(e.pointerId)
+ }
+ list.onpointermove=e=>{
+   if(moving?.p!==e.pointerId)return
+   const m=moving
+   if(!m.active&&Math.hypot(m.x-e.clientX,m.y-e.clientY)<5)return
+   m.active=true
+   m.b.classList.add('dragged')
+   m.target?.classList.remove('target')
+   m.target=null
+   const r=rail.getBoundingClientRect()
+   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return
+   for(const x of list.children){
+     const rect=x.getBoundingClientRect()
+     if(!rect.height)continue
+     if(e.clientY<rect.y+rect.height*.5&&m.target)break
+     m.target=x
+   }
+   m.target?.classList.add('target')
+ }
+ function endMove(e){
+   if(moving?.p!==e.pointerId)return
+   const m=moving
+   moving=null
+   m.b.classList.remove('dragged')
+   m.target?.classList.remove('target')
+   if(!m.active||e.type!=='pointerup')return
+   const swallow=ev=>{ev.preventDefault();ev.stopImmediatePropagation()}
+   list.addEventListener('click',swallow,{capture:true,once:true})
+   setTimeout(()=>list.removeEventListener('click',swallow,true),0)
+   if(m.target)invoke('sidebar.move',{id:m.b.dataset.id,groupId:m.target.dataset.group,after:m.target.dataset.id})
+ }
+ list.onpointerup=list.onpointercancel=list.onlostpointercapture=endMove
+ function row(label,...items){
+   const line=el('div','row')
+   if(label)line.append(el('span','',label))
+   line.append(...items)
+   content.append(line)
+ }
+ function msg(text){
+   content.querySelector('.status')?.remove()
+   const status=el('p','status',text)
+   status.setAttribute('role','status')
+   content.append(status)
+ }
+ function hint(text){content.append(el('p','muted',text))}
+ function toggle(label,on,fn){
+   const b=button('',()=>{
+     const enabled=b.getAttribute('aria-checked')!=='true'
+     fn(enabled)
+     b.setAttribute('aria-checked',String(enabled))
+     save()
+   },'toggle')
+   b.setAttribute('role','switch')
+   b.setAttribute('aria-label',label)
+   b.setAttribute('aria-checked',String(on))
+   row(label,b)
+ }
+ function input(label,value,placeholder=''){
+   const x=el('input')
+   x.setAttribute('aria-label',label)
+   x.value=value
+   x.placeholder=placeholder
+   x.autocomplete='off'
+   return x
+ }
+ function choice(label,options,selected){
+   const x=el('select')
+   x.setAttribute('aria-label',label)
+   for(const [value,text] of options)x.add(new Option(text,value,false,value===selected))
+   return x
+ }
+ function field(label,control){
+   const f=el('label','field')
+   f.append(el('span','',label),control)
+   content.append(f)
+ }
+ function sidebarPage(){
+   hint('在左栏拖动按钮即可排序，也可以跨分类移动。')
+   const refreshGroups=()=>{renderRail();save();showTab('sidebar');find('[data-tab=sidebar]').focus({preventScroll:true})}
+   function valid(text,except){
+     if(!text||groups.some(g=>g!==except&&g.name===text)){msg('请填写不重复的分类名称。');return false}
+     return true
+   }
+   groups.forEach((g,i)=>{
+     const name=input('分类名称 '+(i+1),g.name)
+     name.maxLength=18
+     name.onchange=()=>{
+       const text=name.value.trim()
+       if(!valid(text,g)){name.value=g.name;return}
+       g.name=text;renderRail();save()
+     }
+     name.onkeydown=e=>{if(e.key==='Enter')name.blur()}
+     const swap=j=>{groups.splice(i,1);groups.splice(j,0,g);refreshGroups()}
+     const up=button('↑',()=>swap(i-1),'small'),down=button('↓',()=>swap(i+1),'small')
+     up.disabled=!i;down.disabled=i===groups.length-1
+     up.setAttribute('aria-label','上移'+g.name)
+     down.setAttribute('aria-label','下移'+g.name)
+     const remove=button('移除',()=>{
+       groups.splice(i,1)
+       groups[0].items.push(...g.items)
+       refreshGroups()
+     })
+     remove.disabled=groups.length===1
+     row('',name,up,down,remove)
+   })
+   const add=input('新分类','','新分类名称')
+   add.maxLength=18
+   const create=button('添加分类',()=>{
+     const text=add.value.trim()
+     if(!valid(text))return
+     groups.push({id:'group-'+Date.now(),name:text,items:[]})
+     refreshGroups()
+   })
+   add.onkeydown=e=>{if(e.key==='Enter')create.click()}
+   row('',add,create)
+   hint('移除分类时，其中的按钮会移到第一个分类。')
+   const tools=el('div','buttons')
+   tools.append(button('恢复默认布局',()=>{
+     groups=defaultGroups()
+     if(pluginOff)groups.push({id:'extras',name:'扩展',items:['plugin:memory:cards']})
+     preferredWidth=null;resizeRail();refreshGroups()
+   }))
+   content.append(tools)
+ }
+ const tabs={
+   sidebar:['左栏分类','fold',sidebarPage],
+   general:['通用','sliders',()=>{
+     toggle('深色主题',bar.dataset.theme==='dark',setDark)
+     toggle('展开左栏',!bar.classList.contains('compact'),v=>invoke('sidebar.compact',!v))
+   }],
+   database:['数据库','database',()=>{
+     const db=choice('数据库类型',[['sqlite','SQLite'],['mysql','MySQL'],['postgres','PostgreSQL']],dbType)
+     db.onchange=()=>invoke('database.select',db.value)
+     row('数据库类型',db)
+     hint('仅预览选项，尚未连接数据库。')
+   }],
+   data:['数据管理','transfer',()=>{
+     for(const [key,text] of Object.entries(fileActions))row(text,button(['data.export','data.backup'].includes(key)?'选择位置':'选择文件',()=>invoke(key)))
+   }],
+   keys:['快捷键','keyboard',()=>{
+     row('移动左栏按钮',el('span','hint','Alt + ↑ / ↓'))
+     row('关闭浮窗',el('span','hint','Esc'))
+     row('恢复左栏宽度',el('span','hint','双击分隔线'))
+   }],
+   agent:['Agent','cards',agentPage]
+ }
+ const fileActions={'data.import':'导入题库','data.export':'导出题库','data.backup':'备份','data.restore':'恢复'}
+ let dbType='sqlite'
+ let profile={base:'https://api.openai.com/v1',api:'responses',model:''}
+ function agentPage(){
+   const api=choice('接口类型',[['responses','OpenAI Responses'],['chat/completions','OpenAI Chat Completions']],profile.api)
+   const base=input('API 地址',profile.base)
+   const model=input('模型',profile.model,'输入模型名称')
+   const key=input('API Key','','勿填真实密钥')
+   key.type='password';key.autocomplete='new-password'
+   field('接口类型',api)
+   field('API 地址',base)
+   field('模型',model)
+   field('API Key',key)
+   const path=el('div','endpoint')
+   const endpoint=()=>base.value.trim().replace(/[/]+$/,'')
+   function update(){path.textContent='POST  '+endpoint()+'/'+api.value}
+   api.onchange=base.oninput=update
+   update()
+   content.append(path)
+   hint('配置预览，不发送请求。密钥不保存，关闭窗口即清空。')
+   const actions=el('div','buttons')
+   actions.append(button('使用 OpenAI 地址',()=>{base.value='https://api.openai.com/v1';update()}),
+     button('应用到预览',()=>{
+       let url
+       try{url=new URL(endpoint())}catch{}
+       if(!url||!['https:','http:'].includes(url.protocol)||url.username||url.password||url.search||url.hash){msg('请填写不含账号、密钥或查询参数的 API 基础地址。');return}
+       invoke('agent.configure',{api:api.value,base:endpoint(),model:model.value.trim()})
+       key.value=''
+       msg('已应用到本次预览，未联网。')
+     },'primary'))
+   content.append(actions)
+ }
+ function setDark(on){invoke('view.theme',on?'dark':'light')}
+ const pages={
+   view:['视图',()=>{
+     toggle('展开左栏',!bar.classList.contains('compact'),v=>invoke('sidebar.compact',!v))
+     toggle('深色主题',bar.dataset.theme==='dark',setDark)
+     row('左栏宽度',button('恢复默认',()=>{preferredWidth=null;resizeRail();save()}))
+   }],
+   plugins:['插件',()=>{
+     toggle('记忆卡片（示例）',!!pluginOff,enabled=>invoke('plugin.enable',{pluginId:'memory',enabled}))
+     hint('启用后会在左栏添加「记忆卡片」，可以拖到其他分类。')
+   }],
+   agent:['Agent',agentPage],
+   settings:['设置',()=>showTab(activeTab)],
+   help:['帮助',()=>{
+     row('调整左栏宽度',el('span','hint','拖动右侧分隔线'))
+     row('调整分类',el('span','hint','设置 → 左栏分类'))
+     row('题库导入与备份',el('span','hint','设置 → 数据管理'))
+     row('移动浮窗',el('span','hint','拖动顶部标题栏'))
+     row('关闭浮窗',el('span','hint','Esc 或点击窗口外'))
+   }]
+ }
+ function showTab(id){
+   activeTab=id
+   for(const b of prefs.children)b.setAttribute('aria-pressed',b.dataset.tab===id)
+   content.replaceChildren(el('h3','',tabs[id][0]))
+   tabs[id][2]()
+   content.scrollTop=0
+ }
+ for(const [id,[label,icon]] of Object.entries(tabs)){
+   const b=button('',()=>showTab(id));b.dataset.tab=id
+   decorate(b,label,icon);prefs.append(b)
+ }
+ const positions=new Map()
+ let grab=null
+ function place(x,y){
+   const left=Math.max(4,Math.min(x,veil.clientWidth-win.offsetWidth-4))
+   const top=Math.max(4,Math.min(y,veil.clientHeight-win.offsetHeight-4))
+   Object.assign(win.style,{transform:'none',left:left+'px',top:top+'px'})
+ }
+ function fit(){
+   if(veil.hidden)return
+   const pos=positions.get(win.dataset.kind)
+   if(pos)place(...pos)
+   else win.removeAttribute('style')
+ }
+ new ResizeObserver(fit).observe(veil)
+ new ResizeObserver(fit).observe(win)
+ handle.onpointerdown=e=>{
+   if(e.target.closest('button')||e.button!==0||!e.isPrimary)return
+   grab={pointer:e.pointerId,x:e.clientX,y:e.clientY,left:win.offsetLeft,top:win.offsetTop}
+   const r=win.getBoundingClientRect(),parent=veil.getBoundingClientRect()
+   grab.left=r.left-parent.left;grab.top=r.top-parent.top
+   handle.setPointerCapture(e.pointerId)
+ }
+ handle.onpointermove=e=>{
+   if(e.pointerId!==grab?.pointer)return
+   place(grab.left+e.clientX-grab.x,grab.top+e.clientY-grab.y)
+   positions.set(win.dataset.kind,[win.offsetLeft,win.offsetTop])
+ }
+ handle.onpointerup=handle.onpointercancel=handle.onlostpointercapture=()=>{grab=null}
+ handle.ondblclick=()=>{positions.delete(win.dataset.kind);fit()}
+ function openPanel(id){
+   opener=bar.querySelector('[data-menu="'+id+'"]')
+   opener.setAttribute('aria-expanded','true')
+   find('.workspace').inert=true
+   win.dataset.kind=id
+   find('#qtf-dialog-title').textContent=pages[id][0]
+   prefs.hidden=id!=='settings'
+   content.replaceChildren()
+   pages[id][1]()
+   veil.hidden=false;fit()
+   find('.handle button').focus({preventScroll:true})
+ }
+ function dismiss(){
+   veil.hidden=true
+   content.replaceChildren()
+   find('.workspace').inert=false
+   opener?.setAttribute('aria-expanded','false')
+   opener?.focus({preventScroll:true})
+   opener=null
+ }
+ find('.handle button').onclick=dismiss
+ veil.onclick=e=>{if(e.target===veil)dismiss()}
+ document.addEventListener('keydown',e=>{
+   if(veil.hidden)return
+   if(e.key==='Escape'){e.preventDefault();dismiss();return}
+   if(e.key!=='Tab')return
+   const all=[...win.querySelectorAll('button:enabled,input,select')].filter(x=>x.offsetWidth)
+   const first=all[0],last=all.at(-1)
+   if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+   else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+ })
+ for(const id of buttons.keys())register('nav.'+id,()=>activate(id))
+ for(const b of bar.querySelectorAll('[data-menu]')){
+   const key=b.dataset.menu
+   b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-expanded','false')
+   register('window.'+key,()=>openPanel(key))
+   b.onclick=()=>invoke('window.'+key)
+ }
+ register('view.theme',value=>{setTheme(value==='dark');save()})
+ register('sidebar.compact',value=>{setCompact(value);save()})
+ register('sidebar.move',moveItem)
+ register('plugin.enable',({pluginId,enabled})=>{if(pluginId==='memory')setPlugin(enabled)})
+ register('database.select',type=>{dbType=type})
+ register('agent.configure',config=>{profile={api:config.api,base:config.base,model:config.model}})
+ for(const [key,label] of Object.entries(fileActions))register(key,()=>msg(label+'接口已预留，预览不会访问文件。'))
+ register('view.refresh',()=>{
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)refresh.querySelector('svg').animate([{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:430,easing:'ease-out'})
+ })
+ refresh.onclick=()=>invoke('view.refresh')
+ decorate(fold,'','fold')
+ fold.onclick=()=>invoke('sidebar.compact',!bar.classList.contains('compact'))
+ theme.onclick=()=>setDark(bar.dataset.theme!=='dark')
+ function restore(state){
+   const data=state?.privateContent||{}
+   setTheme(data.dark===true)
+   setCompact(data.compact===true)
+   preferredWidth=Number.isFinite(data.preferredWidth)?data.preferredWidth:null
+   resizeRail()
+   setPlugin(data.cards===true)
+   const saved=data.groups
+   if(Array.isArray(saved)&&saved.length&&saved.every(g=>typeof g?.name==='string'&&typeof g.id==='string'&&Array.isArray(g.items))){
+     const ids=saved.flatMap(g=>g.items)
+     if(ids.length===buttons.size&&[...buttons.keys()].every(key=>ids.includes(key)))groups=structuredClone(saved)
+   }
+   current=typeof data.current==='string'?data.current:'home'
+   renderRail()
+ }
+ restore(window.openai?.widgetState)
+ window.addEventListener('openai:set_globals',e=>{
+   if(e.detail?.globals&&'widgetState' in e.detail.globals)restore(e.detail.globals.widgetState)
+ })
+ const design={radius:12,size:16,height:58}
+ if(globalThis.Tweak){
+   const tweak=new Tweak({container:bar,onChange:()=>{
+     bar.style.setProperty('--curve',design.radius+'px')
+     bar.style.setProperty('--size',design.size+'px')
+     bar.style.setProperty('--height',design.height+'px')
+   }})
+   tweak.addSlider(design,'radius',{label:'按钮圆角',min:5,max:19,unit:'px'})
+   tweak.addSlider(design,'size',{label:'菜单字号',min:14,max:18,unit:'px'})
+   tweak.addSlider(design,'height',{label:'顶栏高度',min:48,max:70,unit:'px'})
+ }
+})()
+</script>

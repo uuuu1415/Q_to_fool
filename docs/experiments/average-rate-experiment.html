@@ -1,0 +1,75 @@
+<div id="rate-schema-lab">
+  <h3>两段行程，平均速率能达到 48 km/h 吗？</h3>
+  <div class="text-small text-muted">横轴为行驶时间，矩形面积为各段路程</div>
+  <div id="rs-areas" data-visualize-await-ready></div>
+  <div class="viz-controls">
+    <label class="form-label">第一段 · 30 km/h　<output class="tabular-nums"></output>
+      <input class="form-range" type="range" name="slow" min="0.5" max="4" value="2" step="0.5">
+    </label>
+    <label class="form-label">第二段 · 60 km/h　<output class="tabular-nums"></output>
+      <input class="form-range" type="range" name="fast" min="0.5" max="4" value="2" step="0.5">
+    </label>
+  </div>
+  <div class="viz-row">
+    <button class="btn" type="button" data-fast="2">两段等时</button>
+    <button class="btn" type="button" data-fast="1">两段等距</button>
+    <button class="btn" type="button" data-fast="4">第二段用时加倍</button>
+  </div>
+  <hr>
+  <div aria-live="polite" class="tabular-nums">
+    <div id="rs-distance" class="text-small text-muted"></div>
+    <h3 id="rs-speed"></h3>
+  </div>
+</div>
+<script type="module">
+import * as Plot from "https://persistent.oaistatic.com/plugins/visualize/charts/1.13.7/plot.js"
+const root=document.getElementById('rate-schema-lab')
+const controls=[...root.querySelectorAll('input')]
+const labels=root.querySelectorAll('output')
+let plot
+function render(){
+  const [a,b]=controls.map((el,i)=>{
+    labels[i].value=el.value+' 小时'
+    return Number(el.value)
+  })
+  const length=a*30+b*60,hours=a+b,mean=length/hours
+  const rows=[{l:0,r:a,v:30,km:30*a},{l:a,r:hours,v:60,km:60*b}]
+  const narrow=root.clientWidth<480
+  const options={height:236,marginLeft:38,marginRight:21,marginTop:18,
+    x:{domain:[0,hours],label:'小时',ticks:[0,a,hours]},
+    y:{domain:[0,70],label:'km/h',ticks:[0,15,30,45,60],grid:true},
+    marks:[
+      ...rows.map((p,i)=>Plot.rectY([p],{x1:'l',x2:'r',y1:0,y2:'v',fill:'var(--viz-series-'+(i+1)+')',fillOpacity:.26,tip:true,channels:{'路程 (km)':'km','速率 (km/h)':'v','小时':r=>r.r-r.l},format:{x1:false,x2:false,y1:false,y2:false}})),
+      Plot.text(rows,{x:p=>(p.l+p.r)/2,y:14,text:p=>p.km+(narrow||((p.r-p.l)/hours<.16)?'':' km'),fontSize:13}),
+      Plot.ruleY([mean],{stroke:'var(--foreground)',strokeDasharray:'5 4',strokeWidth:1.5}),
+      Plot.text([mean],{x:0,y:v=>v,dx:6,dy:-10,text:v=>'全程 '+Number(v.toFixed(2))+' km/h',textAnchor:'start',fontSize:12})
+    ]}
+  if(plot)plot.update(options)
+  else plot=Plot.mount(document.getElementById('rs-areas'),options)
+  root.querySelector('#rs-distance').textContent='第一段 '+a*30+' km　第二段 '+b*60+' km　全程 '+length+' km，'+hours+' 小时'
+  root.querySelector('#rs-speed').textContent='平均速率 '+Number(mean.toFixed(2))+' km/h'+(mean===48?'　✓ 达到目标':'')
+}
+function save(){
+  window.openai?.setWidgetState?.({modelContent:{slow:+controls[0].value,fast:+controls[1].value},privateContent:null}).catch(()=>{})
+}
+function restore(state){
+  const m=state?.modelContent??state
+  for(const el of controls){
+    const x=m?.[el.name]
+    el.value=x>=.5&&x<=4&&Number.isInteger(x*2)?String(x):el.defaultValue
+  }
+  render()
+}
+root.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{
+  controls[0].value='2'
+  controls[1].value=btn.dataset.fast
+  render()
+  save()
+}))
+root.addEventListener('input',render)
+root.addEventListener('change',save)
+window.addEventListener('openai:set_globals',e=>{
+  if(e.detail?.globals?.widgetState)restore(e.detail.globals.widgetState)
+})
+restore(window.openai?.widgetState)
+</script>

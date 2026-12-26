@@ -1,0 +1,95 @@
+<div id="id-world">
+  <h3>两种记忆模型的复测预测</h3>
+  <div class="text-small text-muted">模拟 · 训练前不同间隔的独立首答正确率</div>
+  <div id="id-curves" data-visualize-await-ready></div>
+  <div id="id-readings" class="viz-row tabular-nums"></div>
+  <hr>
+  <div class="viz-controls">
+    <label class="form-label">复测时间　<output id="id-day" class="tabular-nums"></output>
+      <input class="form-range" type="range" min="0" max="28" value="0" id="id-interval">
+    </label>
+    <label class="form-label">这道题的结果
+      <select class="form-select" id="id-y">
+        <option value="1">答对</option><option value="0">答错</option><option value="none">未观测</option>
+      </select>
+    </label>
+  </div>
+  <div class="tabular-nums" aria-live="polite">
+    <table class="table table-sm">
+      <thead><tr><th>系统判断</th><th class="text-end">复测前</th><th class="text-end">复测后</th></tr></thead>
+      <tbody id="id-posterior"></tbody>
+    </table>
+    <div id="id-strategy"></div>
+  </div>
+  <div class="text-small text-muted">训练后第 7 天的预测 · A 纠错，B 变式 · 每次切换从同一起点重算</div>
+</div>
+<script type="module">
+import * as Plot from "https://persistent.oaistatic.com/plugins/visualize/charts/1.13.7/plot.js"
+const root=document.getElementById('id-world')
+const part=k=>root.querySelector('#id-'+k)
+const input=part('interval'),response=part('y')
+const pct=p=>(100*p).toFixed(2)+'%'
+const sum=arr=>arr.reduce((a,b)=>a+b,0)
+const hypotheses=[8,28].map(h=>{
+  const s=(.2/.7-.8/128)/(2**(-7/h)-1/128)
+  return {h,z:[.2,.8-s,s]}
+})
+function chance(h,d){return [.2,.2+.7*2**(-d),.2+.7*2**(-d/h)]}
+function predict(h,z,d){
+  const q=chance(h,d)
+  return sum(z.map((v,i)=>v*q[i]))
+}
+function advance(z,action){
+  const [u,f,s]=z,[l,k]=action==='A'?[.75,.1]:[.25,.7]
+  return [u*(1-l),u*l+f*(1-k),s+f*k]
+}
+function infer(day,result){
+  const states=hypotheses.map(({h,z})=>{
+    const q=chance(h,day)
+    const mass=z.map((v,i)=>v*(result==='none'?1:result==='1'?q[i]:1-q[i]))
+    return {h,mass,e:sum(mass)}
+  })
+  const den=sum(states.map(m=>m.e))
+  const score=seq=>sum(states.map(m=>{
+    const z=[...seq].reduce(advance,m.mass)
+    return predict(m.h,z.map(v=>v/m.e),7)*m.e
+  }))/den
+  return [sum(states.map(m=>m.mass[0]))/den,states[0].e/den,score('AB'),score('BB')]
+}
+const colors=['var(--viz-series-1)','var(--viz-series-2)']
+const curves=hypotheses.map(({h,z})=>Array.from({length:225},(_,j)=>({d:j/8,p:100*predict(h,z,j/8),name:h+' 天'})))
+let chart
+function draw(){
+  const d=Number(input.value),y=response.value
+  part('day').value=d===0?'即时':'第 '+d+' 天'
+  const points=curves.map(c=>c[d*8])
+  part('readings').innerHTML=points.map((p,i)=>'<span><svg width="22" height="12" aria-hidden="true"><path d="M0 7H20" stroke="'+colors[i]+'" stroke-width="2.5" stroke-dasharray="'+(i?'5 3':'none')+'"/></svg> 长保持半衰期 '+p.name+'　'+p.p.toFixed(2)+'%</span>').join('')
+  const options={height:230,marginLeft:40,marginRight:18,marginTop:10,
+    x:{domain:[0,28],ticks:[0,2,7,14,21,28],label:null,tickFormat:k=>k?k+'天':'即时'},
+    y:{domain:[20,80],ticks:4,tickFormat:k=>k+'%',label:null,grid:true},
+    marks:[Plot.ruleX([d],{strokeOpacity:.5,strokeDasharray:'3 3'}),
+      ...curves.map((c,i)=>Plot.lineY(c,{x:'d',y:'p',stroke:colors[i],strokeWidth:2.3,strokeDasharray:i?'6 4':'none',tip:true,channels:{'长保持半衰期':'name','间隔（天）':'d','预测正确率':p=>p.p.toFixed(2)+'%'},format:{x:false,y:false}})),
+      ...points.map((p,i)=>Plot.dot([p],{x:'d',y:'p',fill:colors[i],r:i?3:5}))]
+  }
+  if(chart)chart.update(options)
+  else chart=Plot.mount(part('curves'),options)
+  const before=infer(d,'none'),after=infer(d,y)
+  part('posterior').innerHTML=['未掌握概率','8 天模型权重','A → B 新题正确率','B → B 新题正确率'].map((t,i)=>'<tr><td>'+t+'</td><td class="text-end">'+pct(before[i])+'</td><td class="text-end">'+pct(after[i])+'</td></tr>').join('')
+  const gap=100*(after[2]-after[3])
+  part('strategy').textContent=(Math.abs(gap)<.1?'两种方案接近':(gap>0?'A → B':'B → B')+' 预测更高')+'　·　相差 '+Math.abs(gap).toFixed(2)+' 个百分点'
+}
+function restore(state){
+  const m=state?.modelContent??state
+  input.value=Number.isInteger(m?.day)&&m.day>=0&&m.day<=28?String(m.day):'0'
+  response.value=['none','1','0'].includes(m?.answer)?m.answer:'1'
+  draw()
+}
+root.addEventListener('input',draw)
+root.addEventListener('change',()=>{
+  window.openai?.setWidgetState?.({modelContent:{day:Number(input.value),answer:response.value},privateContent:null}).catch(()=>{})
+})
+window.addEventListener('openai:set_globals',e=>{
+  if(e.detail?.globals?.widgetState)restore(e.detail.globals.widgetState)
+})
+restore(window.openai?.widgetState)
+</script>

@@ -1,0 +1,65 @@
+<div id="transfer-clock">
+  <h3>同样做完 120 件，平均产量变了吗？</h3>
+  <div class="text-small text-muted">甲机每小时 30 件，乙机每小时 60 件，各生产 60 件</div>
+  <div id="tc-plot" data-visualize-await-ready></div>
+  <label class="form-label">乙机开工时间　<output class="tabular-nums"></output>
+    <input class="form-range" type="range" min="0" max="180" step="15" value="60" aria-label="乙机在甲机开工后多少分钟开始">
+  </label>
+  <div class="viz-row">
+    <button type="button" class="btn" data-min="0">同时开工</button>
+    <button type="button" class="btn" data-min="120">无缝接班</button>
+    <button type="button" class="btn" data-min="180">空闲一小时</button>
+  </div>
+  <hr>
+  <div class="tabular-nums" aria-live="polite">
+    <table class="table table-sm">
+      <thead><tr><th>口径</th><th class="text-end">分母</th><th class="text-end">产量</th></tr></thead>
+      <tbody>
+        <tr><td>机器工时合计</td><td class="text-end">3 机器小时</td><td class="text-end">40 件/机器小时</td></tr>
+        <tr><td>车间从开工到完工</td><td class="text-end" id="tc-span"></td><td class="text-end" id="tc-output"></td></tr>
+      </tbody>
+    </table>
+    <div id="tc-status"></div>
+  </div>
+</div>
+<script type="module">
+import * as Plot from "https://persistent.oaistatic.com/plugins/visualize/charts/1.13.7/plot.js"
+const root=document.getElementById('transfer-clock')
+const get=s=>root.querySelector(s)
+const slider=get('input')
+const clock=t=>String(8+Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')
+let chart
+function draw(){
+  const start=Number(slider.value),end=Math.max(120,start+60)
+  const common=Math.max(0,Math.min(60,120-start)),idle=Math.max(0,start-120)
+  get('output').value=clock(start)
+  get('#tc-span').textContent=end/60+' 小时'
+  get('#tc-output').textContent=Number((7200/end).toFixed(2))+' 件/小时'
+  get('#tc-status').textContent=common?'重叠 '+common+' 分钟 · 车间时钟只走一次':idle?'空闲 '+idle+' 分钟 · 车间总用时包含等待':'无重叠、无空闲 · 两种口径数值相同'
+  const rows=[{k:'甲机',s:0,e:120},{k:'乙机',s:start,e:start+60},{k:'车间',s:0,e:end}]
+  const colors=['var(--viz-series-1)','var(--viz-series-2)','var(--foreground)']
+  const options={height:172,marginTop:8,marginRight:24,marginLeft:40,marginBottom:30,
+    x:{domain:[0,240],ticks:[0,60,120,180,240],tickFormat:clock,grid:true,label:null},
+    y:{domain:rows.map(row=>row.k),label:null,tickSize:0,padding:.33},
+    marks:[
+      ...rows.map((row,i)=>Plot.barX([row],{x1:'s',x2:'e',y:'k',fill:colors[i],fillOpacity:i===2?.1:.32,tip:true,channels:{'开始':p=>clock(p.s),'结束':p=>clock(p.e)},format:{x1:false,x2:false}})),
+      Plot.text(rows,{x:p=>(p.s+p.e)/2,y:'k',text:p=>(p.e-p.s)/60+' h',fontSize:12}),
+      Plot.ruleX([end],{strokeDasharray:'4 4',strokeOpacity:.7})
+    ]}
+  if(chart)chart.update(options)
+  else chart=Plot.mount(get('#tc-plot'),options)
+}
+function save(){
+  window.openai?.setWidgetState?.({modelContent:{startMinutes:Number(slider.value)},privateContent:null}).catch(()=>{})
+}
+function restore(state){
+  const t=(state?.modelContent??state)?.startMinutes
+  slider.value=Number.isInteger(t)&&t>=0&&t<=180&&t%15===0?String(t):'60'
+  draw()
+}
+root.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{slider.value=b.dataset.min;draw();save()}))
+slider.addEventListener('input',draw)
+slider.addEventListener('change',save)
+window.addEventListener('openai:set_globals',e=>{if(e.detail?.globals?.widgetState)restore(e.detail.globals.widgetState)})
+restore(window.openai?.widgetState)
+</script>

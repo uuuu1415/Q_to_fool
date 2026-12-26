@@ -2,7 +2,29 @@
 
 先完成 Windows 版的基本刷题流程，再开展 Android 适配。这里记录方向和依赖，不设发布日期。已落地的功能与限制见[当前进度](progress.md)。
 
-核心方向是让题库、练习、复习和 Agent 共用[个人学习模型](learning-model.md)。先通过[知识图谱独立页面](knowledge-map.md)验证诊断和选题，后续逐步接入其他页面。
+新工程以[第十二轮工程架构](engineering-convergence.md)为准。空库起步，取消旧客户端兼容、旧数据迁移、双写和插件接口兼容。先做纯 Rust 学习内核与 SQLite 的[事务和回放验收](storage-experiments.md)，再接 Windows 界面，MySQL 与 PostgreSQL 各自通过同一份业务测试后开放。
+
+学习语义按[第十一轮全局收敛](integrated-learning.md)协调前十轮的先后顺序。先在独立学习活动中跑通平均速率的[首答、提示与改判回放](integration-experiments.md)，再用二分查找验证同一结构能否保留操作依据。正式成绩接入、教学干预对照与模型升级分别验收。
+
+模型实验遵循[第二轮数学内核](cognitive-state-kernel.md)与[验证顺序](cognitive-kernel-validation.md)。先对同一批未来任务做事前预测，再独立检验用预测安排教学是否真正有益。
+
+知识与任务设计遵循[第三轮知识表示](knowledge-structure.md)和[重构验收例](knowledge-structure-review.md)。先改变提问目标检验现有任务的区分能力，再决定是否拆分个人状态或修改学科定义。
+
+活动测量按[第四轮证据体系](learning-measurement.md)和[诊断实验](measurement-experiments.md)推进。先保留开放首答、辅助呈现和独立后测，再验证条件追问能否改善决策，分别评估诊断与教学用途。
+
+课程生成按[第五轮学习决策](learning-decisions.md)和[十分钟课程实验](course-policy-experiments.md)推进。先比较固定课和一次可改道的小课，共用预算与延迟验收。只有证据支持分流有益，再扩大自动规划范围。
+
+复习规划按[第六轮长期记忆](long-term-memory.md)和[记忆实验](memory-experiments.md)推进。先比较同一口径的保持预测和失败后重学效果，再用相同预算检验排程是否改善远期独立表现，最后扩展到跨周维护与自主计划。
+
+强度调控按[第七轮认知资源与负荷](cognitive-resources.md)和[强度与恢复实验](intensity-experiments.md)推进。先用同目标、不同呈现的平行任务检验减负效果，再比较相同时间窗口内的活动顺序。第一版无需睡眠数据或个人疲劳评分。
+
+自主学习按[第八轮元认知与个人孪生](metacognitive-autonomy.md)和[控制权转移实验](autonomy-experiments.md)推进。先比较用户与 AI 谁先提出检验方法，用未见任务验证自主迁移。孪生先封存预测再验证，分开评估模型与教学策略。
+
+研究学习按[第九轮科学发现与创新](research-innovation.md)和[发现实验](discovery-experiments.md)推进。先用黑箱任务练习提出竞争解释、寻找共同盲点和证明无法区分，再用异领域任务检验自主迁移。优先复用第八轮的呈现顺序对照，分别评价协作成果、个人能力与有效方案多样性。
+
+知识可信度按[第十轮真理维护](truth-maintenance.md)和[证据实验](evidence-experiments.md)推进。先验证一次推断撤回能保留独立依据、限定受影响小问、重放原判并修正当前结果，再接入 AI 解析和跨库重判。来源核验训练以撤去辅助后的异领域表现验收。
+
+核心方向是让学习目标、题库、练习、复习和 Agent 共用[个人学习模型](learning-model.md)。按[重建方案](learning-rebuild.md)，建议先在独立学习页验证[图式与概念重构](schema-learning.md)的教学活动和证据，再让[知识图谱](knowledge-map.md)展示可以追溯的个人变化。保留直接刷题入口。尚处于讨论阶段。
 
 ## Windows 优先
 
@@ -17,7 +39,7 @@
 
 - **教材导入**沿用 [BankImport](../src/contracts/bankImport.ts)。从 PDF 或多份文件提取题目，保留来源与页码。识别已有题号后生成草稿，提交时再分配新题号，避免重复入库。
 - **外部 Agent** 通过计划中的 MCP 服务查询题库、查询题目和提交导入草稿。与桌面界面共用业务命令，避免另写一套存储逻辑。当前的应用内聊天和 MCP 服务是两个独立入口。
-- **插件**沿用现有界面区域、题型和命令接口。待接口稳定后再设计外部插件 SDK、安装与权限管理。当前先支持随应用编译的可信插件。
+- **插件**保留界面替换与扩展题型的能力，重新设计提交、评测与授权接口。先支持随应用编译的可信插件，外部 SDK 和安装机制后定。
 
 ## 平台顺序
 

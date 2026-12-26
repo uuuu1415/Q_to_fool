@@ -1,0 +1,90 @@
+<div id="dual-control">
+  <h3>10 分钟训练的第一步</h3>
+  <div class="text-small text-muted">模拟复测正确率 · A 纠错，B 独立做变式，各 5 分钟</div>
+  <div class="viz-controls">
+    <label class="form-label">复测时间　<output class="tabular-nums"></output>
+      <input class="form-range" type="range" name="days" min="0" max="14" value="1">
+    </label>
+    <label class="form-label">初始未掌握概率　<output class="tabular-nums"></output>
+      <input class="form-range" type="range" name="unknown" min="0" max="80" value="16">
+    </label>
+  </div>
+  <label class="form-label">第二步前可用首答判定的概率　<output class="tabular-nums"></output>
+    <input class="form-range" type="range" name="ready" min="0" max="100" value="100">
+  </label>
+  <div aria-live="polite" class="tabular-nums">
+    <table class="table table-sm">
+      <thead><tr><th>训练策略</th><th class="text-end">先做 A</th><th class="text-end">先做 B</th></tr></thead>
+      <tbody id="dc-first"></tbody>
+    </table>
+    <div id="dc-decision"></div>
+  </div>
+  <hr>
+  <h3>若先做 B，第二步如何选？</h3>
+  <table class="table table-sm tabular-nums">
+    <thead><tr><th>判定</th><th class="text-end">分支概率</th><th class="text-end">再做 A</th><th class="text-end">再做 B</th></tr></thead>
+    <tbody id="dc-branches"></tbody>
+  </table>
+  <div class="text-small text-muted" id="dc-note"></div>
+</div>
+<script>
+(()=>{
+  const root=document.getElementById('dual-control')
+  const fields=[...root.querySelectorAll('input')]
+  const labels=root.querySelectorAll('output')
+  const pct=x=>(x*100).toFixed(2)+'%'
+  const sum=xs=>xs.reduce((a,b)=>a+b,0)
+  function train([u,f,s],action){
+    const [l,k]=action==='A'?[.75,.1]:[.25,.7]
+    return [u*(1-l),u*l+f*(1-k),s+f*k]
+  }
+  function draw(){
+    const [d,u,r]=fields.map(el=>Number(el.value))
+    labels[0].value=d?'第 '+d+' 天':'即时'
+    labels[1].value=u+'%'
+    labels[2].value=r+'%'
+    const prior=[u/100,(80-u)/100,.2]
+    const score=([,f,s])=>.2+.7*(f*2**(-d)+s*2**(-d/14))
+    const options=(z,first)=>['A','B'].map(a=>score(train(train(z,first),a)))
+    const a=options(prior,'A'), b=options(prior,'B')
+    const branches=['答对','答错'].map((name,j)=>{
+      const mass=prior.map((m,i)=>m*[[.2,.9,.9],[.8,.1,.1]][j][i])
+      const p=sum(mass)
+      return {name,p:p*r/100,conditional:p,vals:options(mass.map(x=>x/p),'B')}
+    })
+    branches.push({name:'未到',p:1-r/100,vals:b})
+    const fixed=[Math.max(...a),Math.max(...b)]
+    const adaptive=[fixed[0],sum(branches.map(x=>x.p*Math.max(...x.vals)))]
+    function row(label,vs,extra='',active=true){
+      const best=Math.max(...vs)
+      return '<tr><td>'+label+'</td>'+extra+vs.map(x=>'<td class="text-end">'+(active&&x===best?'<strong>'+pct(x)+'</strong>':pct(x))+'</td>').join('')+'</tr>'
+    }
+    root.querySelector('#dc-first').innerHTML=row('固定两步',fixed)+row('可按首答调整',adaptive)
+    root.querySelector('#dc-branches').innerHTML=branches.map(b=>row(b.name,b.vals,'<td class="text-end">'+pct(b.p)+'</td>',b.p>0)).join('')
+    const diff=adaptive[1]-adaptive[0]
+    const gain=100*(Math.max(...adaptive)-Math.max(...fixed))
+    root.querySelector('#dc-decision').textContent=(Math.abs(diff)<.00005?'两种起步接近':diff>0?'先做 B':'先做 A')+'　·　相对最佳固定计划 +'+gain.toFixed(2)+' 个百分点'
+    const v=sum(branches.slice(0,2).map(b=>b.conditional*Math.max(...b.vals)))-fixed[1]
+    const threshold=v>1e-9?(fixed[0]-fixed[1])/v:0
+    const note=threshold>0&&threshold<1?'先做 B 占优的及时率门槛约 '+(threshold*100).toFixed(1)+'%。':''
+    root.querySelector('#dc-note').textContent=note+'粗体为该行较高的预测值。未到表示选第二步时尚无判定。'
+  }
+  function read(state){
+    const data=state?.modelContent??state
+    for(const f of fields){
+      const v=data?.[f.name]
+      f.value=Number.isInteger(v)&&v>=+f.min&&v<=+f.max?String(v):f.defaultValue
+    }
+    draw()
+  }
+  root.addEventListener('input',draw)
+  root.addEventListener('change',()=>{
+    const modelContent=Object.fromEntries(fields.map(f=>[f.name,+f.value]))
+    window.openai?.setWidgetState?.({modelContent,privateContent:null}).catch(()=>{})
+  })
+  window.addEventListener('openai:set_globals',e=>{
+    if(e.detail?.globals?.widgetState)read(e.detail.globals.widgetState)
+  })
+  read(window.openai?.widgetState)
+})()
+</script>

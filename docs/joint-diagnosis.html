@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>栈与队列 · 联合诊断推演</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8f8f5;color:#222b29;font:15px/1.65 "Segoe UI","Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:980px;margin:5vh auto;padding:0 25px}
+header,.line,.params,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1,h2,p{margin:0}h1{font-size:24px;font-weight:600}h2{font-size:16px;font-weight:600}
+small,footer,.muted{color:#5d6966;font-size:13px}
+button,select{border:1px solid #d2d8d5;border-radius:9px;background:white;font:inherit;color:inherit;padding:6px 12px}
+button:hover,select:hover{background:#ecf2ef}
+.params{flex-wrap:wrap;margin:24px 0;gap:20px}
+.params label{flex:1;min-width:130px}output{float:right;color:#17665a}
+input{display:block;width:100%;margin:12px 0 0;accent-color:#186c5d}
+article{background:white;border:1px solid #dfe3e0;border-radius:16px;padding:22px 24px}
+.actions{flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid #e6eae7}
+.actions label{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:38px;margin:22px 0}
+.matrix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:14px}
+.cell{padding:13px 16px;border-radius:10px;font-size:14px;background:#edf3ef}
+.cell strong{display:block;font-size:25px;font-weight:500}
+.stage{margin-top:14px}
+.stage+.stage{padding-top:12px;border-top:1px solid #e9ecea}
+.stage b{font-weight:500}
+.tracks{margin:5px 0;display:grid;grid-template-columns:34px 1fr 57px;gap:6px;align-items:center;font-size:14px;text-align:right}
+.track{background:#f0f1ed;border-radius:3px;height:8px;overflow:hidden}
+.track i{display:block;height:100%;background:#247766}
+.tracks+.tracks i{background:#b8733b}
+.bottom{border-top:1px solid #e6eae7;padding-top:16px}
+#why{margin:8px 0 14px;color:#205e51}
+footer{margin:16px 2px}
+@media(max-width:730px){.grid{grid-template-columns:1fr;gap:18px}main{margin:18px auto;padding:0 14px}article{padding:16px}.params label{flex-basis:42%}h1{font-size:20px}.line{flex-wrap:wrap}.actions label{width:100%;justify-content:space-between}}
+</style>
+<main>
+  <header><h1>栈与队列 · 联合诊断</h1><button id="reset">恢复示例</button></header>
+  <p class="muted">假设综合题必须同时运用栈和队列规则。调整参数，看看同一次答错可能由什么造成。</p>
+  <div class="params">
+    <label>栈的初始掌握率<output></output><input type="range" min="1" max="99" value="80"></label>
+    <label>队列的初始掌握率<output></output><input type="range" min="1" max="99" value="60"></label>
+    <label>未掌握时答对率<output></output><input type="range" min="0" max="45" value="20"></label>
+    <label>掌握时失误率<output></output><input type="range" min="1" max="45" value="10"></label>
+  </div>
+  <article>
+    <div class="actions">
+      <label>第一步 · 综合题<select id="joint"><option value="0">答错</option><option value="1">答对</option></select></label>
+      <label>第二步 · 独立追问<select id="probe">
+        <option value="">暂不追问</option><option value="A1">栈题答对</option><option value="A0">栈题答错</option>
+        <option value="B1">队列题答对</option><option value="B0">队列题答错</option>
+      </select></label>
+    </div>
+    <div class="grid">
+      <section><h2>四种解释的当前概率</h2>
+        <div class="matrix" id="matrix"></div>
+        <small>四格合计 100%，尾数可能因四舍五入略有偏差。</small>
+      </section>
+      <section><h2>每一步的掌握估计</h2><div id="stages"></div></section>
+    </div>
+    <section class="bottom" aria-live="polite">
+      <div class="line"><h2>此刻再测哪一项？</h2><span class="muted" id="info"></span></div>
+      <p id="why"></p>
+      <p id="contrast"></p>
+    </section>
+  </article>
+  <footer>教学示例 · 初始两项独立，追问使用新材料，期间无答案反馈或学习变化。两种追问耗时和质量相同。信息增益按整个联合状态计算，单位为比特。这里只比较诊断价值。页面离线计算，不读取或写入个人学习记录。</footer>
+</main>
+<script>
+const el = id => document.getElementById(id)
+const sliders = [...document.querySelectorAll('input')]
+const pct = p => (100*p).toFixed(1)+'%'
+const sum = xs => xs.reduce((a,b)=>a+b,0)
+function observe(p,q,correct){
+  const w=p.map((x,i)=>x*(correct?q[i]:1-q[i]))
+  const total=sum(w)
+  return w.map(x=>x/total)
+}
+function entropy(p){
+  return -sum(p.map(x=> x>0 ? x*Math.log2(x) : 0))
+}
+function infoGain(p,q){
+  const yes=sum(p.map((x,i)=>x*q[i]))
+  if(yes<=0 || yes>=1) return 0
+  return entropy(p)-yes*entropy(observe(p,q,true))-(1-yes)*entropy(observe(p,q,false))
+}
+function stage(name,p){
+  const bar=(label,x)=>'<div class="tracks"><span>'+label+'</span><div class="track"><i style="width:'+pct(x)+'"></i></div>'+pct(x)+'</div>'
+  return '<div class="stage"><b>'+name+'</b>'+bar('栈',p[1]+p[3])+bar('队列',p[2]+p[3])+'</div>'
+}
+function render(){
+  const [a,b,g,s]=sliders.map(input=>{
+    input.previousElementSibling.value=input.value+'%'
+    return Number(input.value)/100
+  })
+  const q={A:[g,1-s,g,1-s],B:[g,g,1-s,1-s]}
+  const prior=[(1-a)*(1-b),a*(1-b),(1-a)*b,a*b]
+  const combined=observe(prior,[g,g,g,1-s],el('joint').value==='1')
+  const probe=el('probe').value
+  const p=probe?observe(combined,q[probe[0]],probe[1]==='1'):combined
+  const labels=['两者都未掌握','只掌握栈','只掌握队列','两者都掌握']
+  el('matrix').innerHTML=p.map((x,i)=>'<div class="cell" style="background:rgba(37,125,99,'+(.04+.48*x)+')">'+labels[i]+'<strong>'+pct(x)+'</strong></div>').join('')
+  el('stages').innerHTML=stage('初始',prior)+stage('综合题后',combined)+(probe?stage('追问后',p):'')
+  const ia=infoGain(p,q.A),ib=infoGain(p,q.B)
+  el('info').textContent='栈 '+ia.toFixed(3)+' bit　队列 '+ib.toFixed(3)+' bit'
+  el('why').textContent=Math.abs(ia-ib)<.001?'两道追问的预期信息增益接近。':'优先测'+(ia>ib?'栈':'队列')+'，预计更能分辨上面的四种解释。'
+  el('contrast').textContent='两项都掌握的联合概率为 '+pct(p[3])+'。如果丢掉两者之间的关联，直接相乘会得到 '+pct((p[1]+p[3])*(p[2]+p[3]))+'。'
+}
+document.addEventListener('input',render)
+el('reset').onclick=()=>{
+  sliders.forEach(input=>input.value=input.defaultValue)
+  el('joint').value='0'
+  el('probe').value=''
+  render()
+}
+render()
+</script>
+</html>

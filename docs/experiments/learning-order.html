@@ -1,0 +1,82 @@
+<div id="wm-order">
+  <h3>同样练 10 分钟，哪种安排更有效？</h3>
+  <div class="text-small text-muted">模拟 · 无辅助新题首答正确率　A 纠错　B 变式　每次 5 分钟</div>
+  <div id="wm-lines" data-visualize-await-ready></div>
+  <div class="viz-row tabular-nums" id="wm-values"></div>
+  <hr>
+  <div class="viz-controls">
+    <label class="form-label">复测时间　<output class="tabular-nums"></output>
+      <input class="form-range" type="range" name="day" min="0" max="14" value="7">
+    </label>
+    <label class="form-label">初始未掌握概率　<output class="tabular-nums"></output>
+      <input class="form-range" type="range" name="unknown" min="0" max="80" value="40">
+    </label>
+  </div>
+  <div id="wm-result" aria-live="polite" class="tabular-nums"></div>
+  <div class="text-small text-muted" id="wm-start"></div>
+</div>
+<script type="module">
+import * as Plot from "https://persistent.oaistatic.com/plugins/visualize/charts/1.13.7/plot.js"
+const root=document.getElementById('wm-order')
+const fields=Array.from(root.querySelectorAll('input'))
+const outputs=root.querySelectorAll('output')
+const actions={A:[.75,.10],B:[.25,.70]}
+const plans=['AB','BA','AA','BB']
+const colors=plans.map((_,i)=>'var(--viz-series-'+(i+1)+')')
+const style=['none','7 3','2 3','9 3 2 3']
+const show=seq=>seq[0]+' → '+seq[1]
+let chart
+function render(){
+  const [day,u]=fields.map(f=>Number(f.value))
+  outputs[0].value=day?'第 '+day+' 天':'刚练完'
+  outputs[1].value=u+'%'
+  const series=plans.map(seq=>{
+    let z=[u/100,(80-u)/100,.20]
+    for(const action of seq){
+      const [l,k]=actions[action], [a,b,c]=z
+      z=[a*(1-l),a*l+b*(1-k),c+b*k]
+    }
+    return Array.from({length:113},(_,j)=>{
+      const d=j/8
+      const score=20+70*(z[1]*2**(-d)+z[2]*2**(-d/14))
+      return {d,score,plan:show(seq)}
+    })
+  })
+  const now=series.map(row=>row[day*8])
+  const top=Math.max(...now.map(p=>p.score))
+  const winners=now.filter(p=>top-p.score<1e-8).map(p=>p.plan)
+  const gap=Math.abs(now[0].score-now[1].score)
+  root.querySelector('#wm-result').textContent='预计最高　'+winners.join('、')+'　·　两种混合顺序相差 '+gap.toFixed(2)+' 个百分点'
+  root.querySelector('#wm-start').textContent='初始分布　未掌握 '+u+'%　短期保持 '+(80-u)+'%　长期保持 20%'
+  root.querySelector('#wm-values').innerHTML=now.map((p,i)=>'<span><svg width="24" height="12" aria-hidden="true"><path d="M0 7H22" stroke="'+colors[i]+'" stroke-width="2.5" stroke-dasharray="'+style[i]+'"/></svg> '+p.plan+'　'+p.score.toFixed(2)+'%</span>').join('')
+  const options={
+    height:262,marginLeft:40,marginRight:22,marginTop:8,
+    x:{domain:[0,14],ticks:[0,2,4,7,10,14],tickFormat:d=>d===0?'即时':d+'天',label:null},
+    y:{domain:[20,100],ticks:5,tickFormat:d=>d+'%',grid:true,label:null},
+    marks:[
+      Plot.ruleX([day],{strokeOpacity:.5,strokeDasharray:'4 4'}),
+      ...series.map((row,i)=>Plot.lineY(row,{x:'d',y:'score',stroke:colors[i],strokeDasharray:style[i],strokeWidth:2.2,tip:true,channels:{'顺序':'plan','间隔（天）':'d','正确率':p=>p.score.toFixed(2)+'%'},format:{x:false,y:false}})),
+      ...now.map((row,i)=>Plot.dot([row],{x:'d',y:'score',fill:colors[i],r:4}))
+    ]
+  }
+  if(chart)chart.update(options)
+  else chart=Plot.mount(document.getElementById('wm-lines'),options)
+}
+function restore(state){
+  const model=state?.modelContent??state
+  for(const f of fields){
+    const v=model?.[f.name]
+    f.value=Number.isInteger(v)&&v>=+f.min&&v<=+f.max?String(v):f.defaultValue
+  }
+  render()
+}
+root.addEventListener('input',render)
+root.addEventListener('change',()=>{
+  const modelContent=Object.fromEntries(fields.map(f=>[f.name,+f.value]))
+  window.openai?.setWidgetState?.({modelContent,privateContent:null}).catch(()=>{})
+})
+window.addEventListener('openai:set_globals',e=>{
+  if(e.detail?.globals?.widgetState)restore(e.detail.globals.widgetState)
+})
+restore(window.openai?.widgetState)
+</script>

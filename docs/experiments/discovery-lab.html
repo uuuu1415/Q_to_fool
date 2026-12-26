@@ -1,0 +1,96 @@
+<div id="qtf-discovery">
+  <h3>黑箱实验 · 每次清空后重新放入</h3>
+  <table class="table table-sm tabular-nums">
+    <thead><tr><th scope="col">放入顺序</th><th scope="col" class="text-center">取第二小</th><th scope="col" class="text-center">实际取出</th><th scope="col">检验</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <div class="viz-controls">
+    <label class="form-label">下一次放入
+      <select class="form-select" aria-label="下一次放入"></select>
+    </label>
+    <button type="button" class="btn btn-primary">实验一次</button>
+  </div>
+  <div class="viz-row" aria-live="polite"><span id="qtf-verdict"></span></div>
+  <div id="qtf-compare" hidden>
+    <hr>
+    <h3>两个新解释 · 预测下一次读数</h3>
+    <table class="table table-sm tabular-nums">
+      <tbody>
+        <tr><th scope="row">最小值的下一位，末尾绕回</th><td id="qtf-next" class="text-end"></td></tr>
+        <tr><th scope="row">逆序对偶数取 2，奇数取 3</th><td id="qtf-even" class="text-end"></td></tr>
+      </tbody>
+    </table>
+    <div class="viz-controls">
+      <label class="form-label">扩大输入范围
+        <select class="form-select" aria-label="扩大输入范围">
+          <option>1234</option><option>1324</option><option>1423</option><option>4123</option>
+        </select>
+      </label>
+      <button class="btn" type="button">检验新解释</button>
+    </div>
+    <div class="viz-row" aria-live="polite"><span id="qtf-result"></span></div>
+  </div>
+</div>
+<script>
+(() => {
+  const root = document.getElementById("qtf-discovery")
+  const find = s => root.querySelector(s)
+  const [pick, extra] = root.querySelectorAll("select")
+  const [run, check] = root.querySelectorAll("button")
+  const inputs = ["123","231","312","132","321","213"]
+  const original = inputs.slice(0,3)
+  for (const s of inputs) pick.add(new Option(s.split("").join(" → "),s))
+  const next = s => s[(s.indexOf("1")+1)%s.length]
+  function parity(s) {
+    let pairs = 0
+    for (let i=0;i<s.length;i++) for(let j=0;j<i;j++) if(s[j]>s[i]) pairs++
+    return pairs%2 ? "3" : "2"
+  }
+  let trial, measured
+  function draw() {
+    const samples = trial ? [...original,trial] : original
+    const body = find("tbody")
+    body.replaceChildren()
+    for (const s of samples) {
+      const row = body.insertRow()
+      const ok = next(s)==="2"
+      row.insertCell().textContent = s.split("").join(" → ")
+      for(const value of ["2",next(s)]) {
+        const cell = row.insertCell()
+        cell.className = "text-center"
+        cell.textContent = value
+      }
+      row.insertCell().textContent = ok ? "吻合" : "反例"
+      if(!ok) row.style.background = "color-mix(in srgb, var(--orange) 14%, transparent)"
+    }
+    const failed = trial && next(trial)!=="2"
+    find("#qtf-verdict").textContent = failed ? "位置与大小排名的 6 种规则全部排除" : trial ? "重复了已有顺序，仍只检验了同一个循环方向" : "6 种位置与大小排名规则，仅剩「取第二小」"
+    find("#qtf-compare").hidden = !failed
+    const s = extra.value
+    find("#qtf-next").textContent = next(s)
+    find("#qtf-even").textContent = parity(s)
+    find("#qtf-result").textContent = measured ? "实际取出 "+next(s)+" · "+(next(s)===parity(s) ? "两种解释仍都吻合" : "排除逆序对规则，循环后继仍吻合") : ""
+  }
+  function restore(state) {
+    const data = state?.modelContent
+    trial = inputs.includes(data?.trial) ? data.trial : null
+    pick.value = inputs.includes(data?.pick) ? data.pick : "132"
+    extra.value = Array.from(extra.options).some(o=>o.value===data?.extra) ? data.extra : "1234"
+    measured = data?.measured===true
+    draw()
+  }
+  function update() {
+    draw()
+    window.openai?.setWidgetState?.({modelContent:{trial,pick:pick.value,extra:extra.value,measured},privateContent:null}).catch(()=>{})
+  }
+  run.onclick = () => {trial=pick.value; measured=false; update()}
+  pick.onchange = update
+  extra.onchange = () => {measured=false; update()}
+  check.onclick = () => {measured=true; update()}
+  restore(window.openai?.widgetState)
+  window.addEventListener("openai:set_globals",event=>{
+    const globals = event.detail?.globals
+    if(globals && "widgetState" in globals) restore(globals.widgetState)
+  })
+})()
+</script>

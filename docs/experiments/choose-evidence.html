@@ -1,0 +1,104 @@
+<section id="choose-evidence">
+  <h3>学习计时器 · 三段记录，每段 4 分钟</h3>
+  <div class="text-small text-muted" id="ce-intervals"></div>
+  <div class="viz-controls">
+    <label class="form-label">第二段开始　<output class="tabular-nums"></output>
+      <input class="form-range" type="range" name="a" min="0" max="6" value="4">
+    </label>
+    <label class="form-label">第三段开始　<output class="tabular-nums"></output>
+      <input class="form-range" type="range" name="b" min="6" max="12" value="8">
+    </label>
+  </div>
+  <div class="viz-row">
+    <button type="button" class="btn btn-primary" id="ce-run">读取计时器</button>
+    <button type="button" class="btn" aria-expanded="false" aria-controls="ce-clue" id="ce-hint">看提示</button>
+    <button type="button" class="btn btn-ghost" id="ce-reset">重新试验</button>
+  </div>
+  <div id="ce-clue" hidden>重叠会影响哪种算法？空档又会影响哪种？</div>
+  <table class="table table-sm tabular-nums">
+    <thead><tr><th>开始时刻（分）</th><th class="text-end">读数（分）</th></tr></thead>
+    <tbody id="ce-history"></tbody>
+  </table>
+  <div class="viz-controls">
+    <label class="form-label">我的判断
+      <select id="ce-answer" class="form-select">
+        <option value="0">已有记录还不能确定</option>
+        <option value="1">各段时长相加</option>
+        <option value="2">只算实际覆盖的时间</option>
+        <option value="3">从开始到结束的跨度</option>
+      </select>
+    </label>
+    <button type="button" class="btn" id="ce-check">核对证据</button>
+  </div>
+  <div aria-live="polite" id="ce-feedback"></div>
+</section>
+<script>
+(()=>{
+ const root=document.getElementById('choose-evidence')
+ const el=k=>root.querySelector('#ce-'+k)
+ const inputs=Array.from(root.querySelectorAll('input'))
+ const outputs=Array.from(root.querySelectorAll('output'))
+ let trials=[], clue=false
+ const trial=()=>Number(inputs[0].value)*7+Number(inputs[1].value)-6
+ function values(t){
+   const a=Math.floor(t/7),b=6+t%7
+   return {a,b,readings:[0,12,4+Math.min(4,a)+Math.min(4,b-a),b+4]}
+ }
+ function display(){
+   const {a,b}=values(trial())
+   outputs[0].value='第 '+a+' 分钟'
+   outputs[1].value='第 '+b+' 分钟'
+   el('intervals').textContent='记录区间（分）　0–4　·　'+a+'–'+(a+4)+'　·　'+b+'–'+(b+4)
+   el('hint').setAttribute('aria-expanded',String(clue))
+   el('hint').textContent=clue?'收起提示':'看提示'
+   el('clue').hidden=!clue
+   el('history').innerHTML=trials.slice(-4).reverse().map(t=>{
+     const v=values(t)
+     return '<tr><td>0，'+v.a+'，'+v.b+'</td><td class="text-end">'+v.readings[2]+'</td></tr>'
+   }).join('')
+ }
+ function save(){
+   const modelContent={runs:trials.length,choice:Number(el('answer').value)}
+   const privateContent={trials,selected:trial(),clue}
+   window.openai?.setWidgetState?.({modelContent,privateContent}).catch(()=>{})
+ }
+ const valid=t=>Number.isInteger(t)&&t>=0&&t<=48
+ function restore(s){
+   const p=s?.privateContent
+   trials=Array.isArray(p?.trials)?p.trials.filter(valid).slice(-4):[]
+   const v=values(valid(p?.selected)?p.selected:30)
+   inputs[0].value=v.a
+   inputs[1].value=v.b
+   clue=p?.clue===true
+   const choice=s?.modelContent?.choice
+   el('answer').value=String([0,1,2,3].includes(choice)?choice:0)
+   el('feedback').textContent=''
+   display()
+ }
+ for(const f of inputs)f.addEventListener('input',()=>{display();save()})
+ el('run').addEventListener('click',()=>{
+   trials=[...trials.filter(t=>t!==trial()),trial()].slice(-4)
+   el('feedback').textContent='最新读数 '+values(trial()).readings[2]+' 分钟，保留最近四组不同记录。'
+   display();save()
+ })
+ el('answer').addEventListener('change',()=>{el('feedback').textContent='';save()})
+ el('hint').addEventListener('click',()=>{clue=!clue;display();save()})
+ el('reset').addEventListener('click',()=>{restore(null);save()})
+ el('check').addEventListener('click',()=>{
+   const choice=Number(el('answer').value)
+   const candidates=[1,2,3].filter(i=>trials.every(t=>{
+     const r=values(t).readings
+     return r[i]===r[2]
+   }))
+   el('feedback').textContent=!trials.length?'还没有读数。':
+     choice!==0&&!candidates.includes(choice)?'有记录和这个解释矛盾。':
+     candidates.length>1?(choice===0?'判断成立。':'还无法唯一确定。')+'符合读数的算法还有 '+candidates.length+' 种。':
+     choice===0?'记录已能排除两种算法。':'判断成立。只有按实际覆盖时间计算能解释全部读数。'
+ })
+ window.addEventListener('openai:set_globals',e=>{
+   const g=e.detail?.globals
+   if(g&&'widgetState' in g)restore(g.widgetState)
+ })
+ restore(window.openai?.widgetState)
+})()
+</script>

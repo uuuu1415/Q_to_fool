@@ -1,0 +1,69 @@
+<section id="strategy-feedback">
+  <h3>多一轮提示，撤掉后会怎样？</h3>
+  <div class="text-small text-muted">模拟策略倾向 · 正值偏向先核对条件，负值偏向直接套公式</div>
+  <div class="viz-controls">
+    <label class="form-label">第一组提示轮数　<output class="tabular-nums"></output>
+      <input class="form-range" type="range" name="rounds" min="1" max="15" value="6">
+    </label>
+    <label class="form-label">每轮提示强度　<output class="tabular-nums"></output>
+      <input class="form-range" type="range" name="strength" min="0" max="60" value="35">
+    </label>
+  </div>
+  <div id="sf-plot" data-visualize-await-ready></div>
+  <div id="sf-result" class="tabular-nums" aria-live="polite"></div>
+  <div class="text-small text-muted">圆点标出最后一轮提示 · 反馈强度 1.5 · 假设参数</div>
+</section>
+<script type="module">
+import * as Plot from "https://persistent.oaistatic.com/plugins/visualize/charts/1.13.7/plot.js"
+const root=document.getElementById('strategy-feedback')
+const fields=Array.from(root.querySelectorAll('input'))
+const labels=Array.from(root.querySelectorAll('output'))
+const host=root.querySelector('#sf-plot')
+let view
+function draw(){
+  const n=Number(fields[0].value), u=Number(fields[1].value)/100
+  labels[0].value=n+' 轮'
+  labels[1].value=u.toFixed(2)
+  const rows=[], ends=[], last=n+15
+  for(const k of [n,n+1]){
+    let x=-0.85855963664
+    for(let t=0;t<=last;t++){
+      if(t>0)x=Math.tanh(1.5*x+(t<=k?u:0))
+      rows.push({t,x,group:'提示 '+k+' 轮',stop:k===t})
+    }
+    ends.push(x)
+  }
+  const options={
+    height:260,
+    x:{domain:[0,last],label:"练习轮次",ticks:6},
+    y:{domain:[-1,1],ticks:5,label:"策略倾向"},
+    color:{legend:true,label:null,domain:['提示 '+n+' 轮','提示 '+(n+1)+' 轮']},
+    marks:[
+      Plot.ruleY([0],{strokeOpacity:0.4}),
+      Plot.lineY(rows,{x:'t',y:'x',stroke:'group',tip:true}),
+      Plot.dot(rows.filter(r=>r.stop),{x:'t',y:'x',fill:'group'})
+    ]
+  }
+  if(view)view.update(options)
+  else view=Plot.mount(host,options)
+  root.querySelector('#sf-result').textContent='第 '+last+' 轮　'+ends.map((v,i)=>(n+i)+' 轮提示组 '+(v>0?'+':'')+v.toFixed(3)).join('　·　')
+}
+function restore(state){
+  for(const f of fields){
+    const v=state?.[f.name]
+    f.value=Number.isInteger(v)&&v>=Number(f.min)&&v<=Number(f.max)?v:f.defaultValue
+  }
+  draw()
+}
+for(const f of fields)f.addEventListener('input',()=>{
+  draw()
+  const modelContent=Object.fromEntries(fields.map(e=>[e.name,Number(e.value)]))
+  window.openai?.setWidgetState?.({modelContent,privateContent:null}).catch(()=>{})
+})
+window.addEventListener('openai:set_globals',event=>{
+  const g=event.detail?.globals
+  if(g&&'widgetState' in g)restore(g.widgetState?.modelContent??g.widgetState)
+})
+const initial=window.openai?.widgetState
+restore(initial?.modelContent??initial)
+</script>

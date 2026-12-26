@@ -1,0 +1,82 @@
+<div id="qtf-evidence-10">
+  <h3>三份支持，一份反对</h3>
+  <div class="text-small">合成实验 · 两种解释先验各半 · 独立测量时 A、B、C 准确率 80%，D 为 90%</div>
+  <hr>
+  <label class="form-label">B、C 同时转引 A 的先验概率　<output class="tabular-nums" for="qe-j"></output>
+    <input class="form-range" id="qe-j" type="range" min="0" max="50" value="50">
+  </label>
+  <div class="text-small">B、C 各自转引概率固定为 50%</div>
+  <table class="table table-sm" aria-label="来源结构和后验">
+    <thead><tr><th scope="col">转引 A 的份数</th><th class="text-end" scope="col">事前</th><th class="text-end" scope="col">看到报告后</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">零份</th><td class="text-end"></td><td class="text-end"></td></tr>
+      <tr><th scope="row">一份</th><td class="text-end"></td><td class="text-end"></td></tr>
+      <tr><th scope="row">两份</th><td class="text-end"></td><td class="text-end"></td></tr>
+    </tbody>
+  </table>
+  <div class="viz-row tabular-nums" aria-live="polite"><span id="qe-belief"></span></div>
+  <hr>
+  <label class="form-label">下一次独立测量的准确率　<output class="tabular-nums" for="qe-q"></output>
+    <input class="form-range" id="qe-q" type="range" min="50" max="100" value="70">
+  </label>
+  <table class="table table-sm" aria-label="等成本的行动选择">
+    <thead><tr><th scope="col">下一步</th><th scope="col" class="text-end">预计判对率</th><th scope="col" class="text-end">增益（百分点）</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">直接判断</th><td class="text-end"></td><td class="text-end"></td></tr>
+      <tr><th scope="row">查清转引份数</th><td class="text-end"></td><td class="text-end"></td></tr>
+      <tr><th scope="row">再测一次</th><td class="text-end"></td><td class="text-end"></td></tr>
+    </tbody>
+  </table>
+  <div id="qe-best" aria-live="polite"></div>
+</div>
+<script>
+(() => {
+  const root = document.getElementById("qtf-evidence-10")
+  const [joint, quality] = root.querySelectorAll("input")
+  const labels = root.querySelectorAll("output")
+  const cells = root.querySelectorAll("td")
+  const pct = x => (x*100).toFixed(1)+"%"
+  function draw() {
+    const t=joint.valueAsNumber/100, q=quality.valueAsNumber/100
+    labels[0].textContent=joint.value+"%"
+    labels[1].textContent=quality.value+"%"
+    const weights=[t,1-2*t,t]
+    const pos=weights.map((w,i)=>w*.1*.8**(3-i))
+    const neg=weights.map((w,i)=>w*.9*.2**(3-i))
+    const sum = xs => xs.reduce((a,b)=>a+b,0)
+    const total = sum(pos)+sum(neg)
+    const p=sum(pos)/total
+    const decision=Math.max(p,1-p)
+    const audit=sum(pos.map((v,i)=>Math.max(v,neg[i])))/total
+    const measure=Math.max(q,decision)
+    weights.forEach((w,i)=>{
+      cells[2*i].textContent=pct(w)
+      cells[2*i+1].textContent=pct((pos[i]+neg[i])/total)
+    })
+    root.querySelector("#qe-belief").textContent="主张成立 "+pct(p)+"　·　"+(Math.abs(p-.5)<1e-8?"双方持平":p>.5?"更支持主张":"更支持反方")
+    const scores=[decision,audit,measure]
+    scores.forEach((v,i)=>{
+      cells[6+2*i].textContent=pct(v)
+      cells[7+2*i].textContent=i ? "+"+(Math.max(0,v-decision)*100).toFixed(1) : "—"
+    })
+    const best=Math.max(...scores)
+    const actions=["直接判断","查清转引份数","再测一次"]
+    root.querySelector("#qe-best").textContent="等成本下判对率最高 · "+actions.filter((_,i)=>best-scores[i]<1e-8).join("、")
+  }
+  function restore(state) {
+    const data=state?.modelContent
+    joint.value=Number.isInteger(data?.joint)&&data.joint>=0&&data.joint<=50?data.joint:50
+    quality.value=Number.isInteger(data?.quality)&&data.quality>=50&&data.quality<=100?data.quality:70
+    draw()
+  }
+  for(const input of [joint,quality]) {
+    input.oninput=draw
+    input.onchange=()=>window.openai?.setWidgetState?.({modelContent:{joint:joint.valueAsNumber,quality:quality.valueAsNumber},privateContent:null}).catch(()=>{})
+  }
+  restore(window.openai?.widgetState)
+  window.addEventListener("openai:set_globals",event=>{
+    const globals=event.detail?.globals
+    if(globals && "widgetState" in globals) restore(globals.widgetState)
+  })
+})()
+</script>

@@ -1,0 +1,73 @@
+<div id="memory-six">
+  <div id="mem6chart" data-visualize-await-ready></div>
+  <label class="form-label">距初学 <output id="mem6day" class="tabular-nums"></output>
+    <input class="form-range" type="range" min="0" max="56" value="28" id="mem6time">
+  </label>
+  <div class="viz-row tabular-nums" id="mem6rates" aria-live="polite"></div>
+  <hr>
+  <h3>只复习一次 · 哪天安排更好？</h3>
+  <div class="viz-controls">
+    <label class="form-label">验收日 <output id="mem6end" class="tabular-nums"></output>
+      <input class="form-range" type="range" min="22" max="90" value="28" id="mem6deadline">
+    </label>
+    <label class="form-label">忘记后重新学会的半衰期 <output id="mem6life" class="tabular-nums"></output>
+      <input class="form-range" type="range" min="0.5" max="7" step="0.1" value="3.5" id="mem6half">
+    </label>
+  </div>
+  <table class="table table-sm">
+    <caption class="text-small" style="caption-side:top">验收时的回忆率 · 各列为复习日期，★ 为行内最高</caption>
+    <thead><tr><th>模型</th><th class="text-end">不复习</th><th class="text-end">第7天</th><th class="text-end">第14天</th><th class="text-end">第21天</th></tr></thead>
+    <tbody id="mem6choices" aria-live="polite"></tbody>
+  </table>
+</div>
+<script type="module">
+import * as Plot from "https://persistent.oaistatic.com/plugins/visualize/charts/1.13.7/plot.js"
+const root=document.getElementById("memory-six")
+const el=id=>root.querySelector("#mem6"+id)
+const names=["单指数","双尺度","幂律"]
+const curves=[x=>0.5**x,x=>(0.25**x+0.75**x)/2,x=>1/(1+x)]
+const pct=x=>(100*x).toFixed(1)+"%"
+const data=curves.flatMap((fn,i)=>Array.from({length:113},(_,j)=>({day:j/2,rate:fn(j/14),name:names[i]})))
+let view
+function render(){
+  const day=+el("time").value, end=+el("deadline").value, half=+el("half").value
+  el("day").textContent=day+" 天"
+  el("end").textContent="第 "+end+" 天"
+  el("life").textContent=half.toFixed(1)+" 天"
+  const opts={title:"没有复习时的回忆率 · 合成模型",height:225,
+    x:{domain:[0,56],label:"天",ticks:[0,7,14,28,42,56]},
+    y:{domain:[0,1],label:null,tickFormat:".0%",ticks:5,grid:true},
+    color:{domain:names,range:names.map((_,i)=>"var(--viz-series-"+(i+1)+")")},
+    marks:[Plot.ruleX([day],{stroke:"var(--muted-foreground)",strokeDasharray:"4,3"}),
+      ...names.map((n,i)=>Plot.lineY(data.filter(d=>d.name===n),{x:"day",y:"rate",stroke:"name",strokeDasharray:["none","6,3","2,3"][i],strokeWidth:2.3,tip:true})),
+      Plot.dot(data.filter(d=>d.day===day),{x:"day",y:"rate",fill:"name",r:4}),
+      Plot.dot([{day:7,rate:.5}],{x:"day",y:"rate",stroke:"var(--foreground)",r:5}),
+      Plot.text([{day:7,rate:.5}],{x:"day",y:"rate",text:()=>"第 7 天均为 50%",dx:10,dy:-13,textAnchor:"start"})]}
+  if(view)view.update(opts)
+  else view=Plot.mount(el("chart"),opts)
+  el("rates").innerHTML=curves.map((f,i)=>'<span><span style="color:var(--viz-series-'+(i+1)+')">'+["━━","╍╍","•••"][i]+'</span> '+names[i]+' '+pct(f(day/7))+'</span>').join("")
+  el("choices").innerHTML=curves.map((f,i)=>{
+    const values=[f(end/7),...[7,14,21].map(t=>{
+      const r=f(t/7)
+      return r*f((end-t)/(7*(1+4*(1-r))))+(1-r)*f((end-t)/half)
+    })]
+    return '<tr><th scope="row">'+names[i]+'</th>'+values.map(v=>'<td class="text-end">'+(Math.max(...values)-v<1e-12?'<strong>★'+pct(v)+'</strong>':pct(v))+'</td>').join("")+'</tr>'
+  }).join("")
+}
+const defaults={time:28,deadline:28,half:3.5}
+function restore(s){
+  const o=s?.modelContent??s
+  for(const [key,dflt] of Object.entries(defaults)){
+    const v=o?.[key], a=el(key)
+    a.value=Number.isFinite(v)&&v>=+a.min&&v<=+a.max?v:dflt
+  }
+  render()
+}
+root.addEventListener("input",render)
+root.addEventListener("change",()=>{
+  const modelContent=Object.fromEntries(Object.keys(defaults).map(k=>[k,+el(k).value]))
+  window.openai?.setWidgetState?.({modelContent,privateContent:null}).catch(()=>{})
+})
+window.addEventListener("openai:set_globals",e=>{const g=e.detail?.globals;if(g&&"widgetState" in g)restore(g.widgetState)})
+restore(window.openai?.widgetState)
+</script>
