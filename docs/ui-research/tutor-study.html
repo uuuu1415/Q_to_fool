@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>把一句判断问清楚 · 助教演练</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--paper:#fffefa;--ink:#202d32;--dim:#576468;--teal:#125e69;--line:#d7dedb;--wash:#f2f5f1;--rust:#924723}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.8 "Segoe UI","Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}
+button,input,textarea{font:inherit;color:inherit}
+button,summary{cursor:pointer;color:var(--teal);font-size:14px}
+button{background:none;border:0;padding:4px 0}
+button:hover,summary:hover{text-decoration:underline;text-underline-offset:4px}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+h1,h2,p,figure,blockquote{margin:0}
+h1{font:600 25px/1.5 SimSun,serif;letter-spacing:1px}
+h2{font-size:16px;font-weight:600}
+small,label,.minor{font-size:14px;color:var(--dim)}
+header{border-bottom:1px solid var(--line)}
+nav,main{max-width:1150px;margin:auto;padding:0 clamp(18px,4vw,46px)}
+nav,.row,.choices{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px}
+nav,.row{justify-content:space-between}
+nav{font-size:14px}
+nav small{margin-left:14px}
+nav .choices{gap:22px}
+.choices button{color:var(--dim);padding-block:10px 6px;border-bottom:2px solid transparent}
+nav .choices button{padding-block:14px 12px}
+.choices [aria-pressed=true]{color:var(--teal);border-color:var(--teal);font-weight:600}
+main{display:grid;grid-template-columns:minmax(0,1.64fr) minmax(355px,1fr);gap:clamp(24px,3.7vw,48px);margin-block:32px 48px}
+article>p{margin-block:12px 17px}
+figure{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:var(--wash);padding:12px 8px}
+figure svg{width:100%;display:block;font:17px "Segoe UI","Microsoft YaHei UI",sans-serif;fill:var(--ink)}
+aside{padding-left:clamp(20px,3vw,38px);border-left:1px solid var(--line);font-size:15px;min-height:555px}
+#desk{margin-top:26px}
+textarea{width:100%;display:block;resize:vertical;min-height:114px;border:0;outline:0;background:repeating-linear-gradient(transparent 0 33px,#d7dedb 33px 34px) 0 5px;background-attachment:local;line-height:34px;padding:5px 8px;caret-color:var(--teal)}
+textarea:focus{box-shadow:inset 2px 0 var(--teal)}
+textarea::selection{background:#fae4b2;color:var(--ink)}
+#draft{margin:5px 0 10px}
+#leave{background:var(--teal);color:white;padding:4px 15px;border-radius:7px}
+input[type=checkbox]{vertical-align:-2px;accent-color:var(--teal)}
+label{cursor:pointer}
+#source{padding-top:15px;display:block;overflow-wrap:anywhere}
+#commands{border-bottom:1px solid var(--line);justify-content:space-between;gap:4px 12px}
+#dialog{margin-top:16px}
+blockquote{margin:10px 0 14px;border-left:2px solid #c08b50;padding-left:12px;white-space:pre-wrap;overflow-wrap:anywhere;color:#654523}
+#response{font-size:16px;white-space:pre-wrap}
+#old{color:var(--rust);display:block}
+.notes{border-top:1px solid var(--line);padding:12px 0}
+#tools{margin-top:18px}
+#return{margin-top:12px}
+#out{margin-top:14px;line-height:1.75}
+#num{width:76px;background:var(--paper);border:1px solid #a8b5b4;border-radius:5px;text-align:center;padding:3px}
+#probe form{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin-top:12px}
+#predictions{border:0;padding:4px 0;margin:0;flex-basis:100%;font-size:14px}
+#predictions label{display:inline-block;white-space:nowrap;margin-right:5px}
+#probe form button{border-bottom:1px solid var(--teal)}
+#probe p{margin-top:8px}
+#views{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+details p,#versions{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+#counter{margin-top:9px}
+#counter.active{color:var(--rust)}
+#status{display:block;font-size:13px;margin-top:10px}
+@media(max-width:900px){
+main{display:block;margin-top:20px}
+aside{border:0;border-top:1px solid var(--line);padding:18px 0;margin-top:22px;min-height:0}
+figure svg{max-height:124px}
+#commands{justify-content:flex-start;gap:18px}
+}
+@media(max-width:560px){
+nav{padding-top:10px}
+nav .choices{gap:17px}
+nav .choices button{padding-block:4px 7px}
+h1{font-size:21px}
+figure{padding:6px 2px;gap:2px}
+figure svg{font-size:21px}
+#commands{gap:10px}
+}
+@media(max-width:440px){figure{grid-template-columns:1fr}figure svg{max-height:108px;font-size:18px}}
+</style>
+<header><nav aria-label="切换演练稿"><div>测量与误差<small>助教演练 · 本地脚本</small></div>
+<div id="cases" class="choices"><button>自己写</button><button>例稿一</button><button>例稿二</button><button>例稿三</button></div></nav></header>
+<main>
+<article>
+<h1>能认出是哪台打孔机吗？</h1>
+<p>图中标出孔心距纸张左边缘的距离和允许偏差，两端都能取到。</p>
+<figure aria-label="两台打孔机的标称位置及允许偏差">
+<svg viewBox="0 0 330 140" role="img" aria-label="甲机，孔心距左边缘 36 毫米，允许上下偏差 2 毫米">
+<title>甲机　36 ± 2 毫米</title>
+<path d="M24 20H300L314 34V124H24Z" fill="#fffefa" stroke="#abb9b8"/>
+<path d="M300 20V34H314" fill="#e4ebe8" stroke="#abb9b8"/>
+<text x="258" y="48">甲机</text>
+<circle cx="204" cy="53" r="10" stroke="#246777" fill="#d6eaeb" stroke-width="1.5"/>
+<path d="M188 53H220M204 37V110M24 68V110" stroke="#246777" stroke-dasharray="4 3"/>
+<path d="M24 99H204M33 95L24 99L33 103M195 95L204 99L195 103" stroke="#246777" fill="none" stroke-width="1.4"/>
+<text x="114" y="87" fill="#125866" text-anchor="middle">36 ± 2 毫米</text>
+</svg>
+<svg viewBox="0 0 330 140" role="img" aria-label="乙机，孔心距左边缘 41 毫米，允许上下偏差 4 毫米">
+<title>乙机　41 ± 4 毫米</title>
+<path d="M24 20H300L314 34V124H24Z" fill="#fffefa" stroke="#abb9b8"/>
+<path d="M300 20V34H314" fill="#e4ebe8" stroke="#abb9b8"/>
+<text x="258" y="48">乙机</text>
+<circle cx="229" cy="53" r="10" stroke="#9b4e2a" fill="#f7e4d6" stroke-width="1.5"/>
+<path d="M213 53H245M229 37V110M24 68V110" stroke="#9b4e2a" stroke-dasharray="4 3"/>
+<path d="M24 99H229M33 95L24 99L33 103M220 95L229 99L220 103" stroke="#9b4e2a" fill="none" stroke-width="1.4"/>
+<text x="126.5" y="87" fill="#904122" text-anchor="middle">41 ± 4 毫米</text>
+</svg>
+</figure>
+<p>测量完全准确。只量一次这段距离，就一定能认出是哪台机器吗？请说明理由。</p>
+<section id="desk">
+<div class="row"><h2><label for="draft" id="by" style="font:inherit;color:inherit">我的判断</label></h2><div class="actions"><button id="scope" style="margin-right:12px">只看题面</button><button id="ask">只问选中的文字</button></div></div>
+<textarea id="draft" rows="3" spellcheck="false" placeholder="可以从一句判断开始。"></textarea>
+<div class="row"><label><input id="invite" type="checkbox"> 留稿时请助教回应一次</label><button id="leave">留一版</button></div>
+<small id="status" role="status"></small>
+<details id="views"><summary>留稿与帮助记录</summary><p id="versions"></p></details>
+</section>
+</article>
+<aside aria-label="页边助教">
+<div class="row"><h2>页边助教</h2><button id="quiet">收起回应</button></div>
+<small id="source"></small>
+<div class="choices" id="commands">
+<button>问我一句</button><button>给个方向</button><button>示范一步</button><button>看解法</button>
+</div>
+<section id="dialog" aria-live="polite">
+<small id="old"></small>
+<blockquote id="citation" hidden></blockquote>
+<p id="response"></p>
+<div class="row" id="return" hidden><button id="write">回原稿继续写</button><button id="dispute">这句引用不合适</button></div>
+</section>
+<div id="tools">
+<div class="notes"><button id="symbol">± 是什么意思？</button><p id="definition" hidden>± 表示允许向两边偏差。例如 10 ± 1 毫米表示从 9 到 11 毫米，含两端。</p></div>
+<details class="notes" id="probe"><summary>自己挑一个读数检验</summary>
+<p>先想想这个数可能来自哪台机器。这里只核对你给的数，不改原稿。</p>
+<form><label for="num">孔距</label><input id="num" inputmode="decimal" autocomplete="off" required aria-label="要检验的孔距，毫米">毫米<fieldset id="predictions"><legend>你预计哪台能打出这个孔距？</legend><label><input type="radio" name="predict" value="0" required>仅甲</label><label><input type="radio" name="predict" value="1" required>仅乙</label><label><input type="radio" name="predict" value="2" required>两台都行</label><label><input type="radio" name="predict" value="3" required>两台都不行</label></fieldset><button>核对这个数</button></form>
+<p id="out" role="status"></p>
+<button id="counter" type="button">试着反驳助教的一句话</button>
+<p id="challenge" hidden>待核实的说法　“乙机打出的孔距必须大于 37 毫米。”能找到一个推翻它的读数吗？</p>
+<p id="correction" role="status"></p>
+</details>
+<details class="notes"><summary>这次用到了哪些内容？</summary>
+<p>只使用题面和当次允许的文字，范围在助教栏上方。选择例稿会看到他人的思路。完整例稿有预写回应，自己写、改写或选取片段时只用通用追问。没有模型读稿、联网或判分。</p>
+<p>每份草稿单独保留到刷新为止。收起回应不会撤销曾经看到的帮助。这里的核对图和反例都不算作者的原话。</p>
+</details></div>
+</aside>
+</main>
+<script>
+const el=id=>document.getElementById(id)
+const draft=el('draft'), form=document.querySelector('form')
+const texts=[
+ '',
+ '能。两台机器的孔距差了 5 毫米，所以量一次就能认出来。',
+ '37 毫米，两台机器都能打出来。所以不管量到多少，都没法认出来。',
+ '不一定。37 毫米比甲的标称值大 1 毫米，比乙的小 4 毫米，两台都能打出来。'
+]
+const prompts=[
+ ['你准备怎样检验自己的判断？','把标称位置和实际可能打出的位置分开考虑。','甲机的孔距最小是 36 − 2，最大是 36 + 2。你可以用同样的办法检查乙机。'],
+ ['你算出的 5 毫米，是哪两个位置之间的距离？','把两台机器各自允许的偏差也放进你的判断里。','甲机的实际孔距可以从 34 到 38 毫米。再看乙机，哪些读数能帮你检验原来的判断？'],
+ ['你检查了一个读数。“不管量到多少”还包括哪些情况？','保留你找到的 37 毫米。再找一个只有一台机器能打出的孔距，检查后半句。','试试 35 毫米。它离甲机的标称位置只有 1 毫米。再核对乙机，原来那句话要改到什么程度？'],
+ ['这个例子已经回答了题目。你说明了同一个读数为什么能来自两台机器，到这里就可以。','一个有效反例已经足够。若要继续，可以另问哪些读数能唯一辨认。','只核对你用到的端点。41 − 4 = 37，题目允许取端点，这一步成立。']
+]
+const solve='不一定。甲机可能打在 34 至 38 毫米处，乙机可能打在 37 至 45 毫米处。量到 37 毫米，两台都可能。量到 35 毫米，则只能来自甲。'
+const cases=[...el('cases').children],commands=[...el('commands').children]
+const pages=texts.map(text=>({text,limited:false,revision:1,marks:[],reply:null}))
+let current=0,range=null
+const page=()=>pages[current]
+const visits=new Set()
+function history(){
+ const other=[...visits].filter(i=>i!==current).map(i=>cases[i].textContent)
+ const marks=page().marks
+ el('versions').textContent=(other.length?'本页还看过：'+other.join('、')+'。换稿不能恢复未见条件。\n':'')+
+   (marks.join('\n')||'这份稿还没有留稿或展开帮助。')
+}
+function log(text){
+ page().marks.push('第 '+page().revision+' 版 · '+text)
+ history()
+}
+function status(text){el('status').textContent=text}
+function paint(){
+ const p=page(),r=p.reply
+ const stale=r&&r.rev!==p.revision
+ el('scope').textContent=p.limited?'允许引用整段':'只看题面'
+ el('source').textContent=range?'下次仅引用题面与所选文字。':p.limited?'下次只引用题面，草稿不参与。':p.text.trim()?'下次引用题面与当前整段草稿。':'目前只有题面。'
+ el('citation').hidden=!r?.quote
+ el('citation').textContent=r?.quote||''
+ el('old').textContent=r?(stale?'这条回应针对旧稿，未检查修改。':'第 '+r.rev+' 版 · '+r.scope):''
+ el('response').textContent=r?r.answer:'可以只问一句，也可以直接看解法。'
+ el('return').hidden=!r
+ el('dispute').hidden=!r?.quote
+ el('quiet').hidden=!r
+ commands.forEach((b,i)=>b.setAttribute('aria-pressed',r?.kind===i&&!stale))
+}
+function talk(kind){
+ const p=page()
+ const quote=range?p.text.slice(...range):p.limited?'':p.text
+ const scope=range?'所选片段':quote.trim()?'整段草稿':'题面'
+ const branch=!p.limited&&!range&&p.text===texts[current]?current:0
+ const answer=kind===3?solve:prompts[branch][kind]
+ p.reply={kind,quote,rev:p.revision,scope,answer}
+ log((branch===3&&kind===0?'已有充分理由，停止追问':commands[kind].textContent)+'（'+scope+'）')
+ status('回应没有改动原稿。')
+ paint()
+ if(matchMedia('(max-width:900px)').matches)el('commands').scrollIntoView({block:'start'})
+}
+function clearProbe(){
+ form.reset()
+ el('out').textContent=''
+ el('correction').textContent=''
+ el('challenge').hidden=true
+ el('counter').classList.remove('active')
+ el('counter').textContent='试着反驳助教的一句话'
+ el('definition').hidden=true
+ el('probe').open=false
+}
+function switchPage(i){
+ if(i===current&&visits.size)return
+ current=i;visits.add(i)
+ range=null
+ cases.forEach((b,n)=>b.setAttribute('aria-pressed',i===n))
+ el('by').textContent=i?cases[i].textContent+' · 可改写':'我的判断'
+ draft.value=page().text
+ el('invite').checked=false
+ el('views').open=false
+ el('ask').textContent='只问选中的文字'
+ clearProbe()
+ history();paint()
+ status(i?'这是示例，改写只保留在本页。':visits.size>1?'你已看过例稿。此处可接着练习。':'没有提交或自动追问。')
+}
+cases.forEach((b,i)=>b.onclick=()=>switchPage(i))
+commands.forEach((b,i)=>b.onclick=()=>talk(i))
+draft.oninput=()=>{
+ const p=page()
+ if(p.text===draft.value)return
+ p.text=draft.value;p.revision++
+ range=null;el('ask').textContent='只问选中的文字'
+ status(p.limited?'原引用不再沿用。只看题面，或重新选句。':'已修改，尚未重新询问。')
+ paint()
+}
+el('scope').onclick=()=>{
+ page().limited=!page().limited;range=null
+ el('ask').textContent='只问选中的文字'
+ paint()
+ status(page().limited?'下次不引用草稿。':'下次可引用当前整段，随时可以改回。')
+}
+el('ask').onclick=()=>{
+ if(range){range=null;el('ask').textContent='只问选中的文字';paint();status('已取消选句。');return}
+ const a=draft.selectionStart,b=draft.selectionEnd
+ if(!draft.value.slice(a,b).trim()){status('先在原稿里选中要问的那句话。');draft.focus();return}
+ page().limited=true
+ range=[a,b]
+ el('ask').textContent='取消选句'
+ talk(0)
+}
+el('quiet').onclick=()=>{page().reply=null;paint();status('回应已收起，帮助记录保留。');draft.focus()}
+el('write').onclick=()=>{
+ const pos=range?range[1]:draft.selectionEnd
+ draft.focus();draft.setSelectionRange(pos,pos)
+}
+el('dispute').onclick=()=>{
+ log('对所引内容提出异议，停止沿用')
+ page().reply=null;page().limited=true;range=null;el('ask').textContent='只问选中的文字'
+ paint();draft.focus();status('不再沿用原引用。可以重选一句，或停在这里。')
+}
+el('leave').onclick=()=>{
+ if(!draft.value.trim()){status('还没有文字，可以先写一句。');return}
+ log('留稿　'+draft.value)
+ if(el('invite').checked){
+   el('invite').checked=false
+   talk(0)
+   status('已留稿并回应一次。下次不会自动追问。')
+ }else status('已留下这一版，未提交。')
+}
+el('symbol').onclick=()=>{
+ const e=el('definition')
+ e.hidden=!e.hidden
+ if(!e.hidden)log('展开符号释义')
+}
+el('probe').ontoggle=()=>{if(el('probe').open)log('展开读数检验工具')}
+el('counter').onclick=()=>{
+ const e=el('challenge')
+ e.hidden=!e.hidden
+ el('correction').textContent=''
+ el('counter').classList.toggle('active',!e.hidden)
+ el('counter').textContent=e.hidden?'试着反驳助教的一句话':'收起待核实的说法'
+ if(!e.hidden){log('查看待核实的助教说法');form.reset();el('out').textContent='';el('num').focus()}
+}
+function clearResult(){el('correction').textContent='';el('out').textContent=''}
+form.oninput=clearResult
+el('num').oninput=()=>form.querySelectorAll('input[type=radio]').forEach(r=>r.checked=false)
+form.onsubmit=e=>{
+ e.preventDefault()
+ const raw=el('num').value.trim()
+ if(!/^\d{1,2}(?:\.\d)?$/.test(raw)){
+  el('out').textContent='演练尺支持 0 至 99.9 毫米，可填一位小数。';return
+ }
+ const x=Math.round(Number(raw)*10)
+ const a=Math.abs(x-360),b=Math.abs(x-410)
+ const group=a<=20?(b<=40?2:0):b<=40?1:3
+ const same=Number(form.elements.predict.value)===group
+ const msg=['仅甲机能打出。','仅乙机能打出。','两台都能打出。','两台都打不出这个位置。它不属于题目允许的情况。'][group]
+ el('out').textContent=(same?'与你的预计一致。':'再核对一次。')+'离甲机标称位置 '+a/10+' 毫米（允许 2），离乙机 '+b/10+' 毫米（允许 4）。'+msg
+ log('检验 '+x/10+' 毫米 · '+msg)
+ if(!el('challenge').hidden){
+   el('correction').textContent=x===370?'这条反例成立。乙机允许偏差 4 毫米，41 − 4 = 37。助教漏掉了端点，应该说“不小于 37 毫米”。':'这个数没有推翻那句话。需要乙机能打出、又不大于 37 的孔距。'
+   log(x===370?'推翻助教说法，展开更正':'查看反驳条件')
+ }
+}
+switchPage(0)
+</script>
+</html>

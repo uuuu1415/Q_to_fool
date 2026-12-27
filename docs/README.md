@@ -18,6 +18,36 @@
 
 [第六轮 · 桌面窗口与操作方式](ui-research/round-06.md)　[草稿与教材交互稿](ui-research/window-study.html) · [分屏、布局恢复与视觉验证](ui-research/window-cases.md)
 
+[第七轮 · 视觉个性与设计语言](ui-research/round-07.md)　[往返列车排版对照](ui-research/visual-study.html) · [视觉规格与两周试验](ui-research/visual-cases.md)
+
+[第八轮 · 自然交互与直接操作](ui-research/round-08.md)　[在原题上推演](ui-research/direct-study.html) · [手势走查、反例与证据边界](ui-research/direct-cases.md)
+
+[第九轮 · 知识内容呈现与编辑](ui-research/round-09.md)　[动态教材《折返以后》](ui-research/content-study.html) · [编辑冲突与算例验证](ui-research/content-cases.md)
+
+[第十轮 · 知识生产与教材创作](ui-research/round-10.md)　[校订演练](ui-research/author-study.html) · [多文件、协作与发布走查](ui-research/author-cases.md)
+
+[第十一轮 · 学习活动与题目设计](ui-research/round-11.md)　[探索演练](ui-research/activity-study.html) · [无提示题纸](ui-research/activity-sheet.html) · [五份活动设计与教师走查](ui-research/activity-cases.md)
+
+[第十二轮 · 学习评价与反馈](ui-research/round-12.md)　[申诉与修订回放](ui-research/assessment-study.html) · [跨学科样卷与盲评方案](ui-research/assessment-cases.md)
+
+[第十三轮 · 学习档案、成长记录与进度表达](ui-research/round-13.md)　[四个月的学习轨迹](ui-research/portfolio-study.html) · [样卷、反例与后续检查](ui-research/portfolio-cases.md)
+
+[第十四轮 · 学习计划与复习调度](ui-research/round-14.md)　[先自己排](ui-research/planning-study.html#self) · [先看建议](ui-research/planning-study.html) · [日历、预算与恢复走查](ui-research/planning-cases.md)
+
+[第十五轮 · 完整学习会话与专注体验](ui-research/round-15.md)　[打孔机题纸与续写演练](ui-research/session-study.html) · [时间核算、反例与走查](ui-research/session-cases.md)
+
+[第十六轮 · AI 助教与苏格拉底式教学交互](ui-research/round-16.md)　[页边助教演练](ui-research/tutor-study.html) · [逐句对照、反例与走查](ui-research/tutor-cases.md)
+
+[第十七轮 · 个人知识生产与笔记体系](ui-research/round-17.md)　[个人笔记离线演练](ui-research/notes-study.html) · [三版材料、反例与走查](ui-research/notes-cases.md)
+
+[第十八轮 · 知识检索与再发现](ui-research/round-18.md)　[从旧话查起](ui-research/refind-study.html) · [查询样本、排序反例与试读方案](ui-research/refind-cases.md)
+
+[第十九轮 · 深度阅读与长材料理解](ui-research/round-19.md)　[双书对读演练](ui-research/reading-study.html) · [逐页核对、反例与试读设计](ui-research/reading-cases.md)
+
+[第二十轮 · 推演草稿与个人思考空间](ui-research/round-20.md)　[推演草稿演练](ui-research/draft-study.html) · [两种证明、走查与试读方案](ui-research/draft-cases.md)
+
+[第二十一轮 · 从私人推演到知识表达](ui-research/round-21.md)　[讲给别人听](ui-research/explain-study.html) · [试讲对白、数学证明与反例](ui-research/explain-cases.md)
+
 ## 最初的设想
 
 1. [知识图谱与自适应练习](knowledge-map.md) → [个人学习模型与训练引擎](learning-model.md)

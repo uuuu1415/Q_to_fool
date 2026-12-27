@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>只有一次测距机会</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#222d33;--muted:#556169;--paper:#fffefa;--blue:#155570;--red:#904122;--rule:#dadeda}
+body{margin:0;font:16px/1.82 "Segoe UI","Microsoft YaHei UI",sans-serif;color:var(--ink);background:var(--paper);font-variant-numeric:tabular-nums}
+main{max-width:818px;margin:auto;padding:clamp(25px,6vh,60px) clamp(18px,5vw,58px) 58px}
+h1,h2,p,dl,dd,figure{margin:0}
+h1{font-size:clamp(21px,3vw,24px);font-weight:500;line-height:1.5;margin:0 0 17px}
+h2{font-size:17px;font-weight:500}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:8px 18px;margin:18px 0 22px}
+dt{font-family:SimSun,serif;font-size:18px;font-weight:bold;color:var(--blue);line-height:1.65}
+dt:nth-of-type(2){color:var(--red)}
+.q{margin-bottom:20px}
+u{text-underline-offset:5px;text-decoration-thickness:1px;text-decoration-color:#738289}
+input,textarea,button{font:inherit;color:inherit;background:transparent}
+button{cursor:pointer;border:0;border-radius:8px;font-size:14px;color:var(--blue);padding:5px 11px}
+button:hover{background:#e9f0f2}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+::selection{background:#d8e8f0}
+label{font-size:15px}
+#minute{border:0;border-bottom:1px solid var(--muted);width:4.6em;text-align:center;color:var(--blue);font:17px Consolas,monospace;padding:5px 0;appearance:textfield}
+#minute::-webkit-inner-spin-button{appearance:none}
+textarea{display:block;width:100%;padding:8px 12px;resize:vertical;min-height:82px;border:1px solid #929a9c;border-radius:8px;margin-top:7px;line-height:1.7}
+[hidden]{display:none!important}
+@media print{
+  body{background:white;color:black}
+  main{padding:0;max-width:none}
+  textarea{min-height:14em;border:0;border-bottom:1px solid}
+  button{display:none}
+}
+</style>
+<style>
+#axis{height:73px;position:relative;margin:13px 12px 8px;touch-action:none;cursor:crosshair;user-select:none}
+#axis:before{content:"";position:absolute;top:28px;height:1px;background:#909b9e;left:0;right:0}
+.tick{position:absolute;top:24px;text-align:center;transform:translateX(-50%);font:14px/1.4 Consolas,monospace;color:var(--muted)}
+.tick:before{content:"";display:block;width:1px;height:9px;margin:auto;background:#909b9e}
+.tick.major:before{height:15px;margin-bottom:6px}
+#mark{position:absolute;top:4px;width:2px;height:36px;background:var(--blue);transform:translateX(-50%)}
+#mark:before{content:"";display:block;margin:-1px -4px;width:10px;height:10px;border-radius:50%;background:var(--blue)}
+.actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+#submit{background:var(--blue);color:white;padding:6px 18px}
+#submit:hover{background:#0c415c}
+#hint{margin-top:12px;color:var(--muted);font-size:15px}
+#result{margin-top:25px;border-top:1px solid var(--rule);padding-top:20px}
+#initial{padding-left:12px;border-left:2px solid #96acb7;font-size:15px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+#summary{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;margin:18px 0 6px}
+#summary span{color:var(--muted);font-size:14px}
+svg{display:block;width:100%;height:144px;overflow:visible;font:14px "Segoe UI","Microsoft YaHei UI",sans-serif}
+#explain{font-size:15px}
+#trial{display:flex;align-items:center;gap:12px;margin-top:18px;color:var(--muted);font-size:14px;flex-wrap:wrap}
+#trial input{accent-color:var(--blue);flex:1;min-width:100px}
+#trial button{font-size:14px}
+#next{margin-top:15px;font-size:15px}
+@media(max-width:480px){
+body{font-size:15px}
+dl{gap:8px 12px}
+.tick{font-size:12px}
+.tick.minor:nth-child(even){display:none}
+#summary{display:block}
+svg{font-size:12px}
+}
+</style>
+<main>
+<h1>只有一次测距机会</h1>
+<p>青岚和南浦相距 <span style="white-space:nowrap">60 千米</span>。列车从青岚出发，第 <span style="white-space:nowrap">90 分钟</span>到达南浦，第 <span style="white-space:nowrap">130 分钟</span>沿原路回到青岚。以下两份记录中，恰有一份属实。</p>
+<dl>
+<dt>甲</dt><dd>在南浦停留 <span style="white-space:nowrap">10 分钟</span>，再匀速驶回青岚。</dd>
+<dt>乙</dt><dd>到达南浦后立即匀速驶回青岚。</dd>
+</dl>
+<p class="q">青岚的坐标是 <span style="white-space:nowrap">0 千米</span>，南浦是 <span style="white-space:nowrap">60 千米</span>。你可以在第 90 至 <span style="white-space:nowrap">130 分钟</span>（含两端）任选一个整分钟，测一次列车的位置。读数与真实坐标最多相差 <span style="white-space:nowrap">2 千米</span>。<u>选哪个时刻，才能保证分辨这两种行程？</u></p>
+<form id="plan">
+<label for="minute">我选第 <input id="minute" type="number" required min="90" max="130" step="1" autocomplete="off" aria-label="选择第几分钟，90 到 130 之间的整数"> 分钟</label>
+<div id="axis" aria-hidden="true"><span id="mark" hidden></span></div>
+<label for="reason">为什么这个时刻能分辨？</label>
+<textarea id="reason" rows="2" autocomplete="off"></textarea>
+<div class="actions">
+<button type="button" id="tip" aria-expanded="false" aria-controls="hint">给我一点提示</button>
+<button id="submit">检验计划</button>
+</div>
+<p id="hint" hidden>假设甲属实，仪器可能报出哪些数？再换成乙。有没有一个读数，两份记录都说得通？</p>
+</form>
+<section id="result" hidden>
+<div id="initial"></div>
+<div id="summary"><h2 id="which" tabindex="-1"></h2><span>仪器可能报出的坐标，单位为千米</span></div>
+<figure>
+<svg id="plot" role="img" aria-labelledby="plotLabel" xmlns="http://www.w3.org/2000/svg"></svg>
+<figcaption id="explain" role="status"></figcaption>
+</figure>
+<div id="trial"><label for="slider">换个时刻比较</label><input id="slider" type="range" min="90" max="130" step="1"><button id="back">回到初选</button></div>
+<p id="next"></p>
+<details style="margin-top:16px">
+<summary style="cursor:pointer;color:var(--blue);font-size:15px">补写理由，保留初稿</summary>
+<textarea aria-label="复盘后补写的理由" rows="3" autocomplete="off"></textarea>
+</details>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const minute=$('minute'),axis=$('axis'),slider=$('slider'),plot=$('plot')
+let sawTip=false, first=null, drag=null
+for(let t=90;t<=130;t++){
+  const tick=document.createElement('span')
+  tick.style.left=(t-90)*2.5+'%'
+  tick.className='tick '+(t%5?'minor':'major')
+  if(t%5===0)tick.textContent=t
+  axis.append(tick)
+}
+function mark(){
+  $('mark').hidden=!minute.validity.valid
+  if(minute.validity.valid)$('mark').style.left=(minute.valueAsNumber-90)*2.5+'%'
+}
+minute.oninput=mark
+function choose(e){
+  const r=axis.getBoundingClientRect()
+  minute.value=Math.round(90+40*Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)))
+  mark()
+}
+axis.onpointerdown=e=>{
+  if(e.button!==0||drag)return
+  axis.setPointerCapture(e.pointerId)
+  drag={id:e.pointerId,value:minute.value}
+  choose(e)
+}
+axis.onpointermove=e=>{if(drag?.id===e.pointerId)choose(e)}
+axis.onpointerup=e=>{if(drag?.id===e.pointerId){choose(e);drag=null}}
+function cancel(){
+  if(!drag)return
+  minute.value=drag.value
+  const id=drag.id
+  drag=null
+  if(axis.hasPointerCapture(id))axis.releasePointerCapture(id)
+  mark()
+}
+axis.onlostpointercapture=axis.onpointercancel=e=>{if(e.pointerId===drag?.id)cancel()}
+window.addEventListener('blur',cancel)
+document.addEventListener('keydown',e=>{if(!e.isComposing&&e.key==='Escape')cancel()})
+$('tip').onclick=()=>{
+  sawTip=true
+  $('hint').hidden=!$('hint').hidden
+  $('tip').textContent=$('hint').hidden?'再看提示':'收起提示'
+  $('tip').setAttribute('aria-expanded',String(!$('hint').hidden))
+}
+function svg(name,attrs,text){
+  const el=document.createElementNS(plot.namespaceURI,name)
+  for(const [key,value] of Object.entries(attrs))el.setAttribute(key,value)
+  if(text!==undefined)el.textContent=text
+  plot.append(el)
+}
+function compare(){
+  if(first===null)return
+  const t=slider.valueAsNumber
+  const a=Math.min(60,2*(130-t)), b=1.5*(130-t)
+  const common=b+2>=a-2
+  const w=plot.clientWidth
+  const X=v=>40+(w-62)*(v+2)/64
+  $('which').textContent='第 '+t+' 分钟'+(t===first?' · 初选':' · 复盘')
+  slider.setAttribute('aria-valuetext','第 '+t+' 分钟')
+  plot.replaceChildren()
+  svg('title',{id:'plotLabel'},'甲从 '+(a-2)+' 到 '+(a+2)+' 千米，乙从 '+(b-2)+' 到 '+(b+2)+' 千米，两端均包含。')
+  for(let n=0;n<=60;n+=10){
+    svg('path',{d:'M'+X(n)+' 24V118',stroke:'#d9dede'})
+    svg('text',{x:X(n),y:136,'text-anchor':'middle',fill:'#576268'},n)
+  }
+  if(common){
+    const lo=X(a-2),hi=X(b+2)
+    svg('rect',{x:lo-0.75,y:38,width:hi-lo+1.5,height:60,fill:'#e5c689',opacity:.72})
+  }
+  function interval(v,label,y,color){
+    svg('text',{x:4,y:y+5,fill:color},label)
+    svg('path',{d:'M'+X(-2)+' '+y+'H'+X(62),stroke:'#b7bfc1'})
+    svg('path',{d:'M'+X(v-2)+' '+y+'H'+X(v+2),stroke:color,'stroke-width':4})
+    for(const end of [v-2,v+2])svg('circle',{cx:X(end),cy:y,r:4,fill:color})
+    svg('text',{x:Math.min(w-46,Math.max(65,X(v))),y:y-14,fill:color,'text-anchor':'middle'},(v-2)+' 至 '+(v+2))
+  }
+  interval(a,'甲',38,'#155570')
+  interval(b,'乙',98,'#904122')
+  $('explain').textContent=common?
+    '例如报出 '+(a-2)+' 千米，两种行程都可能产生这个读数。'+(a-2===b+2?'误差恰好达到上限也算，所以端点相接仍有歧义。':'这一次读数就无法排除其中任何一种。'):
+    '两个范围之间还隔着 '+(a-b-4)+' 千米。在题设条件下，任何可能的读数都只符合一种行程。'
+  $('next').textContent=common?'能否找到一个时刻，让两段范围完全分开？':'如果仪器的误差更大，你还会选同一个时刻吗？'
+}
+$('plan').onsubmit=e=>{
+  e.preventDefault()
+  if(first!==null||drag)return
+  first=minute.valueAsNumber
+  const reason=$('reason').value.trim()
+  $('initial').textContent='初选第 '+first+' 分钟'+(sawTip?'，此前展开过提示。':'。')+'\n'+(reason||'未填写理由。')
+  $('plan').hidden=true
+  $('result').hidden=false
+  slider.value=first
+  compare()
+  $('which').focus({preventScroll:true})
+  if($('explain').getBoundingClientRect().bottom>innerHeight)$('result').scrollIntoView({block:'start'})
+}
+$('back').onclick=()=>{slider.value=first;compare()}
+slider.oninput=compare
+new ResizeObserver(compare).observe(plot)
+</script>
+</html>

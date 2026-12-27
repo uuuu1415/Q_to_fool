@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>学习档案 · 测量误差</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#fffefa;--ink:#202e33;--dim:#576369;--rule:#d9dfdb;--blue:#14596a;--ochre:#944323;--wash:#edf4f2}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.7 "Segoe UI","Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}
+header{border-bottom:1px solid var(--rule)}
+nav,main{max-width:1090px;padding:0 clamp(20px,5vw,55px);margin:auto}
+nav,.row,.switch{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+nav{font-size:14px;min-height:56px}
+nav small{margin-left:12px}
+small,.hint,summary{font-size:14px;color:var(--dim)}
+button{background:none;color:inherit;font:inherit;border:0;cursor:pointer;padding:0}
+button:hover,summary:hover,a:hover{text-decoration:underline;text-underline-offset:4px}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button[aria-pressed=true]{color:var(--blue)}
+.switch{gap:26px}
+[hidden]{display:none!important}
+#months{display:flex;gap:14px;align-items:baseline;font-size:14px;color:var(--dim)}
+#months button{padding:3px 0;border-bottom:2px solid transparent}
+#months button[aria-pressed=true]{border-color:var(--blue);font-weight:600}
+#summary{margin-top:10px;font-size:15px}
+.future{color:#879192;background:repeating-linear-gradient(130deg,transparent 0 6px,#f1f1ed 6px 7px)}
+
+.switch button{padding:16px 0 12px;border-bottom:3px solid transparent}
+.switch button[aria-pressed=true]{border-color:var(--blue);font-weight:600}
+main{margin-block:24px 44px}
+h1,h2,h3,p,blockquote{margin:0}
+h1{font:600 25px/1.5 SimSun,serif;letter-spacing:1px}
+h2{font-size:17px;font-weight:600}
+h3{font-size:15px;font-weight:500;color:var(--dim)}
+#view{margin:16px 0 18px}
+#rail{--left:116px;font-size:14px}
+.lane{display:grid;grid-template-columns:var(--left) 1fr;align-items:center;border-bottom:1px solid var(--rule)}
+.lane>span{color:var(--dim);font-size:14px}
+.scale,.track{display:flex;position:relative;align-items:center}
+.track{height:44px}
+.scale span{padding:3px 10px;color:var(--dim)}
+.track i,.scale span{border-left:1px solid var(--rule);height:100%;flex:none}
+.event{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;line-height:28px;font-size:14px}
+.track .event{position:absolute;left:var(--x);transform:translateX(-8px);background:var(--paper)}
+.event:before{content:"";border:1px solid currentColor;width:10px;height:10px;margin-inline:2px;flex:none;border-radius:50%}
+.event.yes:before{background:var(--blue);border-color:var(--blue)}
+.event.no:before{border-radius:0;transform:rotate(45deg);width:8px;height:8px;margin-inline:3px;border:2px solid var(--ochre)}
+.event.linked{box-shadow:0 1px var(--blue)}
+.event[aria-pressed=true]{font-weight:600;box-shadow:0 2px var(--blue)}
+#rail .event[aria-pressed=true]{background:var(--wash)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:14px 0 18px}
+.pair.single{display:block;max-width:510px}.pair article{min-width:0;padding:0 7% 0 0}
+.pair article+article{border-left:1px solid var(--rule);padding:0 0 0 7%}
+blockquote{font-size:17px;line-height:1.72;margin:8px 0}
+svg{display:block;max-width:420px;width:100%;margin:8px auto;fill:var(--ink);font:15px "Segoe UI",sans-serif}
+.verdict{color:var(--blue);font-size:15px}
+.miss{color:var(--ochre)}
+#detail{border-top:1px solid var(--rule);padding-top:18px}
+#lesson{font-size:16px;line-height:1.8;margin:0 0 7px}
+#detail small{display:block}
+#compare{color:var(--blue);font-size:14px}
+#compare a,a{color:var(--blue);text-underline-offset:4px}
+details{margin:14px 0}
+details p{margin:8px 0;font-size:14px}
+summary{cursor:pointer}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}
+th{font-weight:400;color:var(--dim)}
+th,td{padding:8px;text-align:left;border-bottom:1px solid var(--rule)}
+th:first-child{width:116px}
+td .event{margin-right:15px}
+td{color:var(--dim)}
+td button{color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:8px 22px;color:var(--dim);font-size:13px;margin-top:10px;align-items:center}
+.key .event{font-size:13px}
+.key span:last-child{margin-left:auto}
+@media(max-width:850px){
+#rail{--left:93px}
+.track .event{font-size:13px;gap:3px}
+.pair article{padding-right:4%}
+.pair article+article{padding-left:4%}
+}
+@media(max-width:710px){
+nav{padding-top:12px;gap:0 22px}
+.switch button{padding:9px 0}
+main{margin-block:21px}
+h1{font-size:21px}
+#rail{--left:80px}
+.track{height:54px}
+.track .event{flex-flow:column;align-items:flex-start;line-height:20px;gap:4px;font-size:13px}
+.track .event[aria-pressed=true]{background:none}
+.track .event span{display:none}
+.track .event:first-of-type{min-width:35px}
+.scale span{padding-left:3px;font-size:13px}
+.lane>span{font-size:13px}
+.key{gap:2px 14px}
+.key span:last-child{margin-left:0}
+.pair{grid-template-columns:1fr;gap:18px}
+.pair article,.pair article+article{border:0;padding:0}
+.pair article+article{border-top:1px solid var(--rule);padding-top:14px}
+blockquote{font-size:16px}
+th,td{padding:6px 2px;font-size:13px}
+th:first-child{width:66px}
+td .event{margin:3px 0;font-size:13px;gap:2px}
+td .event span{display:none}
+}
+</style>
+<header><nav aria-label="档案视图">
+<div>学习档案<small>2026 秋季 · 模拟记录</small></div>
+<div class="switch"><button aria-pressed="true">学习轨迹</button><button aria-pressed="false">按知识点看</button></div>
+</nav></header>
+<main>
+<div class="row"><h1>一次读数，能分辨两种情况吗？</h1><div id="months" role="group" aria-label="回看月末"><span>回看月末</span><button>9 月</button><button>10 月</button><button>11 月</button><button>12 月</button></div></div>
+<p id="summary" aria-live="polite"></p>
+<div id="view">
+<div id="rail">
+<div class="lane"><span>2026 年</span><div class="scale"></div></div>
+<div class="lane"><span>独立新题</span><div class="track" id="independent"></div></div>
+<div class="lane"><span>首稿与改判</span><div class="track" id="review"></div></div>
+<div class="lane"><span>补写与复述</span><div class="track" id="support"></div></div>
+</div>
+<div id="matrix" hidden>
+<table aria-label="独立新题中的读数范围">
+<thead><tr><th>独立新题</th><th>刚好相接</th><th>完全分开</th><th>部分重叠</th></tr></thead>
+<tbody><tr><th scope="row">误差相同</th><td id="touch"></td><td id="apart"></td><td></td></tr>
+<tr><th scope="row">误差不同</th><td id="unequal"></td><td></td><td></td></tr></tbody>
+</table>
+</div>
+<div class="key"><span class="event yes">判断成立</span><span class="event no">有反例</span><span id="context" class="event">同一份作品的经历</span><span id="scope">选日期对照原文</span></div>
+</div>
+<section aria-live="polite" aria-atomic="true">
+<div class="row"><h2 id="title"></h2><div id="compare"></div></div>
+<div class="pair" id="pair"></div>
+<div id="detail"><p id="lesson"></p><small id="limit"></small></div>
+</section>
+<details><summary>这份档案如何统计？</summary>
+<p>时间轴每月按天数占宽。首稿与次日改判归在 9 月 2 日，同日的补写和十分钟后复述归在 9 月 4 日。原题共四条记录，均不计入独立新题。斜线表示晚于所选月份。</p>
+<p>独立新题仅取本人按约定条件完成的首次作答。空白表示没有这类记录。没有观察的日子不推算能力高低。</p>
+<p>图按每道题自己的单位绘制，由评阅者根据题设重画。两段纵向错开，横向位置表示可能的读数。各图刻度不同，比较时看有无共同读数。</p>
+</details>
+</main>
+<script>
+const $=s=>document.querySelector(s)
+const samples=[
+  {date:'9.02',label:'首稿与次日改判',rail:'review',pair:0},
+  {date:'9.04',label:'追问后补写与复述',rail:'support',pair:1},
+  {date:'9.18',label:'列车',cell:'touch',pair:2,ok:false,unit:'千米',bounds:[28,32,32,36],
+   input:'30 ± 2 与 34 ± 2',quote:'差了 4 千米，应该能分辨。',note:'仪器可能都报 32，不能保证分辨。'},
+  {date:'10.16',label:'列车',cell:'touch',pair:2,ok:true,unit:'千米',bounds:[23,29,29,35],
+   input:'26 ± 3 与 32 ± 3',quote:'不能。两趟车都可能读到 29。',note:'指出了共同读数 29。'},
+  {date:'11.13',label:'包裹',cell:'apart',pair:3,ok:true,unit:'克',bounds:[88,92,94,98],
+   input:'90 ± 2 与 96 ± 2',quote:'能。轻的最多 92 克，重的最少 94 克。',note:'两种读数之间还差 2 克。'},
+  {date:'12.11',label:'两台仪器',cell:'unequal',pair:4,ok:false,unit:'毫米',bounds:[18,22,22,28],
+   input:'20 ± 2 与 25 ± 3',quote:'都按上下 2 毫米算，差 5 就能分开。',note:'第二台允许偏差 3，两台都可能读到 22。'}
+]
+const checks=[
+  {title:'选点改判发生在交稿之后',text:'复核更正了选点。作者在这一天没有重答，首稿也没有新增一句理由。',limit:'当时的评语能解释为什么提出申诉。今天查看首稿时，选点按复核结果显示。',items:[
+    ['9 月 2 日　首稿 · 当时的评语','我选第 106 分钟。一趟距青岚 40 千米，另一趟 50 千米，能分开。','初评误用了教师示例，认为两车已重合。'],
+    ['9 月 3 日　复核 · 同一份首稿','戊在第 100 分钟之后停车。第 106 分钟，两车的位置确实不同。','复核教师更正选点，误差说明仍待补充。']]},
+  {title:'同一份理由，十分钟后还能说出来',text:'同伴问的是仪器会不会报出相同读数。作者自己补了两个极值，随后在原题里复述了理由。',limit:'这里能确认补写和即时复述。短时记忆、理解或两者共同作用，都能解释这次表现。',items:[
+    ['9 月 4 日　同伴追问后 · 作者补写','丙最多报 42，戊最少报 48，最坏还隔着 6 千米。','同伴提出疑问，数值由作者补出。'],
+    ['9 月 4 日　十分钟后 · 同题复述','42 到 48 还有一段，所以读数不会一样。','没有新增提示，仍是刚刚做过的题。']]},
+  {ids:[2,3],title:'同样是两段刚好相接，28 天后找到了共同读数',text:'9 月两边都是 ±2，10 月两边都是 ±3。上一次只比较了位置差，这一次举出了两趟车都可能报出的数字。',limit:'这两次首答支持一个具体进步。还不知道遇到同类新题时能否稳定做到。'},
+  {ids:[3,4],title:'换成称重，读数范围也变了',text:'两次都独立给出了判断依据。列车题找到了共同读数，包裹题比较了最靠近的两个端点。',limit:'包裹题的两段之间留有空隙。它没有再次检验恰好相接时的判断。'},
+  {ids:[3,5],title:'同样是刚好相接，这次两边误差不同',text:'这次把两台仪器的误差都当成了 2，漏掉第二台的 3。上次找到共同读数的记录依然成立。',limit:'题目条件和日期都变了。仅凭这一次，无法分清是读漏了条件，还是不熟悉不同误差的处理。'}
+]
+checks.push({ids:[2],title:'第一次在新题里碰到相接的端点',text:'首稿里两段读数隔得很远。这次两段刚好相接，原来的判断还需要再检查。',limit:'一次错误，没有可直接比较的早期独立作答。看不出是遗忘，还是以前没遇到这个条件。'})
+const months=[
+  '同伴追问后补出了理由。换一道题，仍漏掉了两趟车都可能报出的读数。',
+  '两次独立作答相隔四周。这次主动找到了共同读数，能否保持还有待观察。',
+  '换成包裹称重，也能用误差范围说明理由。还没试过两边误差不同的情况。',
+  '列车和称重题里都给出过独立解释。最近一次误用了第二台仪器的误差，此后 20 天没有新记录。'
+]
+let cutoff=3
+const days=[30,31,30,31]
+const width=n=>100*n/122+'%'
+days.forEach((d,i)=>{
+  $('.scale').insertAdjacentHTML('beforeend','<span style="width:'+width(d)+'">'+(9+i)+' 月</span>')
+  document.querySelectorAll('.track').forEach(t=>t.insertAdjacentHTML('beforeend','<i style="width:'+width(d)+'"></i>'))
+})
+function addPoint(parent,s,i){
+  const b=document.createElement('button')
+  const [month,day]=s.date.split('.').map(Number)
+  b.style.setProperty('--x',width(days.slice(0,month-9).reduce((a,b)=>a+b,0)+day-0.5))
+  b.className='event'+(s.cell?s.ok?' yes':' no':'')
+  b.dataset.idx=i
+  b.innerHTML=s.date+'<span>'+s.label+'</span>'
+  b.setAttribute('aria-label',month+'月'+day+'日 '+s.label+(s.cell?s.ok?' 判断成立':' 有反例':''))
+  b.onclick=()=>{original=null;render(i)}
+  $(parent).append(b)
+}
+samples.forEach((s,i)=>{
+  addPoint('#'+(s.rail||'independent'),s,i)
+  if(s.cell)addPoint('#'+s.cell,s,i)
+})
+function plot(s){
+  const [a,b,c,d]=s.bounds
+  const x=n=>28+344*(n-a)/(d-a)
+  const line=(l,r,y,color,dy)=>'<path stroke="'+color+'" stroke-width="3" d="M'+x(l)+' '+y+'H'+x(r)+'"/>'+[l,r].map(n=>'<circle cx="'+x(n)+'" cy="'+y+'" r="4.6" fill="'+color+'"/><text x="'+x(n)+'" y="'+(y+dy)+'">'+n+'</text>').join('')
+  return '<svg viewBox="0 0 400 98" text-anchor="middle" role="img" aria-label="可能读数 '+a+' 至 '+b+' 和 '+c+' 至 '+d+' '+s.unit+'">'+
+    (b===c?'<path d="M'+x(b)+' 32V66" stroke="#7b817e" stroke-dasharray="3 3"/>':'<path d="M'+x(b)+' 32V66H'+x(c)+'V32Z" fill="#eee8d6"/>')+
+    line(a,b,32,'#14596a',-11)+line(c,d,66,'#974625',23)+'</svg>'
+}
+function piece(head,quote,note,s){
+  return '<article><h3>'+head+'</h3><blockquote>“'+quote+'”</blockquote>'+(s?plot(s):'')+'<p class="verdict'+(s&&!s.ok?' miss':'')+'">'+note+'</p></article>'
+}
+let active=3
+function render(index){
+  active=index
+  const p=checks[cutoff===0&&index===2?5:samples[index].pair]
+  $('#pair').classList.toggle('single',p.ids?.length===1)
+  document.querySelectorAll('[data-idx]').forEach(b=>{
+    const i=Number(b.dataset.idx)
+    b.setAttribute('aria-pressed',i===index)
+    b.classList.toggle('linked',p.ids?.includes(i)&&i!==index)
+  })
+  $('#title').textContent=p.title
+  $('#compare').innerHTML=p.ids?(p.ids.length>1?'<small>独立首答对照</small>':'<small>独立首答</small>'):'<a href="assessment-study.html">查阅原稿与批注 ↗</a>'
+  $('#pair').innerHTML=p.ids?p.ids.map(i=>{
+    const s=samples[i]
+    return piece(s.date+'　'+s.label+'　'+s.input+'（'+s.unit+'）',s.quote,s.note,s)
+  }).join(''):p.items.map(v=>piece(...v)).join('')
+  $('#lesson').textContent=p.text
+  $('#limit').textContent=p.limit
+}
+const dates=[...document.querySelectorAll('#months button')]
+const emptyCells=[...document.querySelectorAll('td')].map(c=>c.appendChild(Object.assign(document.createElement('span'),{textContent:'未观察'})))
+function asOf(m){
+  cutoff=m
+  dates.forEach((el,i)=>el.setAttribute('aria-pressed',i===m))
+  $('#summary').textContent=months[m]
+  document.querySelectorAll('.scale,.track').forEach(row=>{
+    row.querySelectorAll('i, .scale span').forEach((e,i)=>e.classList.toggle('future',i>m))
+  })
+  document.querySelectorAll('[data-idx]').forEach(el=>el.hidden=Number(el.dataset.idx)>m+2)
+  for(const label of emptyCells)label.hidden=!!label.parentNode.querySelector("button:not([hidden])")
+  render(m+2)
+}
+dates.forEach((b,i)=>b.onclick=()=>{original=null;asOf(i)})
+let original=null
+document.querySelectorAll('.switch button').forEach((button,i)=>button.onclick=()=>{
+  $('#matrix').hidden=i===0
+  $('#rail').hidden=i===1
+  $('#context').hidden=i===1
+  $('#scope').textContent=i?'只列独立新题，无须补齐':'选日期对照原文'
+  document.querySelectorAll('.switch button').forEach(b=>b.setAttribute('aria-pressed',b===button))
+  if(i&&active<2){original=active;render(cutoff+2)}
+  if(!i&&original!==null){render(original);original=null}
+})
+asOf(3)
+</script>
+</html>

@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>推演草稿 · 离线演练</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#252e35;--dim:#616a70;--blue:#1b526a;--line:#dfdfd9;--paper:#fffefa;--red:#9c4d30}
+body{margin:0;background:#f4f4f0;color:var(--ink);font:16px/1.75 'Segoe UI','Microsoft YaHei UI',sans-serif;overflow-wrap:anywhere}
+button,textarea,input{color:inherit;font:inherit}
+button,summary{font-size:14px;color:var(--blue);background:none;border:0;padding:5px 2px;cursor:pointer}
+button:not(:disabled):hover,summary:hover{text-decoration:underline;text-underline-offset:4px}
+button[aria-pressed=true]{box-shadow:inset 0 -2px currentColor;color:var(--ink);font-weight:600}
+button:disabled{color:#92989b;cursor:default}
+button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+nav,main{max-width:1240px;margin:auto;padding-inline:clamp(16px,4vw,54px)}
+nav,.row,.tools{display:flex;gap:5px 18px;align-items:center;flex-wrap:wrap}
+nav,.row{justify-content:space-between}
+nav{padding-block:10px;min-height:58px}
+nav strong{font-weight:600}
+main{margin-block:25px 50px}
+h1,h2,h3,p,figure{margin:0}
+h1{font:600 25px/1.6 SimSun,serif;letter-spacing:1px}
+h2{font-size:17px;font-weight:600}
+h3{font-size:15px;font-weight:500}
+small,.meta{font-size:14px;color:var(--dim);line-height:1.7}
+.primary{background:var(--blue);color:white;padding:5px 16px;border-radius:6px}
+.primary:not(:disabled):hover{background:#153f52;text-decoration:none}
+#prompt p{margin-top:4px}
+#desk,#archive,#answer,#pair{margin-top:21px}
+#routes{gap:7px 24px}
+#routes:has(button:only-child){display:none}
+#desk:has(#routes button:only-child){margin-top:18px}
+#feedback{font-size:14px;color:var(--blue);margin-top:8px}
+#feedback:empty{display:none}
+#compare:has(.sample) .pad{max-width:390px}
+#pastPairs button{display:block;text-align:left}
+#pastPairs{margin-top:12px}
+#routes button{max-width:18em;text-align:left;padding-bottom:8px}
+.sheet{border:1px solid var(--line);background:var(--paper);padding:18px clamp(16px,2.6vw,35px) 20px;border-radius:4px}
+#work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.07fr);gap:clamp(16px,3vw,48px);margin:15px 0}
+#drawing{min-width:0}
+.pad{border:1px solid var(--line);background-color:#fffefa;background-image:radial-gradient(#dfdfd9 .9px,transparent 1px);background-size:16px 16px;border-radius:3px}
+svg{display:block;width:100%;height:auto;user-select:none}
+#paper{cursor:crosshair;touch-action:none}
+#drawbar{margin:10px 0 0}
+#mode{gap:15px}
+#drawHint{display:block;margin-top:6px}
+textarea{width:100%;display:block;resize:vertical;line-height:33px;min-height:95px;padding:5px 6px;font-size:17px;background:repeating-linear-gradient(transparent 0 32px,#dfe2df 32px 33px) 0 5px;background-attachment:local;border:none}
+#words{min-height:242px}
+#name{border:0;background:transparent;font-weight:600;padding:2px 0;font-size:17px;width:min(100%,14em);min-width:0}
+#name:hover{box-shadow:inset 0 -1px var(--line)}
+#sheetbar{padding-bottom:12px;border-bottom:1px solid var(--line)}
+#writing{display:flex;flex-direction:column;min-width:0}
+#writing .row{margin-top:auto;padding-top:10px}
+#status{margin-top:12px;display:block;min-height:24px}
+#source{color:var(--red)}
+#trail,#shelf{margin-top:12px}#shelved button{max-width:100%}
+#records{padding:8px 0}
+.record{padding:10px 0;border-bottom:1px solid var(--line)}
+.record button{text-align:left}
+#archive .sheet{max-width:735px;margin:auto}
+.reading{white-space:pre-wrap;line-height:1.9;margin:14px 0;user-select:text}
+#compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:12px auto 18px}
+#compare .sheet{padding:18px clamp(14px,2vw,28px);min-width:0}
+#compare .pad,#archive .pad{max-width:445px;margin:16px auto 10px}
+label{font-size:15px}
+#answer{max-width:810px;margin-inline:auto}
+#answer .sheet{margin-top:14px}
+#answerText{margin-top:10px}
+#clips{padding:0;list-style:none}
+#clips li{border-left:2px solid #91aeb5;padding-left:12px;margin-top:12px}
+#clips p{margin:4px 0}
+#clips figure{max-width:310px}
+#pickers{display:flex;flex-wrap:wrap;gap:4px 18px}
+#pickers button[aria-pressed=true]{color:var(--red)}
+#exampleControls{margin-top:16px}
+#exampleHint{margin-top:12px}
+#exampleHint p{max-width:760px}
+#small{background:var(--paper);border-left:2px solid #9d705d;margin-top:18px;padding:13px 18px}
+#small svg{width:172px;max-width:100%}
+#small textarea{max-width:470px}
+#small summary{color:var(--red)}
+#small .row{gap:15px}
+#small>button{margin-top:8px}
+#compareNote{margin-top:7px;background-color:var(--paper);padding-inline:10px}
+#collection{margin-block:15px 10px}
+@media(max-width:840px){#work,#compare{grid-template-columns:minmax(0,1fr)}#drawing .pad{max-width:490px;margin:auto}#words{min-height:165px}#sheetbar{gap:4px 8px}.sheet{padding-top:13px}}
+@media(max-width:520px){nav,.tools,.row{gap:4px 13px}nav{padding-block:7px}main{margin-top:15px}h1{font-size:22px}#routes{gap:4px 18px}#name{width:10em}#words{font-size:16px}#work{margin:9px 0}.primary{padding-inline:10px}}
+</style>
+<header><nav>
+<div class="tools"><strong>推演草稿</strong><small>本页暂存 · 刷新清空</small></div>
+<div class="tools"><button id="write">草稿纸</button><button id="parallel">对照思路</button><button id="showAnswer">我的答稿</button></div>
+</nav></header>
+<main>
+<div id="prompt"><h1>方格里藏着多少个矩形？</h1>
+<p>在 3 行 4 列的小方格里，沿网格线画矩形。正方形也算，不同矩形可以重叠，同一个只计一次。</p></div>
+<div id="desk">
+<div class="tools" id="routes"></div>
+<section class="sheet">
+<div class="row" id="sheetbar">
+<input id="name" aria-label="给这条思路起名" maxlength="42">
+<div class="tools"><button id="snapshot">留一稿</button><button id="branch">从这里另试</button><button id="new">另拿白纸</button><button id="park">先搁下</button></div>
+</div>
+<div id="work">
+<div id="drawing">
+<div class="pad"><svg viewBox="0 0 450 286" id="paper" role="img" aria-label="三行四列方格和可自由落笔的区域"></svg></div>
+<div class="row" id="drawbar"><div class="tools" id="mode"><button id="ink" aria-pressed="true">自由画</button><button id="box" aria-pressed="false">圈矩形</button></div><div class="tools"><button id="undo">撤一笔</button><button id="redo">恢复</button><button id="clear">清空图上笔迹</button></div></div>
+<small id="drawHint">可以在格子内外落笔。笔迹不做识别。</small>
+</div>
+<div id="writing">
+<label for="words">随手写</label>
+<textarea id="words" rows="7" placeholder="没想完也可以停在这里。"></textarea>
+<div class="row"><small id="source"></small><button id="take">选段放进答稿</button></div>
+</div></div>
+<div class="row"><small>只把自己选定的内容带到答稿。这里不判分。</small><button id="takeDrawing">把这张图放进答稿</button></div><div id="feedback" role="status"></div>
+</section>
+<details id="shelf" hidden><summary id="shelfCount">暂时搁下</summary><div class="tools" id="shelved"></div></details>
+<details id="trail"><summary id="count">之前留下的稿子</summary><div id="records"></div></details>
+<details id="small"><summary>想换一个更小的例子试试？</summary>
+<div class="row"><svg viewBox="0 0 170 86" role="img" aria-label="一行两列小方格"><path d="M10 6H160V81H10ZM85 6V81" fill="none" stroke="#465e69" stroke-width="1.7"/></svg>
+<div><label for="guess">只有一行两列时，你会怎样数？</label><textarea rows="2" id="guess"></textarea><small id="beforeHint"></small></div></div>
+<button id="smallCheck">看这个例子</button><p id="smallResult" hidden>两个小格各算一个。外圈还围成一个长方形，共三个。这个例子能说明只数小格会漏，但还没有解决原题。</p>
+</details>
+</div>
+<div id="archive"><section class="sheet"><div class="row"><h2 id="pastTitle"></h2><button id="back">回正在写的纸</button></div><div id="past"></div>
+<div class="row"><small>留稿只读，另试会新开一张纸。</small><button id="fork" class="primary">从这一稿另试</button></div></section></div>
+<div id="pair">
+<div class="row"><h2>把两条思路放在一起</h2><button id="example">另看两种示例解法</button></div>
+<div id="collection"><small>点选一份替换右栏，换边后可以替换另一份。</small><div id="pickers"></div></div>
+<div id="compare"></div>
+<div class="row"><button id="swap">左右换位</button><button id="return">回到自己的草稿</button></div>
+<div id="exampleControls" hidden><details id="exampleHint"><summary>这两种算法在哪里相遇？</summary><p>看图中标出的同一个矩形。左边按宽、高和左上角确定它，右边用两条竖线和两条横线确定它。从左上角加上宽和高，就能还原右、下两条边。反过来，边的位置相减就是宽和高。</p></details></div>
+<div id="comment"><label for="compareNote">我注意到的区别，或还没对上的一步</label>
+<textarea id="compareNote" rows="2"></textarea>
+<div class="row"><small>写下比较时会保留当时的两张纸。</small><button id="takeNote">选段放进答稿</button></div></div>
+<details id="pastPairs" hidden><summary>找回之前的对照</summary><div id="pairList"></div></details>
+</div>
+<div id="answer">
+<div class="row"><h2>我的答稿</h2><button id="continue">继续推演</button></div>
+<div class="sheet">
+<small>仅在本页整理。带来的片段保留当时的内容，不随草稿同步改变。</small>
+<ul id="clips"></ul>
+<label for="answerText">我的说明</label><textarea id="answerText" rows="5"></textarea>
+<small id="help"></small>
+</div>
+</div>
+<small id="status" role="status"></small>
+</main><script>
+const el=id=>document.getElementById(id)
+const ns='http://www.w3.org/2000/svg'
+function make(tag,parent,txt='',cls=''){
+ const n=document.createElement(tag);n.className=cls;n.textContent=txt;parent.append(n);return n
+}
+function button(parent,txt,fn){const n=make('button',parent,txt);n.onclick=fn;return n}
+function svg(tag,parent,attrs){
+ const s=document.createElementNS(ns,tag)
+ for(const [k,v] of Object.entries(attrs))s.setAttribute(k,v)
+ parent.append(s);return s
+}
+const gx=x=>91+67*x,gy=y=>42+67*y
+const navy='#17536f',rust='#a24c2c'
+function stroke(target,item){
+ if(item.type==='box'){
+  const {x,y,w,h}=item
+  return svg('rect',target,{x:gx(x),y:gy(y),width:w*67,height:h*67,stroke:rust,fill:'#d89164','fill-opacity':0.15,'stroke-width':3.2,rx:1})
+ }
+ return svg('path',target,{d:item.d,fill:'none',stroke:navy,'stroke-width':2.7,'stroke-linecap':'round','stroke-linejoin':'round'})
+}
+function grid(target,strokes,example=''){
+ target.replaceChildren()
+ for(let c=0;c<=4;c++)svg('line',target,{x1:gx(c),x2:gx(c),y1:gy(0),y2:gy(3),stroke:'#647782','stroke-width':1.4})
+ for(let r=0;r<=3;r++)svg('line',target,{x1:gx(0),x2:gx(4),y1:gy(r),y2:gy(r),stroke:'#647782','stroke-width':1.4})
+ for(const item of strokes)stroke(target,item)
+ if(!example)return
+ const label=(x,y,str)=>{svg('text',target,{x,y,'text-anchor':'middle',fill:navy,'font-size':17}).textContent=str}
+ if(example==='size'){
+  label(225,94,'宽 2 格');label(297,148,'高 1 格')
+  svg('circle',target,{cx:gx(1),cy:gy(1),r:5,fill:navy})
+ }else{
+  for(const c of [1,3]){
+   svg('path',target,{d:'M'+gx(c)+' 35V249',stroke:navy,'stroke-width':2.5})
+   label(gx(c),25,'第 '+(c+1)+' 条')
+  }
+  for(const r of [1,2]){
+   svg('path',target,{d:'M84 '+gy(r)+'H366',stroke:rust,'stroke-width':2.5})
+   label(47,gy(r)+6,'第 '+(r+1)+' 条')
+  }
+ }
+}
+function diagram(parent,d){
+ const fig=make('figure',parent,'','pad')
+ const s=svg('svg',fig,{viewBox:'0 0 450 286',role:'img','aria-label':d.example?'示例用两种方式标出第2行的中间两个小格':'方格与保留的笔迹'})
+ grid(s,d.lines,d.example)
+}
+const paper=el('paper'),routes=[],archive=[],clips=[],notes=new Map()
+const shared=[{type:'box',x:1,y:1,w:2,h:1}]
+const examples=[
+ {id:'s1',example:'size',title:'按宽和高数位置',lines:shared,text:'宽 2 格、高 1 格，横着有 3 个位置，竖着有 3 个，共 9 个。图中只圈了其中一个。\n\n把每种宽、高的组合各数一次，得到 (4 + 3 + 2 + 1) × (3 + 2 + 1) = 60。'},
+ {id:'s2',example:'edge',title:'选出四条边',lines:shared,text:'从左往右选第 2、4 条竖线，从上往下选第 2、3 条横线，就围出了图中这个矩形。\n\n5 条竖线任选两条有 10 种，4 条横线任选两条有 6 种。每组恰好圈出一个矩形，共 10 × 6 = 60。'}
+]
+let active,past,mode='ink',temp=null,pair=[],smallSeen=false,examplesSeen=false
+function status(text){
+ el('status').textContent=el('desk').hidden?text:''
+ el('feedback').textContent=el('desk').hidden?'':text
+}
+function exposure(){
+ const shown=[smallOpen?'小题':'',smallSeen?'小题解释':'',examplesSeen?'两种解法':''].filter(Boolean)
+ return shown.length?'已展开过'+shown.join('、'):'尚未展开小题或解法'
+}
+let smallOpen=false
+el('small').ontoggle=()=>{if(el('small').open)smallOpen=true}
+function show(id){
+ for(const n of ['desk','archive','pair','answer'])el(n).hidden=n!==id
+ for(const [key,n] of [['write','desk'],['parallel','pair'],['showAnswer','answer']])el(key).setAttribute('aria-pressed',n===id)
+ status('');window.scrollTo(0,0)
+}
+const title=r=>r.title.trim()||'未命名'
+function read(r){return {id:r.id,title:title(r),text:r.editor.value,lines:[...r.lines],base:r.base,seen:exposure(),revision:r.revision}}
+function paint(){
+ grid(paper,active.lines)
+ el('undo').disabled=!active.undo.length
+ el('redo').disabled=!active.redo.length
+ el('clear').disabled=!active.lines.length
+}
+function tabs(){
+ const bar=el('routes');bar.replaceChildren()
+ const parked=routes.filter(r=>r.parked)
+ el('shelf').hidden=!parked.length
+ el('shelfCount').textContent='暂时搁下（'+parked.length+'）'
+ el('shelved').replaceChildren()
+ for(const r of parked)button(el('shelved'),title(r)+' · 接着写',()=>openRoute(r))
+ for(const r of routes.filter(r=>!r.parked)){
+  const b=button(bar,title(r),()=>openRoute(r))
+  b.setAttribute('aria-pressed',active===r);b.dataset.id=r.id
+ }
+}
+function openRoute(r){
+ cancelPen();active=r;r.parked=false
+ for(const route of routes)route.editor.hidden=route!==active
+ el('writing').querySelector('label').htmlFor=active.editor.id
+ el('name').value=active.title
+ el('source').textContent=active.base?'起点 · 留稿 '+active.base:'个人草稿'
+ tabs();paint();show('desk')
+}
+function start(snapshot){
+ const n=routes.length+1
+ const editor=n===1?el('words'):el('words').cloneNode(false)
+ editor.id=n===1?'words':'words'+n
+ editor.value=snapshot?.text||''
+ editor.setAttribute('aria-label','随手写')
+ if(n>1)el('writing').insertBefore(editor,el('writing').querySelector('.row'))
+ const r={revision:0,id:'r'+n,title:n===1?'第一张纸':'思路 '+n,base:snapshot?.no,lines:[...(snapshot?.lines||[])],undo:[],redo:[],editor}
+ editor.oninput=()=>r.revision++
+ routes.push(r);openRoute(r)
+ if(n>1){editor.focus();editor.setSelectionRange(editor.value.length,editor.value.length)}
+}
+el('name').oninput=e=>{active.title=e.target.value;active.revision++;tabs()}
+el('new').onclick=()=>start()
+el('park').onclick=()=>{
+ active.parked=true
+ const other=routes.find(r=>!r.parked)
+ if(other)openRoute(other);else start()
+ status('已放到「暂时搁下」，随时可以接着写。')
+}
+function view(parent,d){
+ make('small',parent,d.example?'示例解法':d.no?'留稿 '+d.no+' · '+d.seen:(d.saved?'当时的纸面':'工作稿')+(d.base?' · 起点为留稿 '+d.base:''))
+ make('h2',parent,d.title)
+ diagram(parent,d);make('p',parent,d.text||'（没有文字）','reading')
+}
+function save(){
+ const no=archive.length+1,d={...read(active),id:'v'+no,no}
+ archive.push(d)
+ const row=document.createElement('div');row.className='record row';el('records').prepend(row)
+ const label='留稿 '+no+'　'+d.title+(d.base?'（起点为留稿 '+d.base+'）':'')
+ button(row,label,()=>{past=d;show('archive');el('pastTitle').textContent='当时的纸面 · 只读';el('past').replaceChildren();view(el('past'),d)})
+ button(row,'从这里另试',()=>start(d))
+ el('count').textContent='之前留下的稿子（'+no+'）'
+ status('已留下第 '+no+' 稿。继续写不会改变它。')
+ return d
+}
+el('snapshot').onclick=save
+el('branch').onclick=()=>start(save())
+el('fork').onclick=()=>start(past)
+for(const id of ['back','write','return','continue'])el(id).onclick=()=>openRoute(active)
+function revise(lines){
+ active.revision++;active.undo.push(active.lines);active.lines=lines;active.redo=[];paint()
+}
+el('clear').onclick=()=>{revise([]);status('仅清空这张纸的笔迹，可撤一笔恢复。')}
+for(const [from,to] of [['undo','redo'],['redo','undo']])el(from).onclick=()=>{
+ active.revision++;active[to].push(active.lines);active.lines=active[from].pop();paint()
+}
+for(const key of ['ink','box'])el(key).onclick=()=>{
+ mode=key
+ for(const k of ['ink','box'])el(k).setAttribute('aria-pressed',k===mode)
+ el('drawHint').textContent=mode==='box'?'在网格内拖出两个对角，会贴到最近的格点。':'可以在格子内外落笔。笔迹不做识别。'
+}
+function point(e){
+ const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(paper.getScreenCTM().inverse())
+ return [Math.round(p.x),Math.round(p.y)]
+}
+function snap([x,y]){return [Math.max(0,Math.min(4,Math.round((x-91)/67))),Math.max(0,Math.min(3,Math.round((y-42)/67)))]}
+function cancelPen(){if(temp){temp=null;paint()}}
+paper.onpointerdown=e=>{
+ if(temp||e.button!==0)return
+ const [x,y]=point(e)
+ if(mode==='box'&&(x<78||x>372||y<29||y>256))return
+ paper.setPointerCapture(e.pointerId)
+ const item=mode==='ink'?{type:mode,d:'M'+x+' '+y+'l.01 0'}:{type:mode,x:0,y:0,w:0,h:0}
+ temp={id:e.pointerId,start:snap([x,y]),item,node:stroke(paper,item)}
+}
+function move(e){
+ if(!temp||temp.id!==e.pointerId)return
+ const {start:[a,b],item,node}=temp,p=point(e)
+ if(item.type==='ink'){
+  item.d+='L'+p.join(' ');node.setAttribute('d',item.d)
+ }else{
+  const [c,d]=snap(p)
+  Object.assign(item,{x:Math.min(a,c),y:Math.min(b,d),w:Math.abs(a-c),h:Math.abs(b-d)})
+  node.remove();temp.node=stroke(paper,item)
+ }
+}
+paper.onpointermove=move
+paper.onpointerup=e=>{
+ if(temp?.id!==e.pointerId)return
+ move(e);const {item}=temp;temp=null
+ if(item.type==='box'&&(!item.w||!item.h)){paint();return}
+ revise([...active.lines,item])
+}
+paper.onpointercancel=paper.onlostpointercapture=e=>{if(temp?.id===e.pointerId)cancelPen()}
+function options(){return [...routes.filter(r=>!r.parked).map(read),...archive.slice().reverse()]}
+function updateNotes(){
+ el('pastPairs').hidden=!notes.size
+ const list=el('pairList');list.replaceChildren()
+ for(const entry of notes.values()){
+  button(list,entry.pair.map(p=>p.title).join(' 与 ')+'　·　'+entry.text.slice(0,25),()=>{
+   pair=entry.pair.slice()
+   displayPair();el('pastPairs').open=false;el('pair').scrollIntoView()
+  })
+ }
+}
+function displayPair(){
+ const list=el('pickers'),parts=el('compare')
+ list.replaceChildren();parts.replaceChildren()
+ const sample=Boolean(pair[0]?.example),historical=pair.some(d=>d.saved)
+ el('collection').hidden=sample||historical;el('exampleControls').hidden=!sample
+ el('example').textContent=sample?'回到自己的两稿':'另看两种示例解法'
+ el('swap').hidden=pair.length<2
+ el('exampleHint').open=false
+ el('comment').hidden=pair.length<2
+ if(!sample)for(const d of options()){
+  const b=button(list,d.no?'留稿 '+d.no:d.title,()=>{
+   if(d.id===pair[0].id)return
+   pair=[pair[0],d];displayPair()
+  })
+  b.setAttribute('aria-pressed',pair.some(r=>r.id===d.id))
+ }
+ for(const d of pair){
+  const part=make('section',parts,'',sample?'sheet sample':'sheet');view(part,d)
+  const r=routes.find(r=>r.id===d.id)
+  if(r)button(part,d.saved?'去这条思路的当前稿':'继续写这一张',()=>openRoute(r))
+  if(d.no)button(part,'从这一稿另试',()=>start(d))
+ }
+ if(pair.length<2){
+  const part=make('section',parts,'','sheet')
+  make('h2',part,'想试一条别的路？')
+  make('p',part,'可以接着左边这份另试，也可以另拿一张空白纸。','reading')
+  button(part,'接着这份另试',()=>start(save()))
+  button(part,'另拿白纸',()=>start()).style.marginLeft='22px'
+ }
+ const key=pair.map(d=>d.id+'@'+d.revision).sort().join('-')
+ el('compareNote').value=notes.get(key)?.text||''
+ el('compareNote').oninput=e=>{
+  const text=e.target.value
+  if(text.trim())notes.set(key,{text,pair:pair.map(d=>({...d,saved:!d.example}))})
+  else notes.delete(key)
+  updateNotes()
+ }
+ updateNotes()
+}
+let ownPair=[]
+el('parallel').onclick=()=>{
+ const opts=options()
+ pair=[read(active)]
+ const other=opts.find(d=>d.id!==active.id)
+ if(other)pair.push(other)
+ show('pair');displayPair()
+}
+el('swap').onclick=()=>{pair.reverse();displayPair()}
+el('example').onclick=()=>{
+ if(pair[0].example)pair=ownPair.length?ownPair:[read(active)]
+ else{ownPair=pair;examplesSeen=true;pair=[...examples]}
+ displayPair()
+}
+el('smallCheck').onclick=()=>{
+ el('beforeHint').textContent='揭开前　'+(el('guess').value||'没有写字');smallSeen=true;el('smallResult').hidden=false;el('smallCheck').hidden=true}
+function addClip(data){
+ clips.push({from:title(active),seen:exposure(),...data})
+ el('showAnswer').textContent='我的答稿（'+clips.length+'）'
+ status('已放入答稿，可继续在纸上试。')
+}
+el('take').onclick=()=>{
+ const edit=active.editor,text=edit.value.slice(edit.selectionStart,edit.selectionEnd)
+ if(!text.trim()){status('先在「随手写」里选出要带走的文字。');edit.focus();return}
+ addClip({text})
+}
+el('takeNote').onclick=()=>{
+ const edit=el('compareNote'),text=edit.value.slice(edit.selectionStart,edit.selectionEnd)
+ if(!text.trim()){status('先选出要带走的比较文字。');edit.focus();return}
+ addClip({text,from:'对照 · '+pair.map(d=>d.title).join(' 与 ')})
+}
+el('takeDrawing').onclick=()=>addClip({lines:[...active.lines]})
+function answer(){
+ show('answer')
+ const list=el('clips');list.replaceChildren()
+ for(const clip of clips){
+  const entry=make('li',list)
+  const bar=make('div',entry,'','row')
+  make('small',bar,'取自「'+clip.from+'」 · 取用时'+clip.seen)
+  button(bar,'从答稿移除',()=>{
+   clips.splice(clips.indexOf(clip),1)
+   el('showAnswer').textContent=clips.length?'我的答稿（'+clips.length+'）':'我的答稿'
+   answer()
+  })
+  if(clip.lines)diagram(entry,clip)
+  else make('p',entry,clip.text,'reading')
+ }
+ el('help').textContent=exposure()+'。取用时间不能说明想法来自谁。'
+}
+el('showAnswer').onclick=answer
+start()
+</script>
+</html>

@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>学习笔记 · 离线演练</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--paper:#fffefa;--ink:#202e33;--dim:#556268;--rule:#d6dedb;--blue:#115d6a;--rust:#8d4024;--wash:#eff4f1}
+body{margin:0;font:16px/1.78 "Segoe UI","Microsoft YaHei UI",sans-serif;background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums}
+button,textarea{font:inherit;color:inherit}
+button,summary{border:none;background:none;padding:3px 0;font-size:14px;color:var(--blue);cursor:pointer}
+button:not(:disabled):hover,summary:hover{text-decoration:underline;text-underline-offset:4px}
+button:disabled{color:#747c7d;cursor:default}
+button:focus-visible,summary:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+h1,h2,h3,p,figure,blockquote{margin:0}
+h1{font:600 25px/1.55 SimSun,serif;letter-spacing:1px}
+h2{font-weight:600;font-size:17px}
+h3{font-size:15px;color:var(--dim);font-weight:500}
+small,.meta,label{font-size:14px;color:var(--dim)}
+header{border-bottom:1px solid var(--rule)}
+nav,main{max-width:1190px;margin:auto;padding-inline:clamp(18px,4vw,50px)}
+nav,.row,.tools{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px}
+nav,.row{justify-content:space-between}
+nav{font-size:14px}
+nav small{margin-left:12px}
+nav button{padding-block:15px 12px;border-bottom:3px solid transparent;color:var(--dim)}
+nav [aria-pressed=true]{color:var(--blue);border-color:var(--blue);font-weight:600}
+nav .tools{gap:22px}
+main{margin-block:32px 48px}
+#desk{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);gap:clamp(22px,4vw,48px)}
+#writing{border-left:1px solid var(--rule);padding-left:clamp(22px,3.5vw,42px)}
+#editions button,#organize button{color:var(--dim);border-bottom:2px solid transparent}
+#editions [aria-pressed=true],#organize [aria-pressed=true]{color:var(--blue);border-color:var(--blue)}
+#statement{margin-block:15px}
+#original,#firstText,#versions p{white-space:pre-wrap;overflow-wrap:anywhere}
+svg{display:block;width:100%;font:14px "Segoe UI","Microsoft YaHei UI",sans-serif;fill:var(--ink);background:var(--wash)}
+#findings{margin-top:4px}
+.extract{display:grid;grid-template-columns:1fr max-content;align-items:baseline;gap:12px;padding-block:10px;border-bottom:1px solid var(--rule)}
+::selection{background:#f5dfae;color:#202e33}
+#backs{margin-top:20px}
+#backs button{display:block;text-align:left}
+#writing>h1{margin:4px 0 14px}
+#notice{font-size:14px;color:var(--rust);margin:10px 0}
+#refs{margin-block:12px 20px}
+.ref{border-left:2px solid #8daead;padding:0 0 0 14px;margin-block:15px}
+.ref p{white-space:pre-wrap;overflow-wrap:anywhere}
+.ref .row{font-size:13px;color:var(--dim)}
+.ref button{font-size:13px}
+.warn{color:var(--rust)}
+.focused{background:#faedc8}
+textarea{display:block;width:100%;min-height:109px;padding:4px 5px;line-height:33px;resize:vertical;background:repeating-linear-gradient(transparent 0 32px,#d8dedb 32px 33px) 0 4px;background-attachment:local;border:0;margin:7px 0 12px}
+.primary{background:var(--blue);color:white;border-radius:7px;padding:5px 17px}
+#assist,#adopted:not(:empty),#mapDetail,#checkAnswer{margin:15px 0;padding:0 0 0 14px;border-left:2px solid #b58951;font-size:15px}
+#assist p,#adopted p{margin-block:8px}
+#status{display:block;margin:10px 0}
+details{font-size:14px;margin-top:14px}
+#mapIntro{margin-top:15px}
+#tree{display:grid;grid-template-columns:25% 1fr;align-items:center;margin:28px 0}
+#root{color:var(--blue);font-size:16px;text-align:center;border-bottom:2px solid var(--blue);padding-bottom:4px}
+.group{position:relative;padding:12px 0 12px 25px}
+.group:before{content:"";position:absolute;top:0;bottom:0;left:0;width:17px;border-left:1px solid #95a6a7}
+.group:first-child:before{top:50%;border-radius:10px 0 0}
+.group:last-child:before{bottom:50%;border-radius:0 0 0 10px}
+.group:only-child:before{display:none}
+.group:after{content:"";position:absolute;left:0;top:50%;width:20px;border-bottom:1px solid #95a6a7}
+.group h3{color:var(--ink);font-weight:600}
+.leaf{display:block;text-align:left;padding-left:16px;margin-left:4px;border-left:1px solid #b8c9c4;overflow-wrap:anywhere}
+.leaf[aria-pressed=true]{color:var(--rust);border-color:var(--rust);text-decoration:underline;text-underline-offset:4px}
+#mapDetail button[aria-pressed=true]{border-bottom:2px solid var(--blue)}
+#history article{padding:15px 0;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
+#history p,#review p,#firstText{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+#review{max-width:725px;margin:72px auto}
+#review textarea{min-height:140px}
+#review .row{margin-bottom:20px}
+#ideas{margin-block:16px}
+#review .primary{margin-left:auto}
+@media(max-width:850px){
+#desk{display:block}
+#writing{border-left:0;border-top:1px solid var(--rule);padding:24px 0 0;margin-top:26px}
+svg{max-height:180px}
+main{margin-top:19px}
+#review{margin:32px auto}
+}
+@media(max-width:580px){
+nav{padding-top:10px;gap:3px 16px}
+nav .tools{gap:18px;order:3;flex-basis:100%}
+nav button{padding-block:7px 5px}
+h1{font-size:22px}
+#tree{grid-template-columns:21% 1fr}
+svg{font-size:17px}
+.tools{gap:5px 12px}
+}
+</style>
+<header id="header"><nav aria-label="笔记工作区">
+<div>个人笔记<small>离线演练</small></div>
+<div id="tabs" class="tools"><button>读写</button><button>关系图</button><button>笔记版本</button></div>
+<button id="cover">合上笔记试一题</button>
+</nav></header>
+<main>
+<div id="desk">
+<div>
+<section id="reading">
+<div class="row"><h2>打孔机的读数</h2><div class="tools" id="editions"><button>初版</button><button>第二版</button><button>第三版</button></div></div>
+<div id="preview" hidden><small>正在查阅其他版本，工作稿的对照版本未变。</small> <button id="return">返回当前对照</button></div><p id="statement"></p>
+<figure><svg viewBox="0 0 490 144" id="scale" role="img"></svg></figure>
+<div class="row"><h3>教材原文 · 可选取片段</h3><button id="clip">摘录所选文字</button></div>
+<div id="findings"></div>
+<div id="backs"><h3>哪些地方引用了这一版</h3><div id="links"></div></div>
+</section>
+<section id="map" hidden>
+<div class="row"><h2>重新组织摘录</h2><div class="tools" id="organize"><button>按出处</button><button>按问题</button></div></div>
+<p id="mapIntro" class="meta"></p>
+<div id="tree"><span id="root">一次测量</span><div id="branches"></div></div>
+<div id="mapDetail"></div>
+</section>
+<section id="history" hidden><h2>每次留下的解释</h2><p class="meta">只读快照。查看旧稿不会恢复或覆盖当前文字。</p><div id="versions"></div></section>
+</div>
+<section id="writing">
+<div class="row"><small id="revision"></small><button id="save" class="primary">留一版</button></div>
+<h1>一个反例能说明什么？</h1>
+<div id="refs"></div>
+<div class="row"><h2><label for="words" style="font:inherit;color:inherit">我的解释</label></h2><button id="suggest">请 AI 提一句建议</button></div>
+<textarea id="words" rows="3" placeholder="试着用自己的话说清楚。"></textarea>
+<div id="notice"></div>
+<div id="assist" hidden><small id="prompt"></small><p id="advice"></p><div class="tools"><button id="accept">作为 AI 旁注保留</button><button id="decline">不用这句</button></div></div>
+<div id="adopted"></div>
+<details id="reviewRef" hidden><summary>回看包装盒题的首答</summary><p id="original"></p><small id="originalAid"></small></details>
+<small id="status" role="status"></small>
+<details><summary>这份演练怎么保存？</summary>
+<p>示例文字可以改写。建议是预写脚本，不会联网、读懂自由文本或替你改稿。笔记、版本和复习答稿只在本次页面内保留，刷新即清空。</p></details>
+</section>
+</div>
+<section id="review" hidden>
+<div class="row"><small>换个情境 · 本次练习</small><button id="peek">翻看笔记</button></div>
+<h1>包装盒分拣</h1>
+<p>甲型纸盒的宽度是 58 ± 3 毫米，乙型是 64 ± 3 毫米。允许取端点，测量准确。盒子一定来自这两种型号之一。</p>
+<p>你能只量一次宽度就保证认出型号吗？请用具体读数说明判断，并说明理由适用于哪些情况。如果乙型改为 65 ± 3 毫米呢？</p>
+<label for="answer">先写下你的判断和理由</label>
+<textarea id="answer"></textarea>
+<div class="row"><small id="aid"></small><button id="submit" class="primary">保留这次回答，再核对</button></div>
+<div id="compare" hidden>
+<h2>核对前的文字</h2><p id="firstText"></p><small id="firstAid"></small>
+<div id="checkAnswer"><h3>参考解释</h3><p>甲型为 55 至 61 毫米。乙型原来是 61 至 67 毫米，量到 61 时不能保证认出。量到 56 毫米则只可能是甲型。乙型换成 62 至 68 毫米后，两种型号没有共同读数，合法读数都能辨认。</p></div>
+<button id="after">回到笔记，保留这份回答</button></div>
+</section>
+</main>
+<script>
+const el=id=>document.getElementById(id)
+const editions=['初版','第二版','第三版']
+const names=['待整理','反驳「总能认出」','反驳「永远认不出」','说明何时能分辨']
+const source=[
+ ['37 毫米，两台机器都能打出来。','35 毫米，只有甲机能打出来。','37 至 38 毫米以外的合法读数可以分辨。'],
+ ['38 毫米，两台机器都能打出来。','37 毫米，现在只有甲机能打出来。','除了 38 毫米，其余合法读数可以分辨。'],
+ ['甲机最大为 38 毫米，乙机最小为 39 毫米。','35 毫米，只有甲机能打出来。','所有合法读数都能分辨。']
+]
+const advice=[
+ '37 毫米说明不能保证每次都认出。再用 35 毫米解释为什么有些时候仍然能认出。',
+ '本版的 37 毫米只可能来自甲机。如果要保留“不能保证”的结论，试着核对 38 毫米。',
+ '原来用来推翻“总能认出”的数，在这一版都不再适用。请重新比较甲机上限和乙机下限。'
+]
+let ed=0,visibleEdition=0,grouping=1,seq=2,chosen=1,proposal=null,change=0,dirty=false
+const refs=[{id:1,ed:0,line:0,start:0,text:source[0][0],role:1},{id:2,ed:0,line:1,start:0,text:source[0][1],role:2}]
+const ai=[],versions=[]
+const words=el('words')
+words.value='我最初以为，37 毫米两台都能打出来，所以永远分不出。可量到 35 毫米时，我又能认出甲机。'
+function node(tag,text,parent,cls=''){
+ const n=document.createElement(tag);n.textContent=text;n.className=cls;parent.append(n);return n
+}
+function button(text,parent,action,cls=''){
+ const b=node('button',text,parent,cls);b.onclick=action;return b
+}
+function group(id,act){
+ const bs=[...el(id).children]
+ bs.forEach((b,i)=>b.onclick=()=>act(i))
+ return value=>bs.forEach((b,i)=>b.setAttribute('aria-pressed',i===value))
+}
+function status(msg){el('status').textContent=msg}
+function refreshProposal(){
+ if(!proposal)return
+ const stale=proposal.rev!==change||proposal.ed!==ed
+ el('accept').disabled=stale
+ el('prompt').textContent='AI 建议 · 基于'+editions[proposal.ed]+'题面'+(stale?' · 材料已变，请重新生成':' · 模拟')
+}
+function touch(){
+ change++;dirty=true;refreshProposal()
+ el('revision').textContent='工作稿 · 对照'+editions[ed]+' · 有改动'
+}
+const showTab=group('tabs',setTab)
+const showEdition=group('editions',i=>pickEdition(i))
+const showMode=group('organize',i=>{grouping=i;drawMap()})
+function setTab(i){
+ showTab(i)
+ ;['reading','map','history'].forEach((name,j)=>el(name).hidden=i!==j)
+ if(i===1)drawMap()
+ if(i===2)drawHistory()
+}
+function pickEdition(i){
+ visibleEdition=i
+ if(i!==ed){ed=i;touch();status('已换对照题面。原有摘录与本人文字未变。')}
+ drawSource();drawNote()
+}
+function ruler(ed){
+ const g=el('scale')
+ const x=n=>32+(n-32)*26.5
+ g.setAttribute('aria-label','读数示意，甲机 34 至 38 毫米，乙机 '+(37+ed)+' 至 '+(45+ed)+' 毫米')
+ let html='<text x="18" y="22">孔心距纸边（毫米）</text>'
+ for(let n=32;n<=48;n++){
+   const t=x(n)
+   html+='<path d="M'+t+' 32V114" stroke="#d8e0dc"/>'
+   if(n%2===0)html+='<text x="'+t+'" y="133" text-anchor="middle">'+n+'</text>'
+ }
+ function segment(a,b,y,name,color){
+  return '<g fill="'+color+'"><path d="M'+x(a)+' '+y+'H'+x(b)+'" stroke="'+color+'" stroke-width="4"/><circle cx="'+x(a)+'" cy="'+y+'" r="5"/><circle cx="'+x(b)+'" cy="'+y+'" r="5"/><text x="'+((x(a)+x(b))/2)+'" y="'+(y-10)+'" text-anchor="middle">'+name+'　'+a+'–'+b+'</text></g>'
+ }
+ g.innerHTML=html+segment(34,38,60,'甲','#165f6c')+segment(37+ed,45+ed,100,'乙','#99512b')
+}
+function previewing(){return visibleEdition!==ed}
+el('return').onclick=()=>pickEdition(ed)
+function drawSource(){
+ const ed=visibleEdition
+ showEdition(ed)
+ el("preview").hidden=!previewing()
+ el('statement').textContent='甲机孔距 36 ± 2 毫米，乙机 '+(41+ed)+' ± 4 毫米。纸张必由其中一台打孔，允许取端点，测量准确。只量一次，能保证认出是哪台机器吗？'
+ ruler(ed)
+ el('findings').replaceChildren()
+ source[ed].forEach((text,i)=>{
+  const row=node('div','',el('findings'),'extract')
+  const span=node('span',text,row);span.id='line'+i
+  button('摘这句',row,()=>cite(i,0,text))
+ })
+ backlinks()
+}
+function focusAt(id){
+ document.querySelectorAll('.focused').forEach(e=>e.classList.remove('focused'))
+ const n=el(id);n.classList.add('focused');n.tabIndex=-1;n.focus({preventScroll:true});n.scrollIntoView({block:'nearest'})
+}
+function backlinks(){
+ const ed=visibleEdition
+ const list=el('links');list.replaceChildren()
+ refs.filter(r=>r.ed===ed).forEach(r=>button('工作稿　摘录 '+r.id+'　'+names[r.role],list,()=>focusAt('ref'+r.id)))
+ versions.forEach((v,i)=>{
+  if(v.refs.some(r=>r.ed===ed))button('笔记第 '+(i+1)+' 版　查看当时的引用',list,()=>{setTab(2);focusAt('v'+i)})
+ })
+ if(!list.children.length)node('small','本版还没有被摘录。',list)
+}
+function cite(line,start,text){
+ const ed=visibleEdition
+ let ref=refs.find(r=>r.ed===ed&&r.line===line&&r.start===start&&r.text===text)
+ if(!ref){
+   ref={id:++seq,ed,line,start,text,role:0};refs.push(ref);touch()
+   drawNote();backlinks();status('摘录与出处已保留。「关系图」中可指定用途。')
+ }else status('已定位同一处摘录，没有重复添加。')
+ chosen=ref.id;focusAt('ref'+ref.id)
+}
+let selected=null
+function readSelection(){
+ const sel=getSelection()
+ if(!sel.rangeCount||sel.isCollapsed)return
+ const range=sel.getRangeAt(0)
+ selected=null
+ for(let i=0;i<3;i++){
+   const line=el('line'+i)
+   if(!line.contains(range.startContainer)||!line.contains(range.endContainer))continue
+   const prefix=document.createRange()
+   prefix.selectNodeContents(line);prefix.setEnd(range.startContainer,range.startOffset)
+   if(range.toString().trim())selected={line:i,start:prefix.toString().length,text:range.toString(),ed:visibleEdition}
+ }
+}
+el('clip').onpointerdown=readSelection
+el('clip').onclick=()=>{
+ readSelection()
+ if(!selected||selected.ed!==visibleEdition){status('请在同一句教材原文内选取要保留的文字。');return}
+ const {line,start,text}=selected;selected=null;getSelection().removeAllRanges();cite(line,start,text)
+}
+function visitSource(r){
+ setTab(0);visibleEdition=r.ed;drawSource()
+ const n=el('line'+r.line)
+ focusAt(n.id)
+ const selection=getSelection(),range=document.createRange()
+ range.setStart(n.firstChild,r.start);range.setEnd(n.firstChild,r.start+r.text.length)
+ selection.removeAllRanges();selection.addRange(range)
+}
+function drawNote(){
+ el('refs').replaceChildren()
+ refs.forEach(r=>{
+  const div=node('div','',el('refs'),'ref')
+  div.id='ref'+r.id
+  node('p',r.text,div)
+  const row=node('div','',div,'row')
+  button('摘录 '+r.id+' · '+editions[r.ed]+' §'+(r.line+1)+'　回原文',row,()=>visitSource(r))
+  button(names[r.role],row,()=>{chosen=r.id;setTab(1);focusAt('mapDetail')})
+ })
+ el('notice').textContent=ed===0?'':ed===1?'第二版里 37 毫米只属于甲。原来的结论还成立吗？请重新找依据。':'第三版的两个范围已经分开。请核对旧解释的适用条件。'
+ if([...refs,...ai].some(r=>r.ed!==ed))el('notice').textContent+=' 其他版的材料已保留，不能直接当作本版依据。'
+ el('adopted').replaceChildren()
+ ai.forEach(a=>{
+  node('small','AI 旁注 · '+editions[a.ed]+' · 本人采纳'+(a.ed===ed?'':' · 其他版本'),el('adopted'))
+  node('p',a.text,el('adopted'))
+ })
+}
+function drawMap(){
+ showMode(grouping)
+ el('mapIntro').textContent=grouping?'点一条摘录，指定它能检验哪句话。分组保留原出处。':'同一批摘录按原文版本排列。每一条都可以回到原句。'
+ const tree=el('branches');tree.replaceChildren()
+ const labels=grouping?names:editions
+ labels.forEach((label,i)=>{
+   const children=refs.filter(r=>(grouping?r.role:r.ed)===i)
+   if(!children.length&&(!grouping||i===0))return
+   const g=node('section','',tree,'group')
+   node('h3',label,g)
+   if(!children.length)node('small','还没有放入摘录',g)
+   children.forEach(r=>{
+    const b=button((grouping?editions[r.ed]+' · ':'')+r.text,g,()=>{chosen=r.id;drawMap();focusAt('mapDetail')},'leaf')
+    b.setAttribute('aria-pressed',r.id===chosen)
+   })
+ })
+ const r=refs.find(r=>r.id===chosen)
+ const d=el('mapDetail');d.replaceChildren()
+ node('small','摘录 '+r.id+' 的用途 · 由本人指定，不自动验证',d)
+ const tools=node('div','',d,'tools')
+ names.forEach((name,i)=>{
+  const b=button(name,tools,()=>{
+   if(i===r.role)return
+   r.role=i;touch();drawMap();drawNote();backlinks();focusAt('mapDetail')
+  })
+  b.setAttribute('aria-pressed',r.role===i)
+ })
+ button('查看'+editions[r.ed]+'原句',d,()=>visitSource(r))
+}
+function drawHistory(){
+ el('versions').replaceChildren()
+ for(let i=versions.length-1;i>=0;i--){
+  const v=versions[i],article=node('article','',el('versions'))
+  article.id='v'+i
+  node('h3','笔记第 '+(i+1)+' 版 · 对照教材'+editions[v.ed],article)
+  node('p',v.text||'（当时未写解释）',article)
+  v.refs.forEach(r=>button(editions[r.ed]+' §'+(r.line+1)+' · '+r.text+'　'+names[r.role],article,()=>visitSource(r)).style.display='block')
+  v.ai.forEach(a=>node('p','AI 旁注 · '+editions[a.ed]+'　'+a.text,article,'meta'))
+ }
+}
+function save(){
+ if(!dirty&&versions.length){status('与上一版相同。');return}
+ versions.push({ed,text:words.value,refs:refs.map(r=>({...r})),ai:[...ai]})
+ dirty=false
+ el('revision').textContent='笔记第 '+versions.length+' 版 · 对照教材'+editions[ed]
+ backlinks();drawHistory();status('这一版已留在本页，可继续改写。')
+}
+words.oninput=()=>{touch();status('解释已改写，尚未留版。')}
+el('save').onclick=save
+el('suggest').onclick=()=>{
+ proposal={ed,rev:change,text:advice[ed]}
+ el('assist').hidden=false
+ el('advice').textContent=proposal.text;refreshProposal()
+}
+el('decline').onclick=()=>{proposal=null;el('assist').hidden=true;status('未采用建议。本人文字未变。')}
+el('accept').onclick=()=>{
+ if(!proposal||proposal.rev!==change||ed!==proposal.ed)return
+ if(!ai.some(a=>a.ed===ed)){ai.push(proposal);touch()}
+ proposal=null;el('assist').hidden=true;drawNote();status('已保留 AI 旁注，没有改动本人文字。')
+}
+let began=false,peeked=false,checked=false
+function review(open){
+ el('desk').hidden=open;el('header').hidden=open;el('review').hidden=!open
+ if(open){
+  began=true
+  el('aid').textContent=peeked?'本次作答中翻看过笔记。':'本次作答中尚未翻看笔记。'
+  if(checked)focusAt('firstText');else el('answer').focus()
+ }else{
+  if(began&&!checked)peeked=true
+  el('cover').textContent=checked?'回看刚才的回答':'继续刚才的练习'
+  el('cover').focus()
+ }
+ if(!open||!checked)window.scrollTo(0,0)
+}
+el('cover').onclick=()=>review(true)
+el('peek').onclick=el('after').onclick=()=>review(false)
+el('submit').onclick=()=>{
+ const text=el('answer').value
+ if(!text.trim()){el('aid').textContent='可以先写下疑问，或直接翻看笔记。';return}
+ checked=true;el('firstText').textContent=text
+ el('firstAid').textContent=peeked?'核对前翻看过笔记。':'核对前未在练习中翻看笔记。打开练习前的阅读情况不据此推断。'
+ el('reviewRef').hidden=false
+ el('original').textContent=text
+ el('originalAid').textContent=el('firstAid').textContent
+ el('compare').hidden=false;el('submit').hidden=true
+ el('answer').hidden=true;el('aid').hidden=true
+ document.querySelector('label[for=answer]').hidden=true
+ focusAt('firstText')
+}
+drawSource();drawNote();save();setTab(0);status('第一版是模拟原稿。改动只留在本页。')
+</script>
+</html>

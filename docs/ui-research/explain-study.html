@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>讲给别人听 · 离线演练</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#232d2d;--quiet:#596866;--green:#146358;--copper:#944620;--paper:#fffefa;--line:#d9ded8}
+body{margin:0;background:#f4f5f0;color:var(--ink);font:16px/1.8 "Segoe UI","Microsoft YaHei UI",sans-serif;overflow-wrap:anywhere}
+button,input,textarea{font:inherit;color:inherit}
+button,summary{color:var(--green);font-size:14px;background:none;border:0;cursor:pointer;padding:4px 0}
+button:not(:disabled):hover,summary:hover{text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+button[aria-pressed=true]{box-shadow:inset 0 -2px currentColor;color:var(--ink);font-weight:600}
+button:disabled{color:#828b89;cursor:default}
+.primary{padding:6px 17px;border-radius:6px;background:var(--green);color:#fff}
+.primary:hover{background:#134f47;text-decoration:none!important}
+h1,h2,h3,p,figure,blockquote{margin:0}
+h1{font:600 26px/1.6 SimSun,serif;letter-spacing:1px}
+h2{font-size:17px;font-weight:600}
+p{margin-block:10px}
+small,.meta{color:var(--quiet);font-size:14px}
+header{border-bottom:1px solid var(--line);background:var(--paper)}
+nav,main{max-width:1240px;padding-inline:clamp(16px,4vw,60px);margin:auto}
+nav,.row,.tools{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px}
+nav,.row{justify-content:space-between}
+nav{padding-block:10px;min-height:58px}
+main{margin-block:24px 60px}
+#intro{margin-bottom:20px}
+#intro p{margin-block:5px}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:5px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.03fr)}
+.spread>section{padding:clamp(18px,2.8vw,37px)}
+.spread>section+section{border-left:1px solid var(--line)}
+label{font-size:15px}
+textarea{display:block;width:100%;padding:10px 12px;border:1px solid #cdd5ce;resize:vertical;background:var(--paper);border-radius:4px;margin-block:10px}
+#private,#manuscript{border:none;border-radius:0;line-height:34px;background:repeating-linear-gradient(transparent 0 33px,#e2e5df 33px 34px) 0 8px;background-attachment:local;padding:8px 3px}
+input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;vertical-align:-2px}
+.rule{border-top:1px solid var(--line);padding-top:16px;margin-top:18px}
+#practice{padding:18px 0 0}
+#practice .spread>section{padding-top:16px}
+#practice>.row{padding-inline:clamp(18px,2.8vw,37px);margin-bottom:17px}
+#handout{white-space:pre-wrap;font-size:18px;line-height:1.95;margin:14px 0}
+#lectureTitle{font-size:22px}
+#versions{gap:14px}
+.graph{position:relative;width:min(100%,460px);margin:12px auto}
+svg{display:block;width:100%}
+#plot button{position:absolute;transform:translate(-50%,-50%);width:9%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;padding:0}
+#plot button:hover{background:#165e551c}
+#plot button.chosen{box-shadow:inset 0 0 0 2px var(--green);background:#1a6c5d22}
+#diagram{display:flex;flex-direction:column}
+#caption{text-align:center;color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums}
+#instruction{text-align:center}
+#listen{padding:17px clamp(18px,2.8vw,37px) 23px;border-top:1px solid var(--line)}
+#heard,#reply{font-size:16px}
+blockquote{border-left:2px solid #c29171;padding-left:14px;white-space:pre-wrap;margin:12px 0}
+#old,#sent,#answerCopy,#previous{white-space:pre-wrap}
+#templates button{display:block;text-align:left}
+#templates{margin:12px 0}
+#mark{font-size:14px;color:var(--copper)}
+#note,#message,#warning{color:var(--copper);font-size:14px}
+#challenge{max-width:760px;margin:0 auto;padding:clamp(16px,3vw,38px)}
+#challenge figure{max-width:330px;margin:auto}
+#challenge h2{margin-top:18px}
+#proofTips{margin-top:14px}
+#giveback{margin-top:12px}
+#privacy{display:block;margin-top:14px}
+@media(max-width:850px){.spread{display:block}.spread>section+section{border:0;border-top:1px solid var(--line)}.graph{max-width:390px}#private{height:185px}#handout{font-size:17px}#practice .spread>section+section{padding-top:20px}}
+@media(max-width:540px){nav,.row,.tools{gap:4px 13px}nav small{display:none}main{margin-block:16px 36px}h1{font-size:22px}.primary{padding:6px 10px}.spread>section{padding:16px}#caption{font-size:14px}}
+</style>
+<header><nav><strong>讲给别人听</strong><small>本地演练 · 刷新清空</small>
+<div class="tools"><button id="edit">整理讲稿</button><button id="replay" disabled>回看试讲</button><button id="test">换题自检</button></div></nav></header>
+<main>
+<div id="intro"><h1>方格里的矩形，怎样才算数全了？</h1>
+<p>完整的 3 行 4 列网格，只数沿网格线围成的矩形。包含正方形，可以重叠，同一个只计一次。</p></div>
+<div id="work">
+<div class="sheet spread">
+<section>
+<div class="row"><h2><label for="private">私人草稿</label></h2><button id="fold">合上草稿</button></div>
+<div id="notes">
+<textarea id="private" rows="7" spellcheck="false">12？我刚才只数了小格。
+
+只有一行两格时，连外圈就有三个。
+
+两条横线、两条竖线围成一个框。
+选法有 6 × 10 = 60 种。
+可是，反过来呢……</textarea>
+<button id="extract">摘取选中文字</button>
+<small id="note" role="status"></small>
+</div>
+<p id="empty" hidden>按记忆讲一遍，想核对时再打开。</p>
+<p class="meta" id="selfNote" hidden></p><div id="previousBlock" hidden class="rule"><small id="historyLabel"></small>
+<blockquote id="previous"></blockquote><p id="comment"></p><p id="response"></p></div>
+</section>
+<section>
+<div class="tools" id="target"><button aria-pressed="true">讲给初学者</button><button aria-pressed="false">写成证明</button></div>
+<p class="meta" id="goal"></p>
+<textarea id="manuscript" aria-label="讲稿正文" rows="6" placeholder="先写一句对方听得懂的话。空行可以分段。"></textarea>
+<div class="row"><label><input id="attach" type="checkbox" checked> 附上可操作的方格图</label><button id="example">看一段试讲例稿</button></div>
+<div id="demo" hidden><blockquote id="model"></blockquote><button id="adopt">把这段附到讲稿</button></div>
+<details id="proofTips"><summary>自己核对论证</summary>
+<p>条件交代全了吗？选法一定得到矩形吗？每个矩形都能找回来吗？两组选法会不会指向同一个矩形？</p></details>
+<div class="row rule"><small id="warning" role="status"></small><button class="primary" id="publish">留一版，开始试讲</button></div>
+</section></div>
+<small id="privacy">试讲只展示讲稿正文和勾选的图。同机预览可以返回私人区，导出讲义只含题面、这版正文和当前配图的静态副本。</small>
+</div>
+<div id="practice" class="sheet" hidden>
+<div class="row"><div class="tools" id="versions"></div><div class="tools"><button id="export">导出当前讲义</button><button id="revise">回去修订</button></div></div>
+<div class="spread" id="presentation">
+<section>
+<small id="version"></small><h2 id="lectureTitle">我会这样数</h2>
+<div id="handout"></div>
+<button id="quote">针对选中的一句提问</button><small id="mark" role="status"></small>
+</section>
+<section id="diagram"><div class="row"><div class="tools"><button id="corners">从矩形找边</button><button id="lines">从四条线围框</button></div><button id="reset">复原</button></div>
+<div class="graph" id="plot"></div><div id="caption" aria-live="polite"></div><small id="instruction"></small></section>
+</div>
+<section id="listen">
+<div class="row"><h2>听到这里</h2><button id="scripts">没有听众？挑一句模拟追问</button></div>
+<div id="templates" hidden></div>
+<div id="questionForm"><label for="heard">写下听者的复述或疑问</label>
+<textarea id="heard" rows="2" placeholder="我听到你说……接下来我就跟不上了。"></textarea>
+<div class="row"><small id="kind"></small><button id="saveQ">保留这次追问</button></div></div>
+<div id="objection" hidden><p id="origin" class="meta"></p><blockquote id="sent"></blockquote>
+<label for="reply">我准备怎样回应？哪些地方还拿不准？</label>
+<textarea id="reply" rows="3"></textarea>
+<div class="row"><small>追问与回应留在本版，不随讲义导出。</small><button id="giveback" class="primary">带着追问回去改</button></div></div>
+</section></div>
+<section id="challenge" class="sheet" hidden>
+<div class="row"><small>离开原来的讲义</small><button id="exit">返回</button></div>
+<h1>如果网格少了一小段</h1>
+<p>三行四列的网格，最上面一条横线从左起第一小段被擦掉。只有四边完整的矩形才算，包含正方形。</p>
+<figure id="cut"></figure>
+<p>换一张完整的网格，这次只擦掉从上数第二条横线上、第 2 与第 3 条竖线之间的那一段。</p><figure id="inside"></figure>
+<label for="answer">两张图各剩多少个矩形？你怎么区分哪些框失效、哪些还能算？</label>
+<textarea id="answer" rows="4"></textarea>
+<div class="row"><small id="message" role="status"></small><button id="reveal" class="primary">保留回答，再核对</button></div>
+<div id="solution" hidden>
+<h2>我刚才写的</h2><p id="answerCopy"></p><small id="used"></small>
+<h2>逐步核对</h2><p>缺线以后，任选两横两竖不一定能围成框。失效的框必须以上边第一条横线为顶、第一条竖线为左边。底边有 3 种选法，右边有 4 种选法。</p>
+<p>上、左两边都选定时一定经过缺段，其他组合不受影响。原来的 60 个里去掉 12 个，剩下 48 个。</p>
+<p>内部缺段必须落在矩形的上边或下边才会使它失效。固定第 2 条横线，另一条任选其余 3 条。左边有 2 种选法，右边有 3 种。失效 3 × 2 × 3 = 18 个，剩 42 个。外面最大的矩形四边仍然完整。</p><label for="change">这会让你给原来的讲法补上什么条件？</label>
+<textarea id="change" rows="2"></textarea>
+</div></section>
+</main><script>
+const el=id=>document.getElementById(id)
+function btn(parent,text,fn){
+ const b=document.createElement('button');b.textContent=text;b.onclick=fn;parent.append(b);return b
+}
+const base=()=>({cols:[1,3],rows:[1,2],mode:'corners'})
+const x=n=>60+76*n,y=n=>40+74*n
+function graph(g,cut=false){
+ const {cols,rows}=g
+ let s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 304" role="img" aria-label="'+(cut?(cut==='inside'?'第二条横线的第二小段缺失':'左上第一小段横线缺失'):'三行四列网格，竖线从左向右编号，横线从上向下编号')+'">'
+ for(let k=0;k<=4;k++){
+  const color=!cut&&cols.includes(k)?'#166458':'#c0c9c5'
+  s+='<path d="M'+x(k)+' 40 V262" stroke="'+(cut?'#415755':color)+'" stroke-width="'+(color==='#166458'?2.6:1.4)+'"/>'
+  if(!cut)s+='<text x="'+x(k)+'" y="20" text-anchor="middle" font-size="16" fill="#166458">'+(k+1)+'</text>'
+ }
+ for(let k=0;k<=3;k++){
+  const color=!cut&&rows.includes(k)?'#9e4b27':'#c0c9c5'
+  s+='<path d="M'+x(cut===true&&k===0?1:0)+' '+y(k)+(cut==='inside'&&k===1?' H136 M212 '+y(k):'')+' H364" stroke="'+(cut?'#415755':color)+'" stroke-width="'+(color==='#9e4b27'?2.6:1.4)+'"/>'
+  if(!cut)s+='<text x="27" y="'+(y(k)+6)+'" text-anchor="middle" font-size="16" fill="#914720">'+(k+1)+'</text>'
+ }
+ if(!cut){
+  const l=x(Math.min(...cols)),r=x(Math.max(...cols)),t=y(Math.min(...rows)),b=y(Math.max(...rows))
+  s+='<rect x="'+l+'" y="'+t+'" width="'+(r-l)+'" height="'+(b-t)+'" fill="#31745d" fill-opacity=".12" stroke="#233e3d" stroke-width="2.5"/>'
+  for(let c=0;c<5;c++)for(let a=0;a<4;a++){
+   const corner=cols.includes(c)&&rows.includes(a)
+   s+='<circle cx="'+x(c)+'" cy="'+y(a)+'" r="'+(corner?4:2.6)+'" fill="'+(corner?'#233e3d':'#667d76')+'"/>'
+  }
+  s+='<text x="210" y="297" text-anchor="middle" font-size="15" fill="#425650">宽 '+(r-l)/76+' 格　高 '+(b-t)/74+' 格</text>'
+ }
+ return s+'</svg>'
+}
+function describe(g){
+ const seq=a=>[...a].sort((a,b)=>a-b).map(n=>n+1).join('、')
+ return '竖线 '+seq(g.cols)+'　横线 '+seq(g.rows)
+}
+let pending=null
+function plot(){
+ const g=current.graph,area=el('plot'),corners=g.mode==='corners'
+ el('corners').setAttribute('aria-pressed',corners)
+ el('lines').setAttribute('aria-pressed',!corners)
+ area.innerHTML=graph(g)
+ function add(label,u,v,fn,selected){
+  const b=btn(area,'',()=>{
+   fn();plot()
+   area.querySelector('[aria-label="'+label+'"]').focus({preventScroll:true})
+  })
+  b.style.left=u/420*100+'%';b.style.top=v/304*100+'%'
+  b.setAttribute('aria-label',label);b.title=label
+  if(selected)b.className='chosen'
+ }
+ if(corners){
+  for(let c=0;c<5;c++)for(let r=0;r<4;r++){
+   add('竖线'+(c+1)+'与横线'+(r+1)+'的交点',x(c),y(r),()=>{
+    if(!pending){pending=[c,r];return}
+    if(c===pending[0]||r===pending[1]){pending[2]=true;return}
+    g.cols=[pending[0],c];g.rows=[pending[1],r];pending=null
+   },pending&&pending[0]===c&&pending[1]===r)
+  }
+ }else{
+  for(const [key,n] of [['cols',5],['rows',4]])for(let i=0;i<n;i++){
+   const col=key==='cols'
+   add((col?'竖线':'横线')+(i+1),col?x(i):27,col?15:y(i),()=>{
+    const a=g[key]
+    if(a.includes(i))a.reverse()
+    else g[key]=[a[1],i]
+   },g[key].includes(i))
+  }
+ }
+ el('caption').textContent=describe(g)
+ el('instruction').textContent=corners?(pending?(pending[2]?'这两点在同一直线上，请另选对角。':'再选一个对角。'):'点两个相对的角，找出围住它的四条边。'):'点击编号换线，保留每组最近选的两条。'
+}
+for(const mode of ['corners','lines'])el(mode).onclick=()=>{pending=null;current.graph.mode=mode;plot()}
+el('reset').onclick=()=>{pending=null;current.graph=base();plot()}
+el('cut').innerHTML=graph(base(),true)
+el('inside').innerHTML=graph(base(),'inside')
+const drafts=[
+ {label:'讲给初学者',goal:'先讲清楚怎样圈出一个，再说怎样才能数全。',sample:'不要先数小格。挑两道竖线做左右边，再挑两道横线做上下边，就能围出一个框。\n\n5 道竖线能挑出 10 对，4 道横线能挑出 6 对。把它们配在一起，共有 60 种选法。'},
+ {label:'写成证明',goal:'给愿意逐步核查的人写，保留假设和关键推导。',sample:'在完整网格上，任选两条不同的横线和两条不同的竖线，各对不计先后。它们围成唯一的矩形。\n\n反之，每个矩形都有唯一的上下边、左右边，恰好还原一组选法。因此不重不漏，共有 6 × 10 = 60 个矩形。'}
+].map(d=>({...d,text:'',attach:true,example:false,review:null}))
+let d=drafts[0],current=null,previous='work',screen='work',tested=false,returned=false
+const versions=[]
+function show(id){
+ if(screen==='challenge'&&id!=='challenge'&&!tested)returned=true
+ screen=id
+ for(const k of ['work','practice','challenge'])el(k).hidden=k!==id
+ el('intro').hidden=id==='challenge'
+ for(const [b,k] of [['edit','work'],['replay','practice'],['test','challenge']])el(b).setAttribute('aria-pressed',k===id)
+ window.scrollTo(0,0)
+}
+function compose(item){
+ d=item;show('work')
+ Array.from(el('target').children).forEach((b,i)=>b.setAttribute('aria-pressed',drafts[i]===d))
+ el('manuscript').value=d.text;el('goal').textContent=d.goal
+ el('attach').checked=d.attach
+ el('note').textContent='';el('warning').textContent=''
+ el('demo').hidden=true;el('model').textContent=d.sample;el('proofTips').open=false
+ el('selfNote').hidden=!tested||!el('change').value.trim()
+ el('selfNote').textContent='换题后我想补充　'+el('change').value
+ const v=d.review
+ el('previousBlock').hidden=!v
+ if(v){
+  el('historyLabel').textContent='回看第 '+v.id+' 版 · '+v.kind+'（仅作者可见）'
+  el('previous').textContent=v.quoted||v.text
+  el('comment').textContent=v.ask+(v.at?'　当时图示为'+v.at:'')
+  el('response').textContent=v.reply?'我的回应　'+v.reply:''
+ }
+}
+el('edit').onclick=()=>compose(d)
+Array.from(el('target').children).forEach((b,i)=>b.onclick=()=>compose(drafts[i]))
+el('manuscript').oninput=e=>d.text=e.target.value
+el('attach').onchange=e=>d.attach=e.target.checked
+el('fold').onclick=()=>{
+ el('notes').hidden=!el('notes').hidden;el('empty').hidden=!el('notes').hidden
+ el('fold').textContent=el('notes').hidden?'打开草稿':'合上草稿'
+}
+function append(text){
+ d.text=d.text.trim()?d.text+'\n\n'+text:text
+ el('manuscript').value=d.text;el('manuscript').focus()
+ el('manuscript').setSelectionRange(d.text.length,d.text.length)
+}
+el('extract').onclick=()=>{
+ const n=el('private'),text=n.value.slice(n.selectionStart,n.selectionEnd)
+ if(!text.trim()){el('note').textContent='请先选一段原话。';n.focus();return}
+ append(text);el('note').textContent='已复制选段，原稿未改。'
+}
+el('example').onclick=()=>{el('demo').hidden=!el('demo').hidden;d.example=true}
+el('adopt').onclick=()=>{append(d.sample);el('demo').hidden=true}
+el('publish').onclick=()=>{
+ if(!d.text.trim()){el('warning').textContent='先写下想讲的内容。';el('manuscript').focus();return}
+ const v={id:versions.length+1,label:d.label,owner:d,text:d.text,attach:d.attach,graph:base(),quoted:'',ask:'',input:'',kind:'听者记录',reply:'',at:''}
+ versions.push(v);el('replay').disabled=false
+ btn(el('versions'),'第 '+v.id+' 版',()=>present(v));present(v)
+}
+function present(v){
+ current=v;pending=null;show('practice')
+ Array.from(el('versions').children).forEach((b,i)=>b.setAttribute('aria-pressed',versions[i]===v))
+ el('version').textContent='第 '+v.id+' 版　·　'+v.label
+ el('handout').textContent=v.text
+ el('diagram').hidden=!v.attach;el('presentation').classList.toggle('spread',v.attach)
+ if(v.attach)plot()
+ el('templates').hidden=true
+ el('heard').value=v.input;el('reply').value=v.reply
+ refreshQuestion()
+}
+el('replay').onclick=()=>present(current)
+function refreshQuestion(){
+ const v=current,locked=!!v.ask
+ for(const id of ['quote','scripts','questionForm'])el(id).hidden=locked
+ el('objection').hidden=!locked
+ el('kind').textContent=v.kind
+ el('mark').textContent=v.quoted?'　「'+v.quoted+'」':''
+ el('origin').textContent=v.kind+' · 第 '+v.id+' 版'+(v.at?' · '+v.at:'')
+ el('sent').textContent=v.ask
+}
+let selection=''
+function readQuote(){
+ const sel=getSelection()
+ if(sel.rangeCount&&!sel.isCollapsed&&el('handout').contains(sel.anchorNode)&&el('handout').contains(sel.focusNode))selection=sel.toString().trim()
+}
+el('quote').onpointerdown=()=>{selection='';readQuote()}
+el('quote').onclick=()=>{
+ readQuote()
+ if(!selection||!current.text.includes(selection)){el('mark').textContent='请在讲稿里选中原句。';return}
+ current.quoted=selection;selection='';refreshQuestion();el('heard').focus()
+}
+el('scripts').onclick=()=>el('templates').hidden=!el('templates').hidden
+const questions=[
+ '你让我选四条线。如果有两条是同一条线，还能围成框吗？',
+ '我能跟着你画出一个框，但为什么每个框都能这样找到？',
+ '同一个框有两组对角，我从另一组开始，会不会又数一次？',
+ '我不会算「挑两条有几种」。能不用组合公式讲吗？'
+]
+for(const q of questions)btn(el('templates'),q,()=>{
+ if(current.kind==='听者记录')current.own=current.input
+ current.kind='预写模拟追问';current.input=q;el('heard').value=q
+ el('templates').hidden=true;refreshQuestion()
+})
+btn(el('templates'),'回到听者记录',()=>{
+ if(current.kind==='听者记录'){el('templates').hidden=true;return}
+ current.kind='听者记录';current.input=current.own||'';el('heard').value=current.input;el('templates').hidden=true;refreshQuestion()
+})
+el('heard').oninput=e=>current.input=e.target.value
+el('saveQ').onclick=()=>{
+ if(!current.input.trim()){el('heard').focus();return}
+ current.ask=current.input;current.at=current.attach?describe(current.graph):''
+ el('templates').hidden=true;refreshQuestion();el('reply').focus()
+}
+el('reply').oninput=e=>current.reply=e.target.value
+function revise(){
+ const owner=current.owner
+ owner.review=current
+ compose(owner)
+ if(owner.text!==current.text)el('warning').textContent='保留当前工作稿，旧版在旁边。'
+ el('manuscript').focus()
+}
+el('giveback').onclick=el('revise').onclick=revise
+function escapeText(s){
+ const temp=document.createElement('div');temp.textContent=s;return temp.innerHTML
+}
+el('export').onclick=()=>{
+ const v=current
+ const article='<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>方格里的矩形</title><body style="max-width:680px;margin:5vh auto;padding:16px;font:18px/1.9 sans-serif"><h2>方格里的矩形 · 第 '+v.id+' 版</h2><p>'+escapeText(el('intro').querySelector('p').textContent)+'</p><p style="white-space:pre-wrap;overflow-wrap:anywhere">'+escapeText(v.text)+'</p>'+(v.attach?'<figure style="max-width:440px;margin:auto">'+graph(v.graph)+'<figcaption>'+describe(v.graph)+'</figcaption></figure>':'')+'</body></html>'
+ const url=URL.createObjectURL(new Blob([article],{type:'text/html;charset=utf-8'}))
+ const a=document.createElement('a');a.href=url;a.download='矩形讲义-第'+v.id+'版.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+}
+el('test').onclick=()=>{
+ if(screen!=='challenge')previous=screen
+ show('challenge')
+}
+el('exit').onclick=()=>previous==='practice'?present(current):compose(d)
+el('reveal').onclick=()=>{
+ if(!el('answer').value.trim()){el('message').textContent='先记下你的判断或疑问。';el('answer').focus();return}
+ tested=true;el('answerCopy').textContent=el('answer').value
+ el('used').textContent=(returned?'自检期间离开过题面。':'本次自检期间未离开题面。')+(drafts.some(r=>r.example)?'此前展开过讲稿示例。':'')+'不据此判断是否掌握。'
+ el('answer').hidden=true;el('reveal').hidden=true;el('message').textContent=''
+ el('solution').hidden=false;el('solution').scrollIntoView({block:'nearest'})
+}
+compose(d)
+</script></html>

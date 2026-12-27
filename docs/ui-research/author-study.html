@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>折返以后 · 教材校订研究</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#242b30;--blue:#195571;--rust:#914228;--muted:#5b6368;--line:#dedfdc;--paper:#faf9f3}
+body{margin:0;color:var(--ink);font:16px/1.85 "Segoe UI","Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}
+button,input,textarea{font:inherit;color:inherit}
+button{background:none;border:0;white-space:nowrap;padding:4px 10px;border-radius:8px;cursor:pointer;font-size:14px}
+button:hover:enabled{background:#23374b10}
+button:disabled{color:#747b80;cursor:default}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+::selection{background:#d5e4ef}
+[hidden]{display:none!important}
+header,nav,.tools,.bar{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+header{min-height:49px;padding:6px 16px;background:#f4f5f4;border-bottom:1px solid var(--line);font-size:14px}
+header strong{font-weight:600;margin-right:12px}
+.tools{margin-left:auto}
+nav button[aria-pressed=true]{background:#e0e6e9;color:#123e59}
+#seal:enabled,#download{background:var(--blue);color:white;padding-inline:15px}
+#seal:hover:enabled,#download:hover{background:#113d53}
+#seal:disabled{background:#e6e8e7;color:#586268}
+main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(345px,1fr);min-height:calc(100dvh - 49px)}
+article{width:100%;max-width:778px;margin:0 auto;padding:clamp(24px,5vh,54px) clamp(26px,4vw,55px) 40px}
+h1,h2,h3,p,figure{margin:0}
+h1{font-weight:500;font-size:23px;line-height:1.45;margin-bottom:18px}
+p{margin-bottom:12px}
+#total{width:3.4em;text-align:center;padding:0 2px;border:0;border-bottom:1px dashed currentColor;border-radius:0;color:var(--blue);background:#eaf2f5;font-weight:600;appearance:textfield}
+#total::-webkit-inner-spin-button{appearance:none}
+#total[aria-invalid=true]{color:var(--rust);background:#fff0df}
+.inline{display:inline;padding:0 3px;color:var(--blue);border-bottom:1px dotted currentColor;border-radius:0;font-size:inherit;line-height:1.4}
+#hint{font-size:14px;color:var(--rust);margin:0 0 14px;border-left:2px solid #ba7559;padding-left:12px}
+#hint.ok{color:var(--blue);border-color:var(--blue)}
+#hint button{font-size:14px;text-decoration:underline;text-underline-offset:4px;padding:0 2px}
+figure{margin:20px 0 24px}
+svg{display:block;width:100%;height:224px;overflow:visible;user-select:none}
+svg text{fill:var(--muted);font:13px "Segoe UI","Microsoft YaHei UI",sans-serif}
+#scrub{display:block;width:calc(100% - 52px);margin:6px 0 6px 33px;accent-color:var(--blue);cursor:ew-resize}
+output,figcaption{display:block;font-size:14px;color:var(--muted)}
+output{margin-left:28px;font-variant-numeric:tabular-nums}
+#question{background:transparent;border:1px solid var(--line);border-radius:7px;padding:8px 12px;resize:vertical;width:100%;line-height:1.65}
+label{font-size:14px;color:var(--muted)}
+aside{min-width:0;background:var(--paper);border-left:1px solid var(--line);padding:18px clamp(20px,2.7vw,42px)}
+.bar{border-bottom:1px solid #d9d8d1;gap:14px}
+.bar button{padding:5px 0;border-radius:0;border-bottom:2px solid transparent;color:var(--muted)}
+.bar button[aria-pressed=true]{border-color:var(--rust);color:var(--ink)}
+.source{max-width:475px;margin:auto;padding:20px 0}
+.where{color:var(--muted);font-size:13px;margin-bottom:26px}
+h2{font-size:18px;font-weight:500;margin-bottom:12px}
+#pdf h2{font:600 20px/1.5 SimSun,serif}
+#pdf .passage{font:17px/2 SimSun,serif}
+mark{color:inherit;background:#f7e6bf}
+small{color:var(--muted);font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:right;margin:12px 0 16px}
+th,td{padding:6px 4px;border-bottom:1px solid var(--line);font-weight:400}
+th{color:var(--muted)}
+td:first-child,th:first-child{text-align:left}
+#review{max-width:475px;margin:8px auto 0;border-top:1px solid #d9d8d1;padding-block:18px;font-size:14px}
+#review p{margin:6px 0}
+#review h3{font-weight:500;color:var(--muted);font-size:13px}
+#review button{color:var(--blue);margin-left:-8px}
+#foot{padding:6px 16px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+.reader main{display:block}
+.reader aside,.reader #hint,.reader .inline,.reader #edit{display:none}
+.reader #total{background:none;border:0;color:inherit;font-weight:400;width:auto}
+.reader #prompt{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:800px){
+main{display:block}
+aside{border-top:1px solid var(--line);border-left:0;padding-bottom:36px}
+article{padding-inline:20px}
+.bar{justify-content:center}
+header{padding:6px 10px}
+header strong{margin-right:0}
+header button{padding-inline:7px}
+#closeSource{display:inline-block}
+output{margin:0}
+}
+@media(min-width:801px){#closeSource{display:none}}
+@media(max-width:440px){
+body{font-size:15px}
+h1{font-size:21px}
+header strong{width:100%}
+.tools{margin-left:0}
+svg{height:195px}
+svg text{font-size:12px}
+.bar{gap:9px}
+}
+</style>
+<body>
+<header>
+<strong>折返以后</strong>
+<nav id="versions" aria-label="查看版本">
+<button id="draft" aria-pressed="true">校订稿</button>
+<button id="old" aria-pressed="false">第 1 版</button>
+</nav>
+<div class="tools">
+<button id="preview">试读</button>
+<button id="seal" disabled>本地定版</button>
+<button id="download" hidden>导出阅读页</button>
+</div>
+</header>
+<main>
+<article>
+<h1 id="title">列车停下以后</h1>
+<p id="intro">列车从青岚出发，沿直线开往 60 千米外的南浦。去程和返程各自匀速，第 90 分钟到达南浦，停留 10 分钟后原路返回。</p>
+<p id="sentence">全程含停留共 <input type="number" id="total" min="101" max="160" aria-label="全程含停留分钟数"> 分钟。<button class="inline" id="cite">核对原文</button></p>
+<p id="fixed" hidden></p>
+<div id="hint"><span id="issue" role="status"></span> <button id="use">按时刻表改为 130 分钟</button></div>
+<figure>
+<figcaption>距青岚的位置（千米）</figcaption>
+<svg id="chart" role="img" xmlns="http://www.w3.org/2000/svg" aria-labelledby="desc"></svg>
+<input type="range" id="scrub" min="0" max="130" value="95" aria-label="观察时刻，分钟">
+<output id="readout" for="scrub"></output>
+</figure>
+<div id="edit">
+<label for="question">留给读者的问题</label>
+<textarea id="question" rows="2">第 95 分钟，列车在哪里？图中哪一段能说明这一点？</textarea>
+</div>
+<p id="prompt" hidden></p>
+</article>
+<aside id="sources">
+<div class="bar" role="group" aria-label="合成材料">
+<button data-source="pdf" aria-pressed="true">讲义.pdf</button>
+<button data-source="csv" aria-pressed="false">时刻表.csv</button>
+<button data-source="errata" aria-pressed="false">修订说明</button>
+</div>
+<section id="pdf" class="source">
+<p class="where">PDF 第 7 页　/　印刷第 3 页　·　节选</p>
+<h2>往返行程</h2>
+<p class="passage">青岚至南浦的线路长 60 千米。列车去程用时 90 分钟，返程用时 30 分钟。假设列车在两段行程中分别做匀速直线运动。</p>
+<p class="passage">两段<mark>行车时间合计 120 分钟</mark>。<sup>①</sup></p>
+<p class="passage">①　<mark>不含在南浦停留的时间。</mark></p>
+</section>
+<section id="csv" class="source" hidden>
+<p class="where">时刻表.csv　/　A1:C4　·　单位为分钟</p>
+<h2>到发记录</h2>
+<table><thead><tr><th>站名</th><th>到达</th><th>出发</th></tr></thead>
+<tbody><tr><td>青岚</td><td>—</td><td>0</td></tr><tr><td>南浦</td><td>90</td><td><mark>100</mark></td></tr><tr><td>青岚</td><td><mark>130</mark></td><td>—</td></tr></tbody></table>
+<small>第 3 行记录停站。第 4 行 B 列记录返回青岚的时刻。</small>
+</section>
+<section id="errata" class="source" hidden>
+<p class="where">修订说明　/　第 2 段</p>
+<h2>新版行车条件</h2>
+<p>沿用原例的线路和两段行车时间。原例列车到达南浦后立即返回。</p>
+<p>新版改为<mark>在南浦停留 10 分钟</mark>。去程仍为 90 分钟，返程仍为 30 分钟。</p>
+</section>
+<div id="review">
+<h3>校对意见</h3>
+<p>AI 草稿把行车时间当成了总用时。按原句画图，返程就只剩 20 分钟。</p>
+<button id="locate">查看返抵记录</button>
+</div>
+<button id="closeSource">回到校订处</button>
+</aside>
+</main>
+<div id="foot">校订演练使用合成材料和预设的 AI 草稿。版本只在本页保留，刷新后清空。</div>
+<script>
+const $=id=>document.getElementById(id)
+const versions=[Object.freeze({total:120,wait:0,question:'列车在哪一刻改变了运动方向？'})]
+const draft={total:120,wait:10,question:$('question').value}
+let shown=0, preview=false
+const current=()=>shown?versions[shown-1]:draft
+const chart=$('chart'),scrub=$('scrub'),total=$('total')
+total.value=draft.total
+const round=n=>Number(n.toFixed(2))
+function position(t,wait,end){
+  if(t<=90)return 60*t/90
+  if(t<=90+wait)return 60
+  return 60*(end-t)/(end-90-wait)
+}
+function part(tag,attrs,content){
+  const el=document.createElementNS(chart.namespaceURI,tag)
+  for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v)
+  if(content!==undefined)el.textContent=content
+  chart.append(el)
+}
+function draw(){
+  const {total:end,wait}=current()
+  const w=chart.clientWidth,h=chart.clientHeight
+  const X=t=>40+(w-67)*t/end, Y=v=>h-49-v*(h-89)/60
+  const at=Number(scrub.value),v=position(at,wait,end)
+  chart.replaceChildren()
+  part('title',{id:'desc'},'第 90 分钟到达 60 千米处，停留 '+wait+' 分钟，第 '+end+' 分钟返抵原点。')
+  for(const n of [0,30,60]){
+    part('path',{d:'M40 '+Y(n)+'H'+(w-27),stroke:n?'#dee2df':'#7a8589'})
+    part('text',{x:30,y:Y(n)+4,'text-anchor':'end'},n)
+  }
+  for(const n of [0,30,60,90,end]){
+    if(n!==end&&X(end)-X(n)<32)continue
+    part('text',{x:X(n),y:h-29,'text-anchor':'middle'},n)
+  }
+  part('text',{x:w-18,y:h-5,'text-anchor':'end'},'时间（分钟）')
+  part('polyline',{points:[0,90,90+wait,end].map(t=>X(t)+','+Y(position(t,wait,end))).join(' '),fill:'none',stroke:'#195571','stroke-width':2.5,'stroke-linejoin':'round'})
+  if(wait)part('path',{d:'M'+X(90)+' '+Y(60)+'H'+X(100),stroke:'#984324','stroke-width':4})
+  part('text',{x:Math.min(w-56,X(90+wait/2)),y:22,'text-anchor':'middle',style:'fill:#904326'},wait?'停站 10 分钟':'立即折返')
+  part('path',{d:'M'+X(at)+' '+Y(v)+'V'+Y(0),stroke:'#59646b','stroke-dasharray':'3 4'})
+  part('circle',{cx:X(at),cy:Y(v),r:5,fill:'white',stroke:'#195571','stroke-width':2.5})
+  $('readout').textContent='第 '+at+' 分钟　距青岚 '+round(v)+' 千米，累计行驶 '+round(at<=90?v:120-v)+' 千米。'
+}
+function check(){
+  const valid=total.validity.valid && total.value!=='' && Number.isInteger(total.valueAsNumber)
+  const ok=valid && draft.total===130
+  const last=versions.at(-1)
+  const same=last.wait===draft.wait && last.total===draft.total && last.question===draft.question
+  total.setAttribute('aria-invalid',String(!ok))
+  $('hint').classList.toggle('ok',ok)
+  $('use').hidden=ok
+  $('issue').textContent=!valid?'输入 101 至 160 的整数。图仍按上一个有效值显示。':
+    !ok?'据此返程用时 '+(draft.total-100)+' 分钟，讲义写的是 30 分钟。':
+    !draft.question.trim()?'请补上留给读者的问题。':
+    same?'本稿已保存为第 '+versions.length+' 版。':'去程 90 分钟，停站 10 分钟，返程 30 分钟。与时刻表一致。'
+  $('seal').disabled=!ok||same||!draft.question.trim()
+  $('preview').disabled=!valid
+}
+function update(){
+  const {total:end}=current()
+  scrub.max=end
+  scrub.value=Math.min(Number(scrub.value),end)
+  draw()
+}
+function show(number,read=false){
+  shown=number
+  preview=read
+  const reader=Boolean(number||read)
+  const item=current()
+  document.body.classList.toggle('reader',reader)
+  $('preview').textContent=reader?'回到校订':'试读'
+  $('draft').setAttribute('aria-pressed',String(!number))
+  $('old').setAttribute('aria-pressed',String(number===1))
+  for(const b of document.querySelectorAll('[data-version]'))b.setAttribute('aria-pressed',String(+b.dataset.version===number))
+  $('title').textContent=number===1?'回到起点':'列车停下以后'
+  $('intro').textContent='列车从青岚出发，沿直线开往 60 千米外的南浦。去程和返程各自匀速，第 90 分钟到达南浦，'+(item.wait?'停留 10 分钟后原路返回。':'随后立即原路返回。')
+  $('sentence').hidden=reader
+  $('fixed').hidden=!reader
+  $('fixed').textContent='往返全程共 '+item.total+' 分钟。'
+  $('prompt').hidden=!reader
+  $('prompt').textContent=item.question
+  $('seal').hidden=reader
+  $('download').hidden=!number
+  $('foot').textContent=number?'演练用第 '+number+' 版 · 只读快照。可导出静态阅读页，刷新后本地演练版本清空。':preview?'校订稿试读 · 尚未定版。':'校订演练使用合成材料和预设的 AI 草稿。版本只在本页保留，刷新后清空。'
+  check()
+  if(reader)$('preview').disabled=false
+  update()
+}
+function source(name,jump=false){
+  for(const b of document.querySelectorAll('[data-source]')){
+    const on=b.dataset.source===name
+    b.setAttribute('aria-pressed',String(on))
+    $(b.dataset.source).hidden=!on
+    if(on&&jump)b.focus({preventScroll:true})
+  }
+  if(jump&&innerWidth<=800)$('sources').scrollIntoView({block:'start'})
+}
+for(const b of document.querySelectorAll('[data-source]'))b.onclick=()=>source(b.dataset.source)
+$('cite').onclick=()=>source('pdf',true)
+$('locate').onclick=()=>source('csv',true)
+$('closeSource').onclick=()=>{total.focus();total.scrollIntoView({block:'center'})}
+$('use').onclick=()=>{
+  total.value=130
+  draft.total=130
+  source('csv')
+  check()
+  update()
+  total.focus({preventScroll:true})
+}
+total.oninput=()=>{
+  if(total.validity.valid && total.value!=='')draft.total=total.valueAsNumber
+  check()
+  update()
+}
+$('question').oninput=e=>{draft.question=e.target.value;check()}
+$('draft').onclick=()=>show(0)
+$('old').onclick=()=>show(1)
+$('preview').onclick=()=>show(0,!shown&&!preview)
+scrub.oninput=draw
+$('seal').onclick=()=>{
+  versions.push(Object.freeze({...draft}))
+  const n=versions.length
+  const b=document.createElement('button')
+  b.dataset.version=n
+  b.textContent='第 '+n+' 版'
+  b.onclick=()=>show(n)
+  $('versions').append(b)
+  show(n)
+  b.focus()
+}
+$('download').onclick=()=>{
+  const page=document.implementation.createHTMLDocument('折返以后 · 第 '+shown+' 版')
+  page.documentElement.lang='zh-CN'
+  const meta=page.createElement('meta')
+  meta.setAttribute('charset','utf-8')
+  const style=page.createElement('style')
+  style.textContent='body{max-width:42em;margin:3em auto;padding:0 1em;font:16px/1.85 sans-serif;color:#252b30}h1{font-size:23px}table{width:100%;border-collapse:collapse;text-align:right}td,th{padding:.4em;border-bottom:1px solid #ddd}p{white-space:pre-wrap;overflow-wrap:anywhere}'
+  page.head.append(meta,style)
+  const add=(tag,text)=>{
+    const el=page.createElement(tag)
+    el.textContent=text
+    page.body.append(el)
+    return el
+  }
+  add('small',page.title)
+  for(const id of ['title','intro','fixed','prompt'])add(id==='title'?'h1':'p',$(id).textContent)
+  const {total:end,wait}=current()
+  const table=add('table','')
+  const line=(items,tag='td')=>{
+    const tr=table.insertRow()
+    for(const text of items){const el=page.createElement(tag);el.textContent=text;tr.append(el)}
+  }
+  line(['分钟','距青岚（千米）','累计路程（千米）'],'th')
+  for(const t of [...new Set([0,30,60,90,90+wait,120,end])]){
+    const v=position(t,wait,end)
+    line([t,round(v),round(t<=90?v:120-v)])
+  }
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob(['<!doctype html>',page.documentElement.outerHTML],{type:'text/html;charset=utf-8'}))
+  a.download='折返以后-第'+shown+'版.html'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+new ResizeObserver(draw).observe(chart)
+show(0)
+</script>
+</body></html>

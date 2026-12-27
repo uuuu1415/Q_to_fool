@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>折返以后 · 动态教材研究</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#252b30;--soft:#58636a;--blue:#155579;--rust:#984324;--line:#dcdedb;--paper:#fffefa}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.85 "Segoe UI","Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:800px;margin:auto;padding:clamp(26px,6vh,68px) clamp(18px,5vw,54px) 64px}
+h1{font-size:clamp(20px,3.2vw,24px);font-weight:500;line-height:1.5;margin:0 0 16px;text-wrap:balance}
+p{margin:0 0 12px;text-wrap:pretty}
+button,input,textarea{font:inherit;color:inherit;background:none}
+button,summary{cursor:pointer;color:var(--blue);font-size:14px}
+button{border:0;padding:3px 8px;border-radius:7px}
+button:hover,summary:hover{background:#eaf0f2}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+::selection{background:#d6e8f5}
+[hidden]{display:none!important}
+.nowrap{white-space:nowrap}
+#minutes{width:3.5em;font:17px Consolas,monospace;text-align:center;font-weight:600;color:var(--rust);border:0;border-bottom:1px dashed currentColor;padding:4px 0;appearance:textfield}
+#minutes::-webkit-inner-spin-button{appearance:none}
+#minutes:focus{background:#fff1e6;outline:1px solid var(--rust)}
+figure{margin:26px 0 18px}
+figcaption{display:flex;align-items:center;gap:8px;color:var(--soft);font-size:14px;flex-wrap:wrap}
+figcaption button{color:var(--soft);padding:2px 0;border-radius:0;border-bottom:2px solid transparent}
+figcaption button[aria-pressed=true]{color:var(--blue);border-bottom-color:var(--blue)}
+figcaption button:hover{background:none;color:var(--blue)}
+#reset{margin-left:auto;font-size:13px;color:var(--soft);padding:3px 6px}
+#plot{display:block;width:100%;height:clamp(212px,32vh,288px);font:14px "Segoe UI","Microsoft YaHei UI",sans-serif;overflow:visible;user-select:none}
+#turn{cursor:ew-resize;touch-action:none;outline:none}
+#turn:focus-visible .halo,#turn:hover .halo{stroke:var(--rust);stroke-width:1.5}
+#turn:focus-visible .halo{stroke-dasharray:3 2}
+#plot text{fill:var(--soft);font-variant-numeric:tabular-nums}
+#plot .em{fill:var(--rust);stroke:var(--paper);stroke-width:5;paint-order:stroke}
+#invalid{font-size:14px;color:var(--rust)}
+#caption{font-size:14px;color:var(--soft);margin:2px 0 0}
+#notebar{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:18px 0 22px}
+#notebar p{margin:0}
+#new{white-space:nowrap}
+#memo{width:100%;display:block;border:1px solid #848e92;padding:8px 10px;resize:vertical;border-radius:6px;min-height:80px;caret-color:var(--blue)}
+form,.note{border-left:2px solid #a1b7c5;padding:0 0 0 14px;margin:14px 0 20px}
+.note p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.note button{padding-left:0;text-decoration:underline;text-underline-offset:4px}
+blockquote{margin:2px 0 8px;color:var(--soft);font-size:14px;overflow-wrap:anywhere}
+#anchor{font-size:14px;color:var(--soft)}
+details{border-top:1px solid var(--line)}
+summary{padding:10px 2px;color:var(--ink);font-size:15px}
+summary::marker{color:var(--soft);font-size:12px}
+details p{font-size:15px}
+table{width:100%;font-size:14px;border-collapse:collapse;text-align:right;margin-bottom:18px}
+th,td{font-weight:400;border-bottom:1px solid var(--line);padding:4px 6px}
+th{color:var(--soft)}
+pre{margin:0 0 16px;overflow:auto;line-height:1.55;tab-size:4;color:#233b49;background:#f4f5f1;padding:12px 16px;font-size:14px}
+code{font-family:Consolas,monospace}
+math{font-size:1.18em}
+.equations{display:flex;gap:18px 38px;flex-wrap:wrap;margin:8px 0 18px}
+.live{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+@media(max-width:500px){body{font-size:15px}#plot{font-size:12px}figcaption{gap:6px}#notebar{display:block}#new{padding-left:0}th,td{padding:4px 2px;font-size:13px}}
+@media(forced-colors:active){#plot path,#plot line,#plot circle{stroke:CanvasText}#plot text{fill:CanvasText}}
+</style>
+<main>
+<article>
+<h1>列车回到起点，<wbr><span class="nowrap">图线也会回到零吗？</span></h1>
+<p id="source">青岚和南浦相距 60 千米。列车沿直线从青岚开到南浦，随即原路返回。把青岚定为原点，去程为正方向。两段各自匀速，往返共用 2 小时。</p>
+<p>假设列车在第 <input type="number" min="15" max="105" step="5" id="minutes" value="90" aria-label="折返时刻，15 至 105 分钟，每次 5 分钟" title="15 至 105 分钟，每次 5 分钟"> 分钟折返。</p>
+<div id="invalid" role="status"></div>
+<figure>
+<figcaption><button id="position" aria-pressed="true">位置</button><span aria-hidden="true">/</span><button id="distance" aria-pressed="false">累计路程</button><span>（千米）</span><button id="reset">还原时刻</button></figcaption>
+<svg id="plot" xmlns="http://www.w3.org/2000/svg" aria-labelledby="description">
+<title id="description"></title>
+<g id="ticks"></g>
+<path id="guide" stroke="var(--rust)" stroke-dasharray="3 4" fill="none"/>
+<path id="route" stroke="var(--blue)" stroke-width="2.6" stroke-linejoin="round" fill="none"/>
+<circle id="end" r="4" fill="var(--blue)"/>
+<g id="turn" role="slider" aria-label="折返点，左右拖动或按方向键" tabindex="0" aria-valuemin="15" aria-valuemax="105">
+<text id="flag" class="em" text-anchor="middle"></text>
+<circle class="halo" r="19" fill="transparent"/>
+<circle r="6.5" fill="var(--paper)" stroke="var(--rust)" stroke-width="2.5"/>
+<path d="M-12 -3l-3 3 3 3m24-6 3 3-3 3" stroke="var(--rust)" fill="none" stroke-width="1.5"/>
+</g>
+</svg>
+<p id="caption"></p>
+</figure>
+<div id="notebar"><p id="question">换一种纵轴，试着解释返程线段的方向。</p><button id="new">写批注</button></div>
+<form id="form" hidden>
+<div id="anchor"></div>
+<blockquote id="quote"></blockquote>
+<textarea id="memo" aria-label="我的批注" required></textarea>
+<button>留下批注</button><button id="cancel" type="button">取消</button>
+</form>
+<div id="notes"></div>
+<details id="math">
+<summary>两段斜率怎么读？</summary>
+<p>横轴以分钟计。折返时刻记作 <i>τ</i>，把每分钟的变化量乘以 60，得到每小时的变化量。两段斜率不同时，折返点没有唯一的斜率。</p>
+<div class="equations">
+<math display="block"><msub><mi>k</mi><mtext>去</mtext></msub><mo>=</mo><mfrac><mn>60</mn><mi>τ</mi></mfrac><mo>×</mo><mn>60</mn><mo id="eq1">=</mo><mn id="v1"></mn><mspace width=".3em"/><mtext>km/h</mtext></math>
+<math display="block"><msub><mi>k</mi><mtext>返</mtext></msub><mo>=</mo><mfrac><mrow><mo id="sign">−</mo><mn>60</mn></mrow><mrow><mn>120</mn><mo>−</mo><mi>τ</mi></mrow></mfrac><mo>×</mo><mn>60</mn><mo id="eq2">=</mo><mn id="v2"></mn><mspace width=".3em"/><mtext>km/h</mtext></math>
+</div>
+<p id="why"></p>
+<p>整趟的平均速度看位移，回到原点后为 0。平均速率看总路程，120 千米除以 2 小时，得到 60 千米/时。</p>
+</details>
+<details>
+<summary>逐点读数</summary>
+<table><thead><tr><th>时间 / 分</th><th>位置 / km</th><th>累计路程 / km</th></tr></thead><tbody id="samples"></tbody></table>
+<p>每 30 分钟取一点，另含折返点。非整数保留两位小数。</p>
+</details>
+<details>
+<summary>用 Python 表示这条折线</summary>
+<pre tabindex="0"><code id="code"></code></pre>
+<p>这是按当前条件生成的只读示例。<code>t</code> 和 <code>turn</code> 都用分钟，返回值用千米。</p>
+</details>
+<section style="border-top:1px solid var(--line);padding-top:24px">
+<p>如果不再限定往返时间呢？</p>
+<p>仍走同样的路，去程速率为 40 千米/时，返程速率改为 80 千米/时。原图中哪个条件必须放开？先试着算一遍。</p>
+<details><summary>核对这次行程</summary><p>去程 1.5 小时，返程 0.75 小时。全程改为 135 分钟，因此平均速率是 120 ÷ 2.25 ≈ 53.33 千米/时。旧图的横轴只到 120 分钟，不能直接套用。</p></details>
+</section>
+</article>
+<span id="live" class="live" role="status"></span>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const plot=$('plot'), turn=$('turn'), minutes=$('minutes')
+let tau=90, distance=false, drag=null, pending=null, scale
+const view=()=>distance?'累计路程':'位置'
+const fmt=n=>String(Number(n.toFixed(2))).replace('-','−')
+const clamp=n=>Math.min(105,Math.max(15,Math.round(n/5)*5))
+const reading=t=>{
+  const outbound=t<=tau
+  const progress=outbound?60*t/tau:60*(t-tau)/(120-tau)
+  return outbound?[progress,progress]:[60-progress,60+progress]
+}
+function svg(tag,attrs,content){
+  const el=document.createElementNS(plot.namespaceURI,tag)
+  for(const [name,value] of Object.entries(attrs))el.setAttribute(name,value)
+  if(content!==undefined)el.textContent=content
+  $('ticks').append(el)
+}
+function axes(){
+  const w=plot.clientWidth,h=plot.clientHeight,left=36,right=w-19,top=18,bottom=h-51
+  const X=t=>left+t*(right-left)/120
+  const Y=v=>bottom-(bottom-top)*v/120
+  scale={X,Y,left,right}
+  $('ticks').replaceChildren()
+  for(const n of [0,30,60,90,120]){
+    svg('line',{x1:left,x2:right,y1:Y(n),y2:Y(n),stroke:n?'#dfe3e2':'#7e8990'})
+    svg('text',{x:left-9,y:Y(n)+4,'text-anchor':'end'},n)
+    svg('text',{x:X(n),y:bottom+20,'text-anchor':'middle'},n)
+  }
+  svg('line',{x1:left,x2:left,y1:top,y2:bottom,stroke:'#7e8990'})
+  svg('text',{x:right+10,y:h-3,'text-anchor':'end'},'时间（分钟）')
+  draw()
+}
+function draw(){
+  const {X,Y}=scale
+  const end=distance?120:0
+  $('position').setAttribute('aria-pressed',String(!distance))
+  $('distance').setAttribute('aria-pressed',String(distance))
+  $('route').setAttribute('d','M'+X(0)+' '+Y(0)+' L'+X(tau)+' '+Y(60)+' L'+X(120)+' '+Y(end))
+  $('guide').setAttribute('d','M'+X(tau)+' '+Y(60)+' V'+Y(0))
+  $('end').setAttribute('cx',X(120))
+  $('end').setAttribute('cy',Y(end))
+  turn.setAttribute('transform','translate('+X(tau)+' '+Y(60)+')')
+  turn.setAttribute('aria-valuenow',tau)
+  turn.setAttribute('aria-valuetext',tau+' 分钟')
+  $('flag').setAttribute('y',distance?31:-20)
+  $('flag').setAttribute('x',Math.max(47-X(tau),Math.min(0,plot.clientWidth-X(tau)-49)))
+  $('flag').textContent=tau+' 分折返'
+  $('caption').textContent='去程 '+tau+' 分钟，返程 '+(120-tau)+' 分钟。'
+  $('description').textContent=view()+'从 0 千米开始，在第 '+tau+' 分钟到 60 千米，第 120 分钟为 '+end+' 千米。'
+}
+function sync(announce=true){
+  minutes.value=tau
+  draw()
+  const speed=[3600/tau,(distance?3600:-3600)/(120-tau)]
+  speed.forEach((v,i)=>{
+    $('v'+(i+1)).textContent=fmt(v)
+    $('eq'+(i+1)).textContent=Number(v.toFixed(2))===v?'=':'≈'
+  })
+  $('sign').textContent=distance?'+':'−'
+  $('why').textContent=distance?'图中累计路程从 60 增至 120 千米。两段斜率都是正值，表示各段的速率。':'返程位置从 60 降到 0 千米。斜率为负，表示运动方向与正方向相反。'
+  $('code').textContent=[
+    'def '+(distance?'path_length':'position')+'(t, turn='+tau+'):',
+    '    if not (0 < turn < 120 and 0 <= t <= 120):',
+    '        raise ValueError("time out of range")',
+    '    if t <= turn:',
+    '        return 60 * t / turn',
+    '    back = 60 * (t - turn) / (120 - turn)',
+    '    return 60 '+(distance?'+':'-')+' back'
+  ].join('\n')
+  $('samples').replaceChildren()
+  for(const t of [...new Set([0,30,60,90,120,tau])].sort((a,b)=>a-b)){
+    const row=$('samples').insertRow()
+    for(const n of [t,...reading(t)])row.insertCell().textContent=fmt(n)
+  }
+  if(announce)$('live').textContent=$('description').textContent
+}
+function cancelDrag(){
+  if(!drag)return
+  tau=drag.old
+  const id=drag.id
+  drag=null
+  if(turn.hasPointerCapture(id))turn.releasePointerCapture(id)
+  sync(false)
+}
+function set(next,metric=distance){
+  cancelDrag()
+  $('invalid').textContent=''
+  tau=clamp(next)
+  distance=metric
+  sync()
+}
+$('position').onclick=()=>set(tau,false)
+$('distance').onclick=()=>set(tau,true)
+$('reset').onclick=()=>set(90)
+minutes.onchange=()=>{
+  if(!minutes.value||!minutes.validity.valid){
+    $('invalid').textContent='折返时刻可选 15 至 105 分钟，每次 5 分钟。仍按 '+tau+' 分钟绘图。'
+    minutes.value=tau
+    return
+  }
+  set(minutes.valueAsNumber)
+}
+minutes.onkeydown=e=>{
+  if(e.isComposing)return
+  if(e.key==='Enter')minutes.blur()
+  if(e.key==='Escape'){minutes.value=tau;minutes.blur()}
+}
+turn.onkeydown=e=>{
+  const next={ArrowLeft:tau-5,ArrowDown:tau-5,ArrowRight:tau+5,ArrowUp:tau+5,Home:15,End:105}[e.key]
+  if(next!==undefined){e.preventDefault();set(next)}
+}
+turn.onpointerdown=e=>{
+  if(e.button!==0||drag)return
+  $('invalid').textContent=''
+  turn.setPointerCapture(e.pointerId)
+  drag={id:e.pointerId,old:tau,start:e.clientX}
+}
+turn.onpointermove=e=>{
+  if(e.pointerId!==drag?.id)return
+  const next=clamp(drag.old+(e.clientX-drag.start)*120/(scale.right-scale.left))
+  if(next===tau)return
+  tau=next
+  minutes.value=tau
+  sync(false)
+}
+turn.onpointerup=e=>{
+  if(e.pointerId!==drag?.id)return
+  drag=null
+  sync()
+}
+turn.onpointercancel=turn.onlostpointercapture=e=>{if(e.pointerId===drag?.id)cancelDrag()}
+window.addEventListener('blur',cancelDrag)
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing)cancelDrag()})
+new ResizeObserver(()=>{cancelDrag();axes()}).observe(plot)
+function snapshot(){
+  const selection=window.getSelection()
+  const source=['source','question'].find(id=>$(id).contains(selection.anchorNode)&&$(id).contains(selection.focusNode))
+  const quote=source?selection.toString().trim():''
+  return {tau,distance,source,quote,label:tau+' 分钟折返 · '+view()}
+}
+$('new').onmousedown=e=>e.preventDefault()
+$('new').onclick=()=>{
+  pending=snapshot()
+  $('anchor').textContent=pending.label
+  $('quote').textContent=pending.quote
+  $('form').hidden=false
+  $('new').hidden=true
+  $('memo').focus()
+}
+function closeNote(){
+  $('memo').value=''
+  pending=null
+  $('form').hidden=true
+  $('new').hidden=false
+  $('new').focus({preventScroll:true})
+}
+$('cancel').onclick=closeNote
+$('form').onsubmit=e=>{
+  e.preventDefault()
+  if(!$('memo').value.trim())return
+  const snap=pending
+  const note=document.createElement('div')
+  note.className='note'
+  const restore=document.createElement('button')
+  restore.textContent='回到 '+snap.label
+  restore.onclick=()=>{
+    set(snap.tau,snap.distance)
+    plot.scrollIntoView({block:'center'})
+    turn.focus({preventScroll:true})
+  }
+  note.append(restore)
+  if(snap.quote){
+    const quote=document.createElement('blockquote')
+    quote.textContent=snap.quote
+    note.append(quote)
+  }
+  const p=document.createElement('p')
+  p.textContent=$('memo').value.trim()
+  note.append(p)
+  $('notes').prepend(note)
+  closeNote()
+}
+axes()
+sync(false)
+</script>
+</html>

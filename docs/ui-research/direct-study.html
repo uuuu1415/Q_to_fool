@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>二分查找 · 原题推演研究</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#292e31;--blue:#1f567a;--muted:#606865;--paper:#fdfdfa;--rule:#d9dbd5;--active:#e3edf5;--red:#94432a}
+body{margin:0;font:15px/1.55 "Segoe UI","Microsoft YaHei UI",sans-serif;color:var(--ink);background:var(--paper);overflow:hidden}
+button,input,textarea{color:inherit;font:inherit}
+button{border:0;border-radius:8px;padding:5px 10px;background:none;cursor:pointer;min-height:32px;white-space:nowrap}
+button:hover:enabled{background:#252e3810}
+button:active:enabled{background:#252e3820}
+:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+:disabled{opacity:.4;cursor:default}
+header,#tools,#commands{display:flex;align-items:center;gap:2px}
+header{background:#f5f6f3;border-bottom:1px solid var(--rule);padding:5px 12px;justify-content:space-between;flex-wrap:wrap;color:#414946;font-size:14px;user-select:none}
+header button{display:inline-flex;align-items:center;gap:6px}
+header button[aria-pressed=true]{color:var(--blue);background:#dbe6ed}
+header svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.sep{height:16px;width:1px;background:#d0d4cd;margin:0 6px}
+#board{height:calc(100dvh - var(--bar,44px));position:relative;overflow:hidden;touch-action:none;overscroll-behavior:none}
+#sheet{position:absolute;transform-origin:0 0;padding:4px}
+h1{font-size:19px;font-weight:400;line-height:1.8;margin:0 0 34px;text-wrap:pretty}
+::selection{background:#b6d9ef}
+#rows{display:grid;gap:32px}
+.row{position:relative;padding-left:36px;user-select:none}
+.num{position:absolute;left:0;top:30px;color:var(--muted);font:italic 17px Cambria,serif}
+.array{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+.cell{position:relative;display:grid;grid-template-rows:21px 50px;align-items:center;padding:0;border-radius:4px;color:var(--ink)}
+.cell small{font:14px Consolas,monospace;color:var(--muted)}
+.cell span{display:grid;align-items:center;box-sizing:border-box;height:100%;font:26px Cambria,serif;border-block:1px solid var(--rule);border-left:1px solid var(--rule)}
+.cell:last-child span{border-right:1px solid var(--rule)}
+.cell[aria-pressed=true] span{background:var(--active);box-shadow:inset 0 -2px var(--blue);color:var(--blue)}
+.cell.cut span{color:#727672}
+.cell.cut:after{position:absolute;content:"";left:19%;right:19%;height:1.6px;top:calc(50% + 10px);background:var(--red);transform:rotate(-12deg)}
+.cell.anchor small{color:var(--blue);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.note{display:flex;gap:12px;align-items:center;flex-wrap:wrap;color:var(--blue);margin-top:9px}
+.note:empty{display:none}
+.note button{font-size:16px;padding:2px 5px;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
+.fraction{display:inline-grid;text-align:center;font:italic 18px Cambria,serif;min-width:56px}
+.fraction span{padding:1px 8px}
+.fraction span:first-child{border-bottom:1px solid}
+.actions{display:flex;align-items:center;gap:3px;color:var(--blue);font-size:14px;flex-wrap:wrap;margin:10px 0 0 36px}
+#more{margin-left:auto;color:var(--ink);background:#edefec}
+#more:hover{background:#dfe5e2}
+#ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+#ink path{fill:none;stroke:var(--blue);stroke-linecap:round;stroke-linejoin:round}
+#ink #loop{stroke:var(--red);stroke-dasharray:4 4;fill:#9345250e}
+#board:not([data-mode=pick]) #sheet{pointer-events:none;user-select:none}
+#board[data-mode=pen],#board[data-mode=lasso]{cursor:crosshair}
+#board[data-mode=pan]{cursor:grab}
+#board.panning{cursor:grabbing}
+#edit{margin:12px 0 0 36px;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#edit[hidden],#actions[hidden],[hidden]{display:none!important}
+textarea,input{font-size:16px;caret-color:var(--blue);border:1px solid #7d878b;border-radius:6px;background:white;padding:7px 10px;min-width:0}
+textarea{resize:vertical;width:100%}
+#frac{display:grid;gap:5px;width:min(220px,100%);text-align:center}
+#frac input{text-align:center;font-family:Cambria,"Microsoft YaHei UI",serif}
+#frac i{height:1px;background:currentColor}
+#done{background:var(--blue);color:white}
+#done:hover{background:#17425e}
+#message{position:absolute;bottom:12px;left:12px;color:var(--muted);font-size:13px;background:var(--paper);pointer-events:none}
+@media(max-width:660px){
+ header{padding:4px;gap:4px}
+ header button{padding:5px 7px}
+ #commands{margin-left:auto}
+ .sep{margin:0 3px}
+ h1{font-size:17px;margin-bottom:20px}
+ .row{padding-left:24px}
+ .actions,#edit{margin-left:24px}
+ .actions button{padding:4px 6px}
+}
+@media(forced-colors:active){.cell.cut span{text-decoration:line-through}button[aria-pressed=true]{outline:2px solid Highlight}}
+</style>
+<body>
+<header>
+<div id="tools" role="group" aria-label="操作方式">
+<button data-mode="pick" aria-pressed="true" title="点选数字，或从一个数字拖到另一个数字"><svg viewBox="0 0 20 20"><path d="M4 2l12 9-6 1-4 5Z"/></svg>选择</button>
+<button data-mode="pen" aria-pressed="false" title="保留原笔迹"><svg viewBox="0 0 20 20"><path d="M3 17l1-5L14 2l4 4L8 16Z M12 4l4 4"/></svg>笔</button>
+<button data-mode="lasso" aria-pressed="false" title="围住同一行中的数字"><svg viewBox="0 0 20 20"><ellipse cx="10" cy="8" rx="8" ry="5.5"/><circle cx="6" cy="13" r="2" fill="#f5f6f3"/><path d="M7 15c4 5 12 1 9-2"/></svg>圈选</button>
+<button data-mode="pan" aria-pressed="false" title="拖动画布，也可用鼠标中键"><svg viewBox="0 0 20 20"><path d="M10 2v16m-8-8h16M7 5l3-3 3 3M7 15l3 3 3-3M5 7l-3 3 3 3M15 7l3 3-3 3"/></svg>平移</button>
+</div>
+<div id="commands">
+<button id="undo" title="撤销 Ctrl+Z" aria-label="撤销"><svg viewBox="0 0 20 20"><path d="M7 3L2 8l5 5M3 8h9a5 5 0 0 1 0 10H9"/></svg></button>
+<button id="redo" title="重做 Ctrl+Y" aria-label="重做"><svg viewBox="0 0 20 20"><path d="M13 3l5 5-5 5m4-5H8a5 5 0 0 0 0 10h3"/></svg></button>
+<span class="sep"></span>
+<button id="minus" aria-label="缩小">−</button><button id="home" title="回到题目并还原比例">回到题目</button><button id="plus" aria-label="放大">＋</button>
+</div>
+</header>
+<div id="board" data-mode="pick">
+<main id="sheet">
+<h1>在下面的有序数组中，找出第一个不小于 3 的元素下标。</h1>
+<div id="rows"></div>
+<div id="actions" class="actions">
+<button id="strike" disabled>划去</button><button id="comment">批注</button><button id="formula" title="写分式">分式</button>
+<button id="more" title="保留这一行，复制末行的划线状态">续一行</button>
+</div>
+<form id="edit" hidden>
+<textarea id="memo" aria-label="批注" rows="2" placeholder="写下你的想法"></textarea>
+<div id="frac" hidden><input id="topPart" aria-label="分子" placeholder="分子"><i></i><input id="bottomPart" aria-label="分母" placeholder="分母"></div>
+<button id="done">留在这里</button><button id="cancel" type="button">取消</button>
+</form>
+</main>
+<svg id="ink" aria-hidden="true"><g></g></svg>
+<div id="message" role="status"></div>
+</div>
+<script>
+const $ = id => document.getElementById(id)
+const board=$('board'), sheet=$('sheet'), ink=$('ink').firstElementChild, edit=$('edit')
+const values = [1,3,3,5]
+const emptyRow = () => ({cut:[],notes:[]})
+let state={rows:[emptyRow()], strokes:[]}
+const past=[], future=[]
+let active=0, selected=[], gesture=null, editing=null, x=0,y=0,z=1
+const row=()=>state.rows[active]
+const buttons=[...document.querySelectorAll('#tools button')]
+const element=(tag,text,cls)=>{
+  const e=document.createElement(tag)
+  if(text!==undefined)e.textContent=text
+  if(cls)e.className=cls
+  return e
+}
+let timer
+function say(text){
+  $('message').textContent=text
+  clearTimeout(timer)
+  timer=setTimeout(()=>$('message').textContent='',2200)
+}
+function position(){
+  sheet.style.transform='translate('+x+'px,'+y+'px) scale('+z+')'
+  ink.setAttribute('transform','translate('+x+' '+y+') scale('+z+')')
+  $('minus').disabled=z<=0.5
+  $('plus').disabled=z>=2.5
+}
+function home(){
+  z=Math.min(1,(board.clientWidth-24)/sheet.offsetWidth)
+  x=(board.clientWidth-sheet.offsetWidth*z)/2
+  y=Math.min(72,board.clientHeight*.12)
+  position()
+}
+function zoom(scale,px=board.clientWidth/2,py=board.clientHeight/2){
+  const next=Math.min(2.5,Math.max(.5,z*scale))
+  x=px-(px-x)*next/z
+  y=py-(py-y)*next/z
+  z=next
+  position()
+}
+function reveal(target){
+  const r=target.getBoundingClientRect(), b=board.getBoundingClientRect()
+  if(r.bottom>b.bottom-30)y-=r.bottom-b.bottom+30
+  else if(r.top<b.top+8)y+=b.top+8-r.top
+  position()
+}
+function stroke(points,loop=false){
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path')
+  path.setAttribute('stroke-width',loop?1.5/z:2)
+  if(loop)path.id='loop'
+  ink.append(path)
+  trace(path,points)
+  return path
+}
+function trace(path,points){
+  path.setAttribute('d','M'+points.join(' L')+' l.01 0')
+}
+// Attach a stroke to the array nearest its starting point, in sheet coordinates.
+function rowOrigin(index){
+  const line=$('rows').children[index]
+  return line ? line.offsetTop : 0
+}
+function anchorStroke(points){
+  const start=points[0][1]
+  let index=-1, distance=95
+  for(let i=0;i<state.rows.length;i++){
+    const d=Math.abs(start-rowOrigin(i)-46)
+    if(d<distance){distance=d;index=i}
+  }
+  const origin=rowOrigin(index)
+  return {index,points:points.map(([u,v])=>[u,v-origin])}
+}
+function alignInk(){
+  state.strokes.forEach(({index},i)=>{
+    ink.children[i].setAttribute('transform','translate(0 '+rowOrigin(index)+')')
+  })
+}
+function sync(){
+  for(const cell of document.querySelectorAll('.cell')){
+    const i=Number(cell.dataset.i),r=Number(cell.dataset.r)
+    const on=active===r && selected.includes(i)
+    cell.setAttribute('aria-pressed',String(on))
+    cell.classList.toggle('anchor',state.rows[r].notes.some(n=>n.ids.includes(i)))
+  }
+  $('strike').disabled=!selected.length
+  $('strike').textContent=selected.length&&selected.every(i=>row().cut.includes(i))?'恢复':'划去'
+  $('undo').disabled=!past.length || !!editing
+  $('redo').disabled=!future.length || !!editing
+  $('more').hidden=active!==state.rows.length-1
+  const parent=$('rows').children[active]
+  if($('actions').parentNode!==parent)parent.append($('actions'),edit)
+  alignInk()
+}
+function render(){
+  sheet.append($('actions'),edit)
+  $('rows').replaceChildren()
+  state.rows.forEach((entry,r)=>{
+    const line=element('section',undefined,'row')
+    line.setAttribute('aria-label','第 '+(r+1)+' 行')
+    const array=element('div',undefined,'array')
+    line.append(element('span',r+1+'.','num'),array)
+    values.forEach((v,i)=>{
+      const cut=entry.cut.includes(i)
+      const b=element('button',undefined,'cell'+(cut?' cut':''))
+      b.dataset.i=i;b.dataset.r=r
+      b.setAttribute('aria-label','第'+(r+1)+'行 下标'+i+' 数值'+v+(cut?' 已划去':''))
+      b.append(element('small',i),element('span',v))
+      b.onclick=e=>{
+        if(e.detail || editing)return
+        select(r,i)
+        b.focus({preventScroll:true})
+      }
+      array.append(b)
+    })
+    const notes=element('div',undefined,'note')
+    entry.notes.forEach((n,j)=>{
+      const btn=element('button')
+      if(n.ids.length)btn.append('下标 '+n.ids.join('、')+'　')
+      if(n.parts.length===1)btn.append(n.parts[0])
+      else {
+        const f=element('span',undefined,'fraction')
+        f.append(...n.parts.map(t=>element('span',t)))
+        btn.append(f)
+      }
+      btn.title='编辑这条批注'
+      btn.onclick=()=>{if(!editing){active=r;selected=n.ids.slice();startNote(n.parts.length===2,j)}}
+      notes.append(btn)
+    })
+    line.append(notes)
+    $('rows').append(line)
+  })
+  ink.replaceChildren()
+  state.strokes.forEach(s=>stroke(s.points))
+  sync()
+}
+function change(fn){
+  past.push(structuredClone(state))
+  future.length=0
+  fn()
+  selected=[]
+  render()
+}
+function historyMove(from,to){
+  if(editing||gesture||!from.length)return
+  to.push(state)
+  state=from.pop()
+  active=Math.min(active,state.rows.length-1)
+  selected=[]
+  render()
+}
+function select(r,i){
+  if(active!==r)selected=[]
+  active=r
+  selected=selected.includes(i)?selected.filter(v=>v!==i):[...selected,i].sort()
+  sync()
+}
+function mode(name){
+  if(gesture)abort()
+  board.dataset.mode=name
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===name)))
+}
+buttons.forEach(b=>b.onclick=()=>mode(b.dataset.mode))
+$('strike').onclick=()=>{
+  if(!selected.length)return
+  const restore=selected.every(i=>row().cut.includes(i))
+  change(()=>row().cut=restore?row().cut.filter(i=>!selected.includes(i)):[...new Set([...row().cut,...selected])])
+}
+$('more').onclick=()=>{
+  change(()=>{
+    const next=emptyRow()
+    next.cut=row().cut.slice()
+    state.rows.push(next)
+    active++
+  })
+  reveal($('actions'))
+}
+function startNote(fraction,index=-1){
+  mode('pick')
+  editing={fraction,index}
+  const parts=row().notes[index]?.parts||[]
+  $('memo').value=parts[0]||''
+  $('topPart').value=parts[0]||''
+  $('bottomPart').value=parts[1]||''
+  $('memo').hidden=fraction
+  $('frac').hidden=!fraction
+  $('actions').hidden=true
+  edit.hidden=false
+  buttons.forEach(b=>b.disabled=true)
+  sync()
+  reveal(edit)
+  $(fraction?'topPart':'memo').focus({preventScroll:true})
+}
+function closeNote(){
+  editing=null
+  edit.hidden=true
+  $('actions').hidden=false
+  buttons.forEach(b=>b.disabled=false)
+  sync()
+}
+$('comment').onclick=()=>startNote(false)
+$('formula').onclick=()=>startNote(true)
+$('cancel').onclick=closeNote
+edit.onsubmit=e=>{
+  e.preventDefault()
+  const {fraction,index}=editing
+  const parts=(fraction?['topPart','bottomPart']:['memo']).map(id=>$(id).value.trim())
+  if(parts.some(t=>!t)){say('有空白内容，填写后再保留');return}
+  closeNote()
+  change(()=>{
+    const note={parts,ids:selected.slice()}
+    if(index<0)row().notes.push(note)
+    else row().notes[index]=note
+  })
+  reveal($('actions'))
+}
+$('undo').onclick=()=>historyMove(past,future)
+$('redo').onclick=()=>historyMove(future,past)
+$('home').onclick=home
+$('minus').onclick=()=>zoom(.8)
+$('plus').onclick=()=>zoom(1.25)
+function local(e){
+  const b=board.getBoundingClientRect()
+  return [e.clientX-b.left,e.clientY-b.top]
+}
+function world(e){
+  const [a,b]=local(e)
+  return [(a-x)/z,(b-y)/z]
+}
+function contains(points,a,b){
+  let inside=false
+  for(let i=0,j=points.length-1;i<points.length;j=i++){
+    const [u,v]=points[i],[s,t]=points[j]
+    if((v>b)!==(t>b)&&a<(s-u)*(b-v)/(t-v)+u)inside=!inside
+  }
+  return inside
+}
+function finishLoop(points){
+  const hits=[]
+  for(const cell of document.querySelectorAll('.cell span')){
+    const b=cell.getBoundingClientRect()
+    const [a,v]=world({clientX:b.x+b.width/2,clientY:b.y+b.height/2})
+    if(contains(points,a,v))hits.push(cell.parentNode.dataset)
+  }
+  if(!hits.length)return say('请围住数字的中心')
+  if(hits.some(d=>d.r!==hits[0].r))return say('一次圈选同一行的数字')
+  active=Number(hits[0].r)
+  selected=hits.map(d=>Number(d.i))
+  mode('pick')
+  sync()
+}
+function abort(){
+  const g=gesture
+  if(!g)return
+  gesture=null
+  if(g.kind==='pan'){x=g.x;y=g.y;position()}
+  if(g.kind==='range'){active=g.old;selected=g.before;sync()}
+  g.path?.remove()
+  board.classList.remove('panning')
+  if(board.hasPointerCapture(g.id))board.releasePointerCapture(g.id)
+}
+board.onpointerdown=e=>{
+  if(gesture||e.button>1)return
+  const cell=e.target.closest('.cell')
+  let kind=e.button===1?'pan':board.dataset.mode
+  if(kind==='pick'){
+    if(editing)return
+    if(cell)kind='range'
+    else if(e.target.closest('button,textarea,input,h1'))return
+    else if(e.pointerType==='touch')kind='pan'
+    else {selected=[];sync();return}
+  }
+  e.preventDefault()
+  const g=gesture={id:e.pointerId,kind,start:local(e),x,y}
+  board.setPointerCapture(g.id)
+  if(kind==='pan')board.classList.add('panning')
+  else if(kind==='range'){
+    g.old=active;g.before=selected.slice()
+    g.r=Number(cell.dataset.r);g.i=Number(cell.dataset.i)
+    g.box=cell.parentNode.getBoundingClientRect()
+    cell.focus({preventScroll:true})
+  }else{
+    g.points=[world(e)]
+    g.path=stroke(g.points,kind==='lasso')
+  }
+}
+board.onpointermove=e=>{
+  const g=gesture
+  if(!g||e.pointerId!==g.id)return
+  const [a,b]=local(e),dx=a-g.start[0],dy=b-g.start[1]
+  if(g.kind==='pan'){x=g.x+dx;y=g.y+dy;position()}
+  else if(g.kind==='range'){
+    if(Math.abs(dx)<4&&!g.drag)return
+    g.drag=true
+    const last=Math.min(3,Math.max(0,Math.floor((e.clientX-g.box.left)*4/g.box.width)))
+    active=g.r
+    selected=values.map((_,i)=>i).filter(i=>i>=Math.min(g.i,last)&&i<=Math.max(g.i,last))
+    sync()
+  }else{
+    g.points.push(world(e))
+    trace(g.path,g.points)
+  }
+}
+board.onpointerup=e=>{
+  const g=gesture
+  if(!g||g.id!==e.pointerId)return
+  gesture=null
+  board.classList.remove('panning')
+  if(g.kind==='range'&&!g.drag)select(g.r,g.i)
+  if(g.kind==='pen')change(()=>state.strokes.push(anchorStroke(g.points)))
+  if(g.kind==='lasso'){g.path.remove();finishLoop(g.points)}
+}
+board.onpointercancel=board.onlostpointercapture=e=>{if(e.pointerId===gesture?.id)abort()}
+window.addEventListener('blur',abort)
+board.addEventListener('wheel',e=>{
+  if(e.ctrlKey||e.target.closest('textarea'))return
+  e.preventDefault()
+  if(gesture)return
+  x-=e.deltaX;y-=e.deltaY;position()
+},{passive:false})
+document.addEventListener('keydown',e=>{
+  if(e.isComposing)return
+  if(e.key==='Escape'){
+    if(gesture)abort()
+    else if(editing)closeNote()
+    else {mode('pick');selected=[];sync()}
+    return
+  }
+  if(editing||gesture||!e.ctrlKey)return
+  const key=e.key.toLowerCase()
+  if(key==='z'||key==='y'){
+    e.preventDefault()
+    $(key==='y'||e.shiftKey?'redo':'undo').click()
+  }
+})
+function fit(){document.documentElement.style.setProperty('--bar',document.querySelector('header').offsetHeight+'px')}
+window.addEventListener('resize',()=>{abort();fit();home();alignInk()})
+new ResizeObserver(alignInk).observe($('rows'))
+board.addEventListener('focusin',e=>{if(!gesture)reveal(e.target)})
+fit()
+sheet.style.width=Math.min(640,board.clientWidth-24)+'px'
+render()
+home()
+</script>
+</body>
+</html>

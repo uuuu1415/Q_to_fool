@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>能认出是哪台打孔机吗 · 学习会话演练</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--bg:#fffefa;--ink:#202d32;--dim:#586568;--teal:#125e69;--line:#d9dfdb;--paper:#f4f6f3}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 "Segoe UI","Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}
+button,textarea,input{color:inherit;font:inherit}
+button,summary{cursor:pointer}
+button{border:0;background:none;padding:3px 1px;color:var(--teal);font-size:14px}
+button:hover:not(:disabled),summary:hover{text-decoration:underline;text-underline-offset:4px}
+button:disabled{color:#717b7c;cursor:default}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+h1,h2,p,figure{margin:0}
+h1{font:600 clamp(22px,3vw,27px)/1.55 SimSun,serif;letter-spacing:1px}
+h2{font-size:16px;font-weight:600}
+small,summary,label{font-size:14px;color:var(--dim)}
+header{border-bottom:1px solid var(--line)}
+nav,.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:8px 22px;flex-wrap:wrap}
+nav{max-width:1080px;margin:auto;padding:10px clamp(20px,4vw,46px);font-size:14px}
+nav small{margin-left:14px}
+nav button{color:var(--ink)}
+main{width:min(785px,90%);margin:clamp(24px,4vh,52px) auto 42px}
+#exercise>p{margin:9px 0 18px}
+figure{background:var(--paper);padding:19px clamp(12px,4vw,36px);display:grid;grid-template-columns:1fr 1fr;gap:8%}
+figure svg{width:100%;display:block;max-height:144px;font:15px "Segoe UI","Microsoft YaHei UI",sans-serif;fill:var(--ink)}
+#task{font-size:17px;margin:17px 0 25px}
+#answer{border-bottom:1px solid var(--line)}
+#help{min-width:6em}
+textarea{padding:6px 9px;line-height:34px;width:100%;height:115px;resize:vertical;display:block;border:none;outline:none;background:repeating-linear-gradient(transparent 0 33px,#d7dedb 33px 34px) 0 6px;background-attachment:local;caret-color:var(--teal)}
+textarea:focus{box-shadow:inset 2px 0 #267783}
+textarea::placeholder,input::placeholder{color:#6a7578}
+#memo{padding:7px 0 10px;color:var(--dim);font-size:14px}
+#given,#cue,#strain{margin-top:15px;border-left:2px solid #739696;padding:2px 0 2px 16px;font-size:15px}
+#given p{margin-top:3px}
+#checkpoint,#recap{white-space:pre-wrap;overflow-wrap:anywhere}
+#checkpoint{margin:8px 0 14px;font-size:15px}
+#strain button{padding-block:2px}
+#timebox{margin-top:15px;font-size:14px;color:var(--dim)}
+#timebox summary{list-style-position:inside}
+#timebox p{margin:6px 0}
+#quiet{max-width:625px;margin:clamp(60px,14vh,148px) auto 32px}
+#quiet h1{margin:8px 0 14px}
+#quiet label{display:block;margin-top:24px}
+#quiet input{display:block;width:100%;border:0;border-bottom:1px solid #98aaa7;background:transparent;padding:7px 0;color:var(--ink);font-size:16px}
+#quiet .actions{justify-content:flex-start;margin:18px 0}
+#continue{padding:5px 19px;background:var(--teal);border-radius:8px;color:white}
+#recap{margin:22px 0;border-left:2px solid #739696;padding-left:17px}
+#saved{display:block;margin-top:16px}
+#problem{color:#8c3e24;font-size:14px}
+#cue{overflow-wrap:anywhere}
+#checkpointLabel{font-size:14px}
+#status{font-size:13px;color:var(--dim)}
+@media(max-width:610px){
+nav{gap:3px 12px}nav .actions{gap:6px 17px}
+figure{gap:8px;padding:12px}
+figure svg{font-size:19px}
+#task{font-size:16px}
+main{margin-top:18px}
+#answer .actions{gap:12px}
+#quiet{margin-top:45px}
+}
+@media(max-width:450px){
+figure{grid-template-columns:1fr}
+figure svg{max-height:105px;font-size:17px}
+#answer .row{gap:4px 10px}
+#answer .actions{gap:8px 12px}
+#help{min-width:5em}
+}
+</style>
+<header>
+<nav aria-label="学习会话">
+<div>测量与误差<small>会话演练</small></div>
+<div class="actions" id="actions">
+<button id="tired" aria-expanded="false" aria-controls="strain">有点累了</button>
+<button id="pause">暂停</button>
+<button id="closeWork">先到这里</button>
+</div>
+</nav>
+</header>
+<main>
+<p id="problem" role="alert"></p>
+<section id="exercise">
+<h1>能认出是哪台打孔机吗？</h1>
+<p>装订室里有两台打孔机。每台机器打出的孔，中心到纸张左边缘的距离都会有些偏差。</p>
+<figure aria-label="两台打孔机的标称位置及允许偏差">
+<svg viewBox="0 0 330 140" role="img" aria-label="甲机，孔心距左边缘 36 毫米，允许上下偏差 2 毫米">
+<title>甲机　36 ± 2 毫米</title>
+<path d="M24 20H300L314 34V124H24Z" fill="#fffefa" stroke="#abb9b8"/>
+<path d="M300 20V34H314" fill="#e4ebe8" stroke="#abb9b8"/>
+<text x="258" y="48">甲机</text>
+<circle cx="204" cy="53" r="10" stroke="#246777" fill="#d6eaeb" stroke-width="1.5"/>
+<path d="M188 53H220M204 37V110M24 68V110" stroke="#246777" stroke-dasharray="4 3"/>
+<path d="M24 99H204M33 95L24 99L33 103M195 95L204 99L195 103" stroke="#246777" fill="none" stroke-width="1.4"/>
+<text x="114" y="87" fill="#125866" text-anchor="middle">36 ± 2 毫米</text>
+</svg>
+<svg viewBox="0 0 330 140" role="img" aria-label="乙机，孔心距左边缘 41 毫米，允许上下偏差 4 毫米">
+<title>乙机　41 ± 4 毫米</title>
+<path d="M24 20H300L314 34V124H24Z" fill="#fffefa" stroke="#abb9b8"/>
+<path d="M300 20V34H314" fill="#e4ebe8" stroke="#abb9b8"/>
+<text x="258" y="48">乙机</text>
+<circle cx="229" cy="53" r="10" stroke="#9b4e2a" fill="#f7e4d6" stroke-width="1.5"/>
+<path d="M213 53H245M229 37V110M24 68V110" stroke="#9b4e2a" stroke-dasharray="4 3"/>
+<path d="M24 99H229M33 95L24 99L33 103M220 95L229 99L220 103" stroke="#9b4e2a" fill="none" stroke-width="1.4"/>
+<text x="126.5" y="87" fill="#904122" text-anchor="middle">41 ± 4 毫米</text>
+</svg>
+</figure>
+<p id="task">只量一次孔心到纸边的距离，就一定能认出是哪台机器吗？假设测量完全准确，请说明理由。</p>
+<section id="answer" aria-label="作答">
+<div class="row"><h2><label for="draft" style="color:inherit;font:inherit">我的判断</label></h2>
+<div class="actions"><button id="help" aria-controls="given">要个提示</button><button id="solution" aria-controls="given">看完整解法</button></div></div>
+<textarea id="draft" spellcheck="false" placeholder="可以先写下你想到的那一步。" rows="3"></textarea>
+<div class="row" id="memo"><span id="status" role="status"></span><button id="selectAgain" hidden>重新选中原文</button><button id="keep">留下一版</button></div>
+<details id="history" hidden><summary id="checkpointLabel"></summary><div id="checkpoint"></div></details>
+<details id="before" hidden><summary>第一次展开帮助前的文字</summary><div id="prior" style="white-space:pre-wrap;overflow-wrap:anywhere"></div></details>
+</section>
+<div id="cue" hidden></div>
+<section id="given" hidden>
+<div class="row"><h2 id="helpTitle"></h2><button id="fold">收起，接着写</button></div>
+<p id="hintText"></p>
+</section>
+<section id="strain" hidden>
+<div>可以只留一句，也可以现在就停。</div>
+<div class="actions" style="justify-content:flex-start"><button id="rest">歇一会儿</button><button id="done">保留草稿，结束</button><button id="back">接着写</button></div>
+</section>
+<details id="timebox"><summary>查看时间与记录</summary><p id="times"></p><p id="record"></p><small>仅在本标签页暂存供演练。提示由本地模拟，打开资料不等于理解或采纳。没有判分。</small></details>
+</section>
+<section id="quiet" hidden>
+<small id="mode"></small><h1 id="stopTitle" tabindex="-1"></h1>
+<div id="recap" hidden></div>
+<label>给下次的自己留一句（可选）<input id="pin" placeholder="回来时想从哪里接着写？" maxlength="160"></label>
+<div class="actions"><button id="continue">回到原稿</button><button id="endPause">先到这里</button><button id="download">另存为文本</button></div>
+<small id="saved"></small>
+<details id="endLog" hidden><summary>看这次的记录</summary><p id="endInfo"></p><details><summary>清除本次演练</summary><button id="reset">清除本标签页的草稿和记录，重新开始</button></details></details>
+</section>
+</main>
+<script>
+const el=id=>document.getElementById(id)
+const draft=el('draft')
+const key='qtf.session-study.punch.v2'
+const now=()=>Date.now()
+const initial={
+  mode:'work',start:now(),stopped:0,away:0,text:'',from:0,to:0,dir:'none',scroll:0,
+  prior:null,pin:'',help:'none',due:0,seen:false,example:false,version:null,log:[]
+}
+let s=initial, timer, opened=''
+function storageError(){
+  el('problem').textContent='本标签页不能暂存。请在关闭或刷新前自行保留草稿。'
+}
+try{
+  const data=sessionStorage.getItem(key)
+  if(data)s=JSON.parse(data)
+}catch{storageError()}
+function store(){
+  try{sessionStorage.setItem(key,JSON.stringify(s))}
+  catch{storageError()}
+}
+function duration(ms){
+  const n=Math.max(0,Math.floor(ms/1000))
+  return Math.floor(n/60)+' 分 '+n%60+' 秒'
+}
+function record(action,t=now()){
+  s.log.push(duration(t-s.start)+'　'+action)
+}
+function viewLog(){
+  const elapsed=(s.stopped||now())-s.start
+  const used=elapsed-s.away
+  const text='从打开到停笔或查看时 '+duration(elapsed)+'，其中已结束的暂停或离开时段 '+duration(s.away)+'。非暂停时长 '+duration(used)+'。这段时间内是否专注，无法从计时判断。'
+  el('times').textContent=text
+  el('record').textContent=s.log.join('。')
+  el('endInfo').textContent=text+' '+s.log.join('。')
+}
+function remember(){
+  if(s.mode!=='work')return
+  s.text=draft.value
+  s.from=draft.selectionStart
+  s.to=draft.selectionEnd
+  s.dir=draft.selectionDirection
+  s.scroll=draft.scrollTop
+}
+let lastRange=null
+function restore(collapse=false){
+  if(collapse&&s.from<s.to){
+    lastRange=[s.from,s.to,s.dir]
+    el('selectAgain').hidden=false
+    s.from=s.to
+  }
+  draft.focus({preventScroll:true})
+  draft.setSelectionRange(s.from,s.to,s.dir)
+  draft.scrollTop=s.scroll
+  if(draft.getBoundingClientRect().bottom>innerHeight||draft.getBoundingClientRect().top<0)
+    draft.scrollIntoView({block:'nearest'})
+}
+el('selectAgain').onclick=()=>{
+  if(!lastRange)return
+  ;[s.from,s.to,s.dir]=lastRange
+  el('selectAgain').hidden=true
+  restore()
+}
+function refresh(){
+  el('before').hidden=!s.prior||s.prior===s.version?.text
+  el('prior').textContent=s.prior||''
+  el('keep').disabled=!s.text.trim()||!!s.version
+  el('keep').textContent=s.version?'已留一版':'留下一版'
+  el('history').hidden=!s.version
+  if(s.version){
+    el('checkpoint').textContent=s.version.text
+    el('checkpointLabel').textContent='查看我留下的版本 · '+s.version.when
+  }
+  el('help').textContent=opened==='hint'?'收起提示':({none:'要个提示',waiting:'准备中…',ready:'展开提示'})[s.help]
+  el('help').disabled=s.help==='waiting'
+  el('help').setAttribute('aria-expanded',opened==='hint')
+  el('solution').textContent=opened==='solution'?'收起解法':'看完整解法'
+  el('solution').setAttribute('aria-expanded',opened==='solution')
+  el('given').hidden=!opened
+  el('status').textContent=el('problem').textContent?'当前页面内保留':s.example?'已展开过完整解法':s.seen?'已展开过提示':s.version?'原来的版本会保留':'本标签页暂存 · 不提交'
+  el('cue').hidden=!s.pin.trim()
+  el('cue').textContent='上次留给自己　'+s.pin
+  if(el('timebox').open)viewLog()
+}
+function toggleHelp(kind){
+  if(opened===kind){opened='';refresh();return}
+  remember()
+  if(!s.seen&&!s.example&&s.text.trim())s.prior=s.text
+  opened=kind
+  if(kind==='hint'){
+    s.seen=true
+    el('helpTitle').textContent='一点提示'
+    el('hintText').textContent='假如两张纸量出的距离一样，它们有没有可能来自不同的机器？试着找一个这样的距离。'
+    record('展开提示')
+  }else{
+    s.example=true
+    el('helpTitle').textContent='参考解法'
+    el('hintText').textContent='不能保证。甲机的孔心距离可以是 34 至 38 毫米，乙机可以是 37 至 45 毫米。例如量出 37 毫米，两台机器都做得到。'
+    record('展开完整解法')
+  }
+  refresh();store()
+}
+function waitForHelp(){
+  if(s.help!=='waiting')return
+  const deliver=()=>{
+    if(s.mode==='end'||s.help!=='waiting')return
+    s.help='ready'
+    record('提示就绪，未自动展开')
+    store()
+    if(s.mode==='work')refresh()
+  }
+  if(s.due<=now())deliver()
+  else timer=setTimeout(deliver,s.due-now())
+}
+el('help').onclick=()=>{
+  if(s.help==='ready'){toggleHelp('hint');return}
+  if(s.help==='waiting')return
+  s.help='waiting';s.due=now()+2400
+  record('请求提示')
+  refresh();store();waitForHelp()
+  restore()
+}
+el('solution').onclick=()=>toggleHelp('solution')
+el('fold').onclick=()=>{opened='';refresh();restore()}
+el('keep').onclick=()=>{
+  remember()
+  if(s.version||!s.text.trim())return
+  s.version={text:s.text,when:s.example?'展开解法后':s.seen?'展开提示后':'展开帮助前'}
+  record('本人留下一版')
+  refresh();store();restore()
+}
+function strain(visible){
+  el('strain').hidden=!visible
+  el('tired').setAttribute('aria-expanded',visible)
+  if(visible){
+    el('rest').focus()
+  }
+}
+el('tired').onclick=()=>strain(el('strain').hidden)
+el('back').onclick=()=>{strain(false);restore()}
+el('timebox').ontoggle=()=>{if(el('timebox').open)viewLog()}
+function screen(){
+  const work=s.mode==='work',end=s.mode==='end'
+  el('exercise').hidden=!work
+  el('actions').hidden=!work
+  el('quiet').hidden=work
+  if(work){refresh();return}
+  el('mode').textContent=end?'本段已结束':'已暂停'
+  el('stopTitle').textContent=end?'这次就到这里。':'回来时，从原处接着写。'
+  el('recap').hidden=!end||!s.text.trim()
+  el('recap').textContent=end?s.text:''
+  el('continue').textContent=end?'再打开这份草稿':'回到原稿'
+  el('endPause').hidden=end
+  el('endLog').hidden=!end
+  el('saved').textContent=el('problem').textContent?'当前内容只保留在页面中。':'仅在本标签页暂存。没有提交、判分或安排下一题。'
+  if(end)viewLog()
+  el('stopTitle').focus()
+}
+function stop(mode){
+  if(s.mode==='end')return
+  remember()
+  if(s.mode==='pause'&&mode==='end'){s.away+=Math.max(0,now()-s.stopped);s.stopped=now()}
+  else if(!s.stopped)s.stopped=now()
+  s.mode=mode
+  if(mode==='end'&&s.help==='waiting'){
+    clearTimeout(timer)
+    s.help='none'
+    record('取消未到的提示')
+  }
+  record(mode==='end'?'结束本段':'暂停')
+  opened='';strain(false)
+  el('timebox').open=false
+  el('history').open=false
+  el('before').open=false
+  el('selectAgain').hidden=true
+  el('endLog').open=false
+  store();screen()
+}
+el('pause').onclick=el('rest').onclick=()=>stop('pause')
+el('closeWork').onclick=el('done').onclick=el('endPause').onclick=()=>stop('end')
+el('continue').onclick=()=>{
+  s.away+=Math.max(0,now()-s.stopped)
+  record(s.mode==='pause'?'回到原稿':'再次打开草稿')
+  s.stopped=0;s.mode='work'
+  store();screen();restore(true)
+}
+el('download').onclick=()=>{
+  const parts=['测量与误差 · 打孔机','当前草稿',s.text||'（空）']
+  if(s.version)parts.push('本人留下的一版 · '+s.version.when,s.version.text)
+  if(s.prior&&s.prior!==s.version?.text)parts.push('第一次展开帮助前',s.prior)
+  if(s.pin)parts.push('续写便条',s.pin)
+  parts.push('会话记录',...s.log)
+  const file=new Blob(['\uFEFF',parts.join('\r\n\r\n')],{type:'text/plain;charset=utf-8'})
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(file);link.download='打孔机练习草稿.txt';link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+el('reset').onclick=()=>{
+  try{sessionStorage.removeItem(key)}catch{storageError();return}
+  window.removeEventListener('pagehide',saveOnLeave)
+  location.reload()
+}
+el('pin').oninput=e=>{s.pin=e.target.value;store()}
+draft.oninput=()=>{el('selectAgain').hidden=true;remember();el('keep').disabled=!s.text.trim()||!!s.version;store()}
+draft.onblur=()=>{remember();store()}
+function saveOnLeave(){remember();store()}
+window.addEventListener('pagehide',saveOnLeave)
+draft.value=s.text;el('pin').value=s.pin
+screen()
+if(s.mode==='work'&&s.text)restore(true)
+waitForHelp()
+</script>
+</html>

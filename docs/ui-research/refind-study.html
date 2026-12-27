@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>查资料 · 离线演练</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f7f7f4;--ink:#24292c;--quiet:#5c676b;--rule:#dde1dc;--accent:#205d63;--sel:#e5efec;--rust:#914b30}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);font:16px/1.78 "Segoe UI","Microsoft YaHei UI",sans-serif;color:var(--ink);overflow-wrap:anywhere}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;font-size:14px;border:none;padding:4px 0;color:var(--accent);background:transparent}
+button:hover{text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+header{border-bottom:1px solid var(--rule);background:white}
+nav,main{max-width:1200px;padding-inline:clamp(16px,4vw,48px);margin:auto}
+nav,.line,.steps{display:flex;align-items:center;gap:5px 16px;flex-wrap:wrap}
+nav,.line{justify-content:space-between}
+nav{min-height:56px;font-size:15px;padding-block:8px}
+small,.meta,summary{font-size:14px;color:var(--quiet)}
+nav small{margin-left:16px}
+main{margin-block:28px 48px}
+h1,h2,h3,p,blockquote{margin:0}
+h1{font-size:21px;font-weight:600}
+h2{font:600 25px/1.6 SimSun,serif;letter-spacing:1px;margin:5px 0 18px}
+h3{font-size:16px;font-weight:600}
+p{margin:9px 0}
+#work{display:grid;grid-template-columns:minmax(0,36%) minmax(0,1fr);border:1px solid var(--rule);background:white;border-radius:9px;min-height:587px}
+aside{background:#fbfcfa;padding:22px 22px 18px;border-right:1px solid var(--rule);border-radius:9px 0 0 9px}
+article{padding:clamp(20px,3vw,36px) clamp(20px,3.6vw,43px)}
+form{display:flex;gap:8px;align-items:center}
+input,textarea{border:1px solid #b5c0be;background:white;border-radius:6px;min-width:0;padding:8px 11px;line-height:1.6}
+input{flex:1;width:100%;font-size:15px}
+textarea{display:block;width:100%;resize:vertical;margin:8px 0 12px}
+.primary{background:var(--accent);color:white;border-radius:6px;padding:8px 15px}
+.primary:hover{background:#174c51;text-decoration:none}
+#tabs{gap:22px;margin-top:14px;border-bottom:1px solid var(--rule)}
+#tabs button{padding-block:5px 7px;border-bottom:2px solid transparent;color:var(--quiet)}
+#tabs [aria-pressed=true]{color:var(--accent);border-color:currentColor;font-weight:600}
+#examples{margin-top:16px}
+summary{cursor:pointer}
+#examples button{display:block;text-align:left}
+#summary{margin-block:14px 6px;display:block}
+#list{margin-inline:-10px}
+.hit{display:block;padding:11px 10px;color:var(--ink);text-align:left;width:100%;border-radius:5px;border-left:3px solid transparent}
+.hit:hover{text-decoration:none;background:#f0f2ef}
+.hit[aria-pressed=true]{border-color:var(--accent);background:var(--sel)}
+.hit strong{display:block;font-size:16px;font-weight:600}
+.hit small{font-size:13px;display:block}
+#why{color:var(--quiet);font-size:14px}
+#why button{margin-left:12px}
+#trail{margin-bottom:22px}
+#trail:empty{display:none}
+blockquote{font:20px/1.85 SimSun,serif;padding-left:18px;border-left:2px solid #83aaa3;margin-block:17px}
+mark{background:#f6e3a9;color:inherit}
+.warn{color:var(--rust)}
+section.block{border-top:1px solid var(--rule);margin-top:24px;padding-top:16px}
+.rowlink{display:block;text-align:left;padding:6px 0;font-size:15px}
+.rowlink small{display:inline-block;margin-right:13px}
+.rowlink:after{content:'　→'}
+#variant{padding-inline:0}
+#compare{background:#f7f7f3;padding:14px 18px;margin-top:10px}
+#compare p{font-size:15px}
+#footer{margin:14px 2px;font-size:13px;color:var(--quiet)}
+#quiz{max-width:690px;margin:54px auto}
+#quiz p{white-space:pre-wrap}
+#quiz h2{margin:8px 0 16px}
+#quiz details{margin-top:18px}
+#quiz summary{color:var(--accent)}
+#topics button{border-bottom:1px dotted var(--accent)}
+#side{margin-top:12px}
+#memo{white-space:pre-wrap}
+@media(max-width:940px){#work{grid-template-columns:minmax(310px,39%) minmax(0,1fr)}aside{padding:18px 16px}article{padding:24px}}
+@media(max-width:740px){#work{display:block}aside{border:0;border-bottom:1px solid var(--rule)}article{padding:20px 16px}main{margin-top:16px}#quiz{margin:24px auto}#list{max-height:230px;overflow:auto}h2{font-size:22px}nav small{margin-left:6px}}
+</style>
+<header id="bar"><nav><div>资料与笔记<small>本地演练</small></div><button id="practice">合上资料，换一题试试</button></nav></header>
+<main>
+<div id="library">
+<div id="work">
+<aside>
+<form id="search"><input type="search" id="q" aria-label="找旧资料" value="两台机器 38 永远分不出" autocomplete="off"><button class="primary">查找</button></form>
+<div id="tabs" class="steps"><button aria-pressed="true">按线索找</button><button aria-pressed="false">逐字查找</button></div>
+<small id="summary" role="status"></small>
+<div id="list"></div>
+<details id="examples"><summary>换一条记忆线索</summary></details>
+</aside>
+<article id="page" tabindex="-1"><div id="trail"></div><div id="detail"></div></article>
+</div>
+<p id="footer">固定样本 · 按线索查找使用预设近义词与文档关系。只在本页暂存，刷新后清空。</p>
+</div>
+<section id="quiz" hidden>
+<div class="line"><small>另试一题</small><button id="leave">回到资料</button></div>
+<h2>两批零件</h2>
+<p>甲批零件重 90 ± 3 克，乙批重 96 ± 3 克。允许取端点。零件只来自这两批，称量准确。</p>
+<p>只称一次能保证认出批次吗？如果乙批改为 97 ± 3 克呢？请说明理由。</p>
+<label for="response">我的判断</label><textarea rows="4" id="response"></textarea>
+<div id="before">
+<div class="line"><button id="assist">翻看一条旧笔记</button><button id="done" class="primary">保留回答并核对</button></div>
+<div id="aid" hidden></div><small id="aidlog" role="status"></small>
+</div>
+<div id="after" hidden>
+<h3>核对前的回答</h3><p id="first"></p><small id="help"></small>
+<section class="block"><h3>核对两种条件</h3><p>甲批为 87 至 93 克。乙批起初为 93 至 99 克，93 克两批都可能。改后乙批为 94 至 100 克，两个范围分开，每个合法读数都能区分。</p></section>
+<section class="block" id="asideNote"><div class="line"><button id="encounter">看看一条其他学科的旧材料</button><button id="skip">这次不看</button></div><div id="side" hidden>
+<h3>两篇报道与一封信</h3>
+<p>两家报纸都说码头周日停航。追查原文，发现两篇报道转述的是同一封来信。</p>
+<label for="bridge">你觉得两道题哪里相似，哪里不能类推？</label>
+<textarea id="bridge" rows="2"></textarea><div class="steps"><button id="keep">留下我的比较</button><button id="dismiss">这两件事无关</button><button id="check">看看为什么放在一起</button></div>
+<p id="boundary" hidden>可以比较观察与来源的关系。一次称量可能对应两批，两篇报道却可能只有一处来源，方向相反。报道是否属实，还要另找证据。</p></div>
+</section>
+</div></section>
+</main><script>
+const el=id=>document.getElementById(id)
+const docs=[
+ {id:'old',title:'一个反例能说明什么？',kind:'我的笔记 · 初稿',text:'37 毫米两台都能打出来，所以永远分不出。',keys:['机器','误解','分辨'],hint:'已修订 · 当时的判断',note:'初版 · 甲 36 ± 2 毫米，乙 41 ± 4 毫米。',links:[['本人修订','fix'],['当时依据','one'],['换了条件','two']]},
+ {id:'fix',title:'我把「有时」写成了「永远」',kind:'我的笔记 · 修订稿',text:'35 毫米只能来自甲。遇到 37 毫米时两台都有可能。不能保证每次都认出，也有能认出的时候。',keys:['机器','误解','分辨','反例'],hint:'同一篇笔记 · 本人修订',note:'这段修订针对初版题面。这里要检验的是一句话说得有多强。',links:[['修订前','old'],['当时依据','one'],['另一篇纠错','room']]},
+ {id:'one',title:'打孔机的读数 · 初版',kind:'教材 · 第 4 节',text:'甲机 36 ± 2 毫米，乙机 41 ± 4 毫米。37 和 38 毫米都可能来自两台机器。',keys:['机器','分辨','重合'],hint:'初版 · 乙机 41 ± 4',note:'范围为 [34, 38] 与 [37, 45]。共同范围包含两个端点及其中间的所有值。',links:[['曾引用这里','old'],['个人修订','fix'],['另一条件','two']]},
+ {id:'two',title:'打孔机的读数 · 第二版',kind:'教材 · 第 4 节',text:'甲机 36 ± 2 毫米，乙机 42 ± 4 毫米。只有 38 毫米两台机器都能打出来。',keys:['机器','分辨','重合','相切'],hint:'第二版 · 乙机 42 ± 4',note:'两个闭区间恰好在 38 相接。此时 37 只可能来自甲机。',links:[['原来条件','one'],['再改一次','three'],['相同结构','box']]},
+ {id:'three',title:'打孔机的读数 · 第三版',kind:'教材 · 第 4 节',text:'甲机 36 ± 2 毫米，乙机 43 ± 4 毫米。甲的上限 38 小于乙的下限 39。',keys:['机器','分辨'],hint:'第三版 · 乙机 43 ± 4',note:'两个范围已经分开，可以根据一次准确测量分辨机器。',links:[['上一组条件','two'],['对读初版','one']]},
+ {id:'box',title:'包装盒分拣',kind:'已完成练习 · 核对记录',text:'两种盒子的宽度分别是 58 ± 3 和 64 ± 3 毫米。只在 61 毫米重合。',keys:['分辨','重合','相切'],hint:'包装盒 · 端点相接',note:'允许取端点。只看宽度不一定能认出型号。',links:[['相同结构','two']]},
+ {id:'room',title:'周六满座，就要每天延长开放吗？',kind:'论证写作 · 修订稿',text:'阅览室周六上午满座，周一下午有空位。一个反例可以推翻「每天都满座」。',keys:['误解','反例','图书馆'],hint:'论证写作 · 范围修订',note:'延长开放是否值得，仍要看需求和成本。事实有例外，不能直接否定价值选择。',links:[['另一篇纠错','fix']]},
+ {id:'letter',title:'两篇报道与一封信',kind:'历史材料 · 来源核对',text:'两家报纸关于码头周日停航的报道，都转述了同一封来信。',keys:['同源'],hint:'两篇转述 · 一处来源',note:'两份转述不能当作两位独立目击者。原信是否可靠，仍需另查。',links:[]}
+]
+const byId=id=>docs.find(d=>d.id===id)
+const aliases={
+ '机器':['打孔机','打孔器','打空机','两台机器','两台机','两台','机器','孔距','打孔'],
+ '误解':['说错的话','说错','写错','改口','纠错','原来错了','错句','错话','改错'],
+ '分辨':['认不出','分不清','分不出','分辨','分得清','区分','辨认','认出来','看不出来','辨别'],
+ '相切':['只碰到一点','端点相接','刚好碰到','恰好相接','只差一点就分开'],
+ '重合':['碰到一起','重叠','重合','交集','相交','相接'],
+ '反例':['以偏概全','反例','太绝对','绝对化','例外','特例','推翻'],
+ '图书馆':['图书馆','阅览室','座位','满座'],
+ '同源':['重复来源','同一个来源','同源','同一封信','两篇报道','报纸','重复引用']
+}
+const patterns=Object.entries(aliases).flatMap(([key,items])=>items.map(word=>({key,word}))).sort((a,b)=>b.word.length-a.word.length)
+function node(tag,text,parent,cls=''){
+ const n=document.createElement(tag);n.textContent=text;n.className=cls;parent.append(n);return n
+}
+function button(text,parent,act,cls=''){
+ const b=node('button',text,parent,cls);b.onclick=act;return b
+}
+const samples=['两台机器 38 永远分不出','38还是37 两台机器 说错的话','刚好碰到','图书馆 反例','重复来源','永远分不出','打孔机 38']
+const sampleBox=el('examples')
+samples.forEach(q=>button(q,sampleBox,()=>{el('q').value=q;sampleBox.open=false;run(false)}))
+const shown=new Set()
+let started=false,exposure=[]
+let exact=false,required=false,query='',numbers=[],hits=[],path=[],omitted=[],memo=''
+const literal=d=>d.title+' '+d.text
+const digits=s=>s.match(/\d+(?:\.\d+)?/g)||[]
+function score(d){
+ const raw=literal(d),body=d.text
+ if(exact)return raw.includes(query)?{d,points:1,labels:['逐字命中'],pieces:[query],missing:[]}:null
+ const labels=[],pieces=[],missing=[]
+ let points=0
+ const seen=new Set()
+ for(const fragment of query.split(/[\s，、,。？！?！；]+/).filter(Boolean)){
+  if(!/^\d+(\.\d+)?$/.test(fragment)&&fragment.length>1&&raw.includes(fragment)){
+   points+=2+Math.min(fragment.length,8);labels.push('原文含「'+fragment+'」');pieces.push(fragment);continue
+  }
+  const phrase=['永远分不出','不能保证','只能来自甲','每天都满座'].find(s=>fragment.includes(s))
+  if(phrase){
+   if(raw.includes(phrase)){points+=7;labels.push('原文含「'+phrase+'」');pieces.push(phrase)}
+   continue
+  }
+  for(const {key,word} of patterns){
+   if(seen.has(key)||!fragment.includes(word)||!d.keys.includes(key))continue
+   seen.add(key);points+=key==='误解'?7:4;labels.push('线索「'+word+'」')
+   if(body.includes(word))pieces.push(word)
+  }
+ }
+ for(const n of numbers){
+  if(digits(raw).includes(n)){points+=2;labels.push('数字 '+n);pieces.push(n)}
+  else missing.push(n)
+ }
+ if(!points||(required&&missing.length))return null
+ return {d,points,labels,pieces,missing}
+}
+function run(mode){
+ exact=mode;query=el('q').value.trim();numbers=[...new Set(digits(query))]
+ required=false;omitted=[];update()
+}
+function update(){
+ const list=el('list');list.replaceChildren()
+ const sum=el('summary');sum.replaceChildren()
+ Array.from(el('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===Number(exact)))
+ hits=query?docs.map(score).filter(h=>h&&!omitted.includes(h.d.id)).sort((a,b)=>b.points-a.points):[]
+ node('span',!query?'输入线索，或试试下方的例子。':hits.length+' 处候选'+(!exact?' · 允许只符合部分线索':''),sum)
+ if(numbers.length&&!exact){
+  const b=button(required?'放宽数字条件':'必须含 '+numbers.join(' 和 '),sum,()=>{required=!required;update()})
+  b.style.display='block'
+ }
+ for(const h of hits){
+  const b=button('',list,()=>openDoc(h.d.id,true),'hit');b.dataset.id=h.d.id
+  node('strong',h.d.title,b)
+  node('small',h.d.hint+(h.missing.length?' · 未含 '+h.missing.join('、'):''),b)
+ }
+ if(omitted.length)button('撤销刚才的排除',list,()=>{omitted.pop();update()})
+ path=[]
+ if(hits.length)openDoc(hits[0].d.id)
+ else{
+  el('trail').replaceChildren();const box=el('detail');box.replaceChildren()
+  node('h2',!query?'记得哪一部分？':'没有找到符合条件的片段',box)
+  node('p','可以只输入自己写过的几个字，也可以换一个数字或物件名称。这里查找八条样例的标题与摘句。',box)
+  if(exact&&query)button('用同一句话按线索找',box,()=>run(false))
+ }
+}
+function quote(text,pieces,box){
+ const q=node('blockquote','',box)
+ const words=[...pieces].sort((a,b)=>b.length-a.length)
+ let start=0,i=0
+ while(i<text.length){
+  const w=words.find(t=>text.startsWith(t,i))
+  if(!w){i++;continue}
+  q.append(text.slice(start,i));node('mark',w,q);i+=w.length;start=i
+ }
+ q.append(text.slice(start))
+}
+function openDoc(id,focus=false,follow=false){
+ if(!follow)path=[]
+ path.push(id)
+ const d=byId(id),h=hits.find(x=>x.d===d)
+ const box=el('detail'),trail=el('trail')
+ box.replaceChildren();trail.replaceChildren()
+ const current=path[0]
+ for(const b of document.querySelectorAll('.hit'))b.setAttribute('aria-pressed',b.dataset.id===current)
+ if(path.length>1){
+  const prior=path[path.length-2]
+  button('← 返回「'+byId(prior).title+'」',trail,()=>{path.splice(-2);openDoc(prior,true,true)})
+ }
+ const line=node('div','',box,'line')
+ if(!started)shown.add(id)
+ node('small',d.kind,line)
+ if(path.length===1)button('排除这条',line,()=>{omitted.push(id);update()})
+ node('h2',d.title,box)
+ if(path.length===1){
+  const why=node('div',h.labels.join('　'),box,'meta');why.id='why'
+  if(h.missing.length)node('div','标题和原句未含 '+h.missing.join('、')+'。',why,'warn')
+ }else node('small','沿文档关系打开 · 不受左侧筛选限制',box)
+ if(id==='old')node('p','初稿已修订　'+d.note,box,'meta')
+ quote(d.text,h?.pieces||[],box)
+ if(id==='old'){
+  const details=node('details','',box);details.id='variant'
+  node('summary','当时为什么改口？',details)
+  details.ontoggle=()=>{if(details.open&&!started)shown.add('fix')}
+  const compare=node('div','',details);compare.id='compare'
+  node('small','本人修订 · 仍按初版题面',compare)
+  node('p',byId('fix').text,compare)
+  node('p','后来的第二版才把共同读数缩小到 38 毫米。',compare)
+ }else node('p',d.note,box)
+ if(d.links.length){
+  const section=node('section','',box,'block');node('h3','沿着这段话找',section)
+  for(const [rel,to] of d.links){
+   const link=button('',section,()=>openDoc(to,true,true),'rowlink')
+   node('small',rel,link);link.append(byId(to).title)
+  }
+ }
+ if(id==='letter'&&memo){
+   const s=node('section','',box,'block');node('h3','我在零件题之后写的比较',s)
+   node('p',memo,s).id='memo'
+ }
+ if(focus)el('page').focus()
+}
+el('search').onsubmit=e=>{e.preventDefault();run(exact)}
+Array.from(el('tabs').children).forEach((b,i)=>b.onclick=()=>run(Boolean(i)))
+document.addEventListener('keydown',e=>{
+ if(!el('library').hidden&&!e.isComposing&&e.ctrlKey&&e.key==='k'){
+  e.preventDefault();el('q').focus();el('q').select()
+ }
+})
+let aided=false,left=false,done=false,prior=''
+el('practice').onclick=()=>{
+ if(!started){
+  started=true
+  exposure=[...shown].map(id=>byId(id).title)
+ }
+ el('bar').hidden=true;el('library').hidden=true;el('quiz').hidden=false
+ if(done)el('first').focus();else el('response').focus()
+ window.scrollTo(0,0)
+}
+el('leave').onclick=()=>{
+ if(!done)left=true
+ el('bar').hidden=false;el('library').hidden=false;el('quiz').hidden=true
+ el('practice').textContent=done?'回看这次练习':'继续刚才的练习'
+ if(!done)el('aidlog').textContent='作答期间返回过资料。'
+ el('practice').focus()
+}
+el('assist').onclick=()=>{
+ if(!aided){aided=true;prior=el('response').value}
+ el('aid').hidden=false;el('assist').hidden=true
+ node('small','个人修订稿 · 打孔机初版',el('aid'))
+ node('p',byId('fix').text,el('aid'))
+ el('aidlog').textContent='核对前展开过旧笔记。'
+}
+el('done').onclick=()=>{
+ const text=el('response').value
+ if(!text.trim()){el('aidlog').textContent='可以先写下你还拿不准的地方。';el('response').focus();return}
+ done=true
+ el('before').hidden=true;el('after').hidden=false;el('response').hidden=true
+ document.querySelector('label[for=response]').hidden=true
+ el('first').textContent=text
+ el('help').textContent=(left?'作答期间返回过资料。':'')+(aided?'展开过旧笔记。':'未在题内展开旧笔记。')+'本次不判定为独立掌握。'
+ if(exposure.length)node('p','练习前预览区曾显示　'+exposure.join('、')+'。是否读过未知。',el('help'))
+ if(aided)node('p','展开前的草稿　'+(prior||'尚未落笔'),el('help'))
+ el('first').tabIndex=-1;el('first').focus()
+}
+el('skip').onclick=el('dismiss').onclick=()=>{el('asideNote').hidden=true;el('leave').focus()}
+el('encounter').onclick=()=>{el('side').hidden=false;el('encounter').hidden=true;el('bridge').focus()}
+el('check').onclick=()=>{el('boundary').hidden=false;el('boundary').scrollIntoView({block:'nearest'})}
+el('keep').onclick=()=>{
+ if(!el('bridge').value.trim()){el('bridge').focus();return}
+ memo=el('bridge').value
+ el('leave').click();el('q').value='两篇报道';run(true)
+ el('memo').scrollIntoView({block:'nearest'})
+}
+run(false)
+</script></html>

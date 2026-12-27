@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>折返以后 · 一次评阅的前后</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#fffefa;--ink:#202d32;--dim:#566469;--line:#d9dedb;--blue:#145f71;--rust:#974625}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.75 "Segoe UI","Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}
+button,summary,input{cursor:pointer}
+button{font:inherit;color:inherit;background:none;border:0;padding:0}
+button:hover,summary:hover{color:var(--blue);text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+header{border-bottom:1px solid var(--line)}
+nav,main{max-width:1150px;margin:auto;padding:0 clamp(18px,4vw,54px)}
+nav,.tabs,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+nav{font-size:14px;flex-wrap:wrap}
+nav span{color:var(--dim);margin-left:14px;font-size:13px}
+.tabs{gap:24px}
+.tabs button{padding:16px 0 13px;border-bottom:3px solid transparent}
+.tabs [aria-pressed=true]{border-color:var(--blue);color:var(--blue)}
+main{display:grid;grid-template-columns:minmax(0,1.87fr) minmax(288px,1fr);gap:clamp(28px,4vw,62px);margin-block:34px}
+h1,h2,p,figure{margin:0}
+h1{font:600 25px/1.5 "Songti SC",SimSun,serif;letter-spacing:1px}
+h2{font-size:16px;font-weight:600}
+summary,small,figcaption,.control{font-size:14px;color:var(--dim)}
+details p{margin:10px 0;font-size:14px}
+#task{margin:8px 0 22px}
+#task[open]{border-bottom:1px solid var(--line);padding-bottom:8px}
+article>p{margin:15px 0}
+.routes{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:18px 0}
+b{font-weight:600}
+.c{color:var(--blue)}
+.e{color:var(--rust)}
+.quote{border-bottom:1px dashed #7a898a;font:inherit}
+.quote[aria-pressed=true]{color:var(--ink);background:#f8e8bb;border-bottom:2px solid #b87c28}
+#added{border-left:2px solid var(--blue);padding-left:12px;color:var(--blue)}
+figure{border-top:1px solid var(--line);padding-top:14px;margin-top:24px}
+figcaption{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+svg{display:block;width:100%;font:14px "Segoe UI",sans-serif;fill:var(--dim);margin-top:6px;touch-action:pan-y;cursor:crosshair}
+input{width:calc(89.66667% + 16px);margin:0 0 0 calc(6% - 8px);accent-color:var(--blue)}
+.control{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;row-gap:4px}
+.control button{color:var(--blue)}
+aside{border-left:1px solid var(--line);padding-left:clamp(22px,3vw,42px);font-size:15px}
+aside .row{padding-bottom:12px}
+#criteria{border-block:1px solid var(--line);padding:6px 0}
+#criteria button{display:flex;width:100%;justify-content:space-between;align-items:baseline;padding:7px 0;gap:8px;text-align:left}
+#criteria span{font-size:14px;color:var(--dim)}
+#criteria [aria-pressed=true]{color:var(--blue);font-weight:600}
+#criteria [aria-pressed=true] span{color:var(--blue);font-weight:400}
+#criteria [aria-pressed=true] span:after{content:"";display:inline-block;width:6px;height:6px;background:var(--blue);border-radius:50%;margin:0 0 2px 8px}
+#notes h2{margin:22px 0 6px;font-size:14px;color:var(--blue);font-weight:500}
+#notes details{border-top:1px solid var(--line);margin-top:22px;padding-top:14px}
+#notes summary{color:var(--blue)}
+#notes small{display:block;margin-top:14px}
+#jump{margin-top:16px;color:var(--blue);font-size:14px;border-bottom:1px solid #9bbabe}
+@media(max-width:800px){
+main{display:block;margin-block:22px}
+aside{border-left:none;border-top:1px solid var(--line);padding:20px 0;margin-top:24px}
+nav{padding-top:10px;gap:2px 24px}
+.tabs{gap:20px}
+.tabs button{padding:9px 0}
+h1{font-size:22px}
+}
+@media(max-width:480px){svg{font-size:19px}.routes{gap:6px 12px}}
+</style>
+<header><nav aria-label="评阅回放">
+<div>折返以后<span>开放题评阅 · 模拟记录</span></div>
+<div class="tabs"><button>首稿初评</button><button>申诉复核</button><button>修订稿</button></div>
+</nav></header>
+<main>
+<article>
+<h1>两种回程，一次补测</h1>
+<details id="task"><summary>查看题目与交稿要求</summary>
+<p>列车第 90 分钟到达距青岚 60 千米的南浦，第 130 分钟回到青岚。甲说停车 10 分钟后匀速返回，乙说立即匀速返回。第 100 分钟测得距青岚 50 千米，每次读数与实际位置最多相差 2 千米。</p>
+<p>判断甲乙能否成立，构造两种符合观测的不同回程。允许停车，各段匀速。若按其中一种行程原样重做，只补测一次位置，选何时？用图或话说明为什么在允许的误差下仍能分辨。</p></details>
+<p>第 100 分钟，甲可能读到 58 至 62 千米，乙可能读到 43 至 47 千米。两者都解释不了 50。我让两趟车在前 10 分钟都匀速走 10 千米。</p>
+<div class="routes"><b class="c">丙</b><span>从第 100 分钟起，用 30 分钟匀速走完余下的 50 千米。</span>
+<b class="e">戊</b><span>在 50 千米处先停 6 分钟，再用 24 分钟匀速走完剩下的 50 千米。</span></div>
+<p>我选<button class="quote">第 106 分钟</button>。一趟距青岚 40 千米，另一趟 50 千米，<button class="quote">能分开</button>。</p>
+<p id="added" hidden>即使读数偏向对方，丙最多报 42 千米，戊最少报 48 千米，仍然隔着 6 千米。</p>
+<figure>
+<figcaption>按原文重画 · 距青岚（千米）<output id="readout" for="time"></output></figcaption>
+<svg viewBox="0 0 600 180" role="img" aria-label="两趟车在第100分钟后分开，丙立即继续走，戊停六分钟。两者在第130分钟回到青岚。">
+<path d="M36 20H574 M36 62H574 M36 104H574 M36 146H574" stroke="#d8dedc" fill="none"/>
+<g text-anchor="end"><text x="26" y="25">60</text><text x="26" y="67">40</text><text x="26" y="109">20</text><text x="26" y="151">0</text></g>
+<g text-anchor="middle"><text x="36" y="170">90</text><text x="170.5" y="170">100</text><text x="305" y="170">110</text><text x="439.5" y="170">120</text><text x="574" y="170">130</text></g>
+<path d="M36 20L170.5 41L574 146" stroke="var(--blue)" stroke-width="2.6" fill="none"/>
+<path d="M36 20L170.5 41H251.2L574 146" stroke="var(--rust)" stroke-width="2.6" stroke-dasharray="7 4" fill="none"/>
+<g id="cursor"><path d="M0 8V146" stroke="#6c7676" stroke-dasharray="3 3"/><circle id="dotC" r="5" fill="var(--blue)" stroke="white"/><rect id="dotE" x="-4" width="8" height="8" fill="var(--rust)" stroke="white"/></g>
+</svg>
+<div class="control"><input id="time" aria-label="核对时刻，分钟" type="range" min="90" max="130" value="106"><label for="time" id="minute"></label><button type="button" id="reset">回到选点</button></div>
+</figure>
+</article>
+<aside aria-label="评阅意见">
+<div class="row"><h2>分项评阅</h2><small id="version"></small></div>
+<div id="criteria"></div>
+<section id="notes" aria-live="polite"></section>
+</aside>
+</main>
+<script>
+const $ = selector => document.querySelector(selector)
+const tabs = [...document.querySelectorAll('.tabs button')]
+const quotes = [...document.querySelectorAll('.quote')]
+const time = $('#time')
+function inspect(t){
+  time.value = t
+  const c = t<=100 ? 150-t : 50*(130-t)/30
+  const e = t<=100 ? c : t<=106 ? 50 : 50*(130-t)/24
+  const km = n => Number(n.toFixed(2))
+  $('#readout').innerHTML = '<b class="c">实线 丙 '+km(c)+'</b>　<b class="e">虚线 戊 '+km(e)+'</b>'
+  $('#minute').textContent = '第 '+t+' 分钟'
+  $('#cursor').setAttribute('transform','translate('+(36+13.45*(t-90))+' 0)')
+  $('#dotC').setAttribute('cy',146-c*2.1)
+  $('#dotE').setAttribute('y',142-e*2.1)
+}
+time.oninput = () => inspect(+time.value)
+$('#reset').onclick = () => inspect(106)
+$('svg').onclick = e => {
+  const box = $('svg').getBoundingClientRect()
+  const t = 90 + ((e.clientX-box.left)*600/box.width-36)/13.45
+  inspect(Math.max(90,Math.min(130,Math.round(t))))
+}
+const old = '<details><summary>查看初评和 AI 建议</summary><p>AI 建议　两车从第 100 分钟起重合，应提前补测。</p><p>初评教师　采纳建议，判选点不成立。理由引用了教师示例中的丙和丁。</p></details>'
+const appeal = '<h2>作者申诉</h2><p>请看第二种行程。我把停车安排在第 100 分钟之后，为什么说两趟车已经重合？</p>'
+const peer = '<h2>同伴批注</h2><p>我也算到 40 和 50。仪器不会每次都报真值，你怎么知道读数还能分开？</p>'
+const review = '<h2>复核教师 · 更正选点</h2><p>首稿写的是丙和戊。到第 106 分钟，丙又走了 10 千米，戊刚结束停车。原评误用了另一组行程。</p>'
+const proof = '<h2>复核教师 · 想再确认一处</h2><p>40 和 50 都算对了。仪器有误差时，为什么还能认出是哪一趟？说一句或画个图都可以。</p>'
+const revised = '<h2>教师回评</h2><p>你比较了最靠近的两个读数。这样就能排除两趟车报出相同数字的可能，理由已经充分。</p><small>这段补写在同伴反馈之后，首稿的记录不变。</small>'
+const panels = [
+  ['行程构造',['成立','成立','成立'],['<h2>核对原文</h2><p>两趟车都在第 100 分钟到达距青岚 50 千米处。戊停留后加快，仍能按时返回。两者在同一时刻有不同位置。</p><h2>值得保留的想法</h2><p>你把差别留到已有观测之后，这样还能安排一次未来的补测。</p>']],
+  ['补测选点',['不成立','改判成立','成立'],[
+    '<h2>初评教师</h2><p>第 100 分钟后两车已重合，第 106 分钟无法分辨。请重新选点。</p><details><summary>这条评语从哪里来？</summary><p>教师采纳了 AI 建议。建议引用的是教师示例中的丙、丁两条路线。</p></details>',
+    appeal+review+old, '<h2>沿用首稿复核</h2><p>选点在首稿就成立。本次补写没有更改行程或选点。</p>'+old]],
+  ['误差说明',['未说明','仍待说明','已补足'],[peer,peer+proof,revised+peer]]
+]
+let phase=1, focus=1
+const entries = panels.map(([title],i)=>{
+  const button=document.createElement('button')
+  button.onclick=()=>show(phase,i)
+  $('#criteria').append(button)
+  return button
+})
+function show(next,key){
+  phase=next
+  focus=key
+  $('#version').textContent=['首稿 · 初评','首稿 · 复核后','修订 · 同伴反馈后'][phase]
+  $('#added').hidden=phase!==2
+  tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===phase))
+  quotes.forEach((b,i)=>b.setAttribute('aria-pressed',i+1===focus))
+  entries.forEach((b,i)=>{
+    b.innerHTML=panels[i][0]+'<span>'+panels[i][1][phase]+'</span>'
+    b.setAttribute('aria-pressed',i===focus)
+  })
+  const notes=panels[key][2]
+  $('#notes').innerHTML=notes[phase]||notes[0]
+  if(phase<2){
+    const jump=document.createElement('button')
+    jump.id='jump'
+    jump.textContent=phase===0?'看作者如何申诉 →':focus===2?'看作者如何补写 →':'查看待说明处 →'
+    jump.onclick=()=>{
+      if(phase===0) show(1,1)
+      else show(focus===2?2:1,2)
+      entries[focus].focus()
+    }
+    $('#notes').append(jump)
+  }
+}
+tabs.forEach((b,i)=>b.onclick=()=>show(i,i===2?2:1))
+quotes.forEach((b,i)=>b.onclick=()=>{
+  show(phase,i+1)
+  inspect(106)
+  if(matchMedia('(max-width:800px)').matches) entries[focus].focus()
+})
+inspect(106)
+show(1,1)
+</script>
+</html>
