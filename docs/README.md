@@ -74,6 +74,8 @@
 
 [第八轮 · 完整学习会话、专注体验与思考连续性](ui-research/convergence-08.md)　[量具题纸与双稿试读](ui-research/continuity-study.html) · [18 图核对及走查](ui-research/continuity-cases.md)
 
+[第九轮 · 深度阅读、检索、笔记与推演](ui-research/convergence-09.md)　[双书对读手稿](ui-research/reading-desk.html) · [18 图核对及走查](ui-research/reading-desk-cases.md)
+
 ## 最初的设想
 
 1. [知识图谱与自适应练习](knowledge-map.md) → [个人学习模型与训练引擎](learning-model.md)

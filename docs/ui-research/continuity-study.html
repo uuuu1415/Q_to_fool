@@ -48,11 +48,8 @@ figure{border-block:1px solid var(--line);margin:20px 0 27px;padding:12px 0 6px}
 #scale text.b{fill:var(--rust)}
 #scale #indicator{opacity:0}
 #scale:is(:focus-visible,.pointing) #indicator{opacity:1}
-#marks{display:flex;align-items:center;gap:1px 20px;flex-wrap:wrap;min-height:30px}
-#marks span:empty{display:none}
-#marks button{margin-left:auto}
-#marks button{padding:4px}
-#marks span{font-size:14px;overflow-wrap:anywhere}
+#marks{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#undo{padding:3px 5px}
 
 #paper{display:block;width:100%;border:0;resize:vertical;min-height:145px;line-height:2.05;padding:2px 1px;margin:12px 0 0;scrollbar-color:#9bb3aa transparent}
 #paper:focus{outline:none}
@@ -100,7 +97,7 @@ aside summary{padding:4px 0}
  figure{margin:14px 0 17px}
  aside{display:block}
  #scale{margin-top:0}
- #marks{column-gap:9px}.pens{gap:4px}#readout{font-size:13px}
+ .pens{gap:4px}#readout{font-size:13px}
  .sheet{margin-top:20px}
 }
 </style>
@@ -120,12 +117,12 @@ aside summary{padding:4px 0}
   <figure>
     <div class="row">
       <div class="pens" aria-label="选择标记" role="group"><button id="pen0">标甲</button><button id="pen1">标乙</button></div>
-      <span id="readout">毫米</span>
+      <button id="undo">撤回落笔</button><span id="readout">毫米</span>
     </div>
-    <div id="scale" role="slider" tabindex="0" aria-label="尺上位置，方向键移动，空格或回车落点或移除" aria-valuemin="14" aria-valuemax="28" aria-valuenow="14">
+    <div id="scale" role="slider" tabindex="0" aria-label="尺上位置，方向键移动，空格或回车落点或移除" aria-describedby="marks" aria-valuemin="14" aria-valuemax="28" aria-valuenow="14">
       <svg id="ruler" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"></svg>
     </div>
-    <div id="marks" aria-live="polite"><span id="ma"></span><span id="mb"></span><button id="undo">撤回落笔</button></div>
+    <div id="marks" aria-live="polite"></div>
   </figure>
   <div class="writing">
     <div class="row"><div id="branches"></div><button id="fork" class="under">复制成第二稿</button></div>
@@ -251,11 +248,8 @@ function draw(){
   $('ruler').innerHTML=svg
   move(d.at)
   if(!scale.matches(':hover,:focus-visible'))$('readout').textContent='毫米'
-  $('ma').textContent=rows(d)[0]||''
-  $('mb').textContent=rows(d)[1]||''
+  $('marks').textContent=rows(d).join('，')
   $('undo').hidden=!d.changes.length
-  $('ma').style.color=d.points[0].length?strokes[0]:strokes[1]
-  $('mb').style.color=strokes[1]
 }
 function plot(){
   const d=draft(),list=d.points[d.pen]

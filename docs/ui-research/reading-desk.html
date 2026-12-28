@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>孔距与交班 · 对读手稿</title>
+<style>
+:root{--ink:#223634;--dim:#536761;--paper:#fffefa;--rule:#d2d9d2;--teal:#00665e;--wash:#e8f1ec;--red:#98451f;--serif:"Source Han Serif SC","Noto Serif CJK SC","Songti SC","SimSun",serif}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#b1c1b8 transparent}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.72 "Segoe UI","Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+::selection{background:#bbdfd1}
+::highlight(pin){background:#f7ebc5;color:#242d29}
+::highlight(located){background:#bfdfd7;color:#122c24}
+button,input,textarea{font:inherit;color:inherit;caret-color:var(--teal)}
+button{border:0;padding:5px 8px;background:none;color:var(--teal);cursor:pointer;border-radius:4px;line-height:1.6;font-size:14px}
+button:enabled:hover{background:var(--wash)}
+button:disabled{color:#73817b;cursor:default}
+button[aria-pressed=true],.link{text-decoration:underline;text-underline-offset:5px}
+button[aria-pressed=true]{text-decoration-thickness:2px;text-decoration-color:var(--teal);color:var(--ink)}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+button.primary{color:white;background:var(--teal);padding-inline:13px}
+button.primary:hover{background:#014c45}
+small,.sub{font-size:14px;color:var(--dim)}
+main{width:min(1210px,100% - 88px);margin:auto;height:100dvh;display:grid;grid-template-rows:auto minmax(270px,1fr) clamp(207px,29vh,315px);padding:17px 0 18px}
+header,nav,.tools,.bar,.actions,.line{display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px}
+header,.bar,.line{justify-content:space-between}
+header{border-bottom:1px solid var(--ink);padding-bottom:12px;position:relative;z-index:2}
+nav button{font-size:16px;font-weight:500}
+#books{display:grid;grid-template-columns:minmax(0,1fr);padding-block:22px;min-height:0;position:relative}
+#books.dual{grid-template-columns:repeat(2,minmax(0,1fr))}
+article{min-width:0;overflow:auto;overscroll-behavior:contain;scroll-padding-block:22px;scrollbar-gutter:stable}
+.dual article+article{border-left:1px solid var(--rule)}
+article>div{max-width:765px;margin:auto;padding:0 38px 48px 59px}
+.dual article:first-child>div{padding-left:38px}
+.dual article:last-child>div{padding-right:12px;padding-left:72px}
+h1,h2,p,figure{margin:0}
+h1{font-family:var(--serif);font-size:24px;line-height:1.55;font-weight:600;margin-bottom:12px;text-wrap:balance;letter-spacing:.01em}
+h2{font-size:16px;font-weight:500}
+p{font-family:var(--serif);font-size:18px;line-height:1.84;margin:10px 0 13px;text-wrap:pretty}
+[data-page]{position:relative}
+[data-page]::before{position:absolute;content:attr(data-page);right:calc(100% + 14px);font:13px/1.5 "Segoe UI",sans-serif;color:var(--dim);top:7px}
+.part{cursor:text}
+.part:focus-visible{outline-offset:1px}
+.join{border-left:1px solid #9caa9f;padding-left:2px}
+figure{margin:12px 0 12px;padding:0 2px}
+figcaption{display:flex;align-items:center;justify-content:space-between}
+figcaption button{padding-block:2px}
+figure svg{width:100%;height:122px;display:block;overflow:visible}
+figure.located{outline:1px solid var(--teal);outline-offset:4px}
+figure svg text{fill:var(--ink);font-size:14px}
+h3{font-size:18px;font-weight:500;margin:26px 0 8px}
+.work{border-top:1px solid var(--ink);display:grid;grid-template-columns:1.06fr 1fr;gap:36px;padding-top:15px;min-height:0}
+section{min-width:0;min-height:0}
+.writing,.clips{display:flex;flex-direction:column}
+.bar{min-height:35px}
+.writing textarea{flex:1;min-height:60px;resize:none;border:0;padding:10px 1px;background:transparent;line-height:1.9;border-bottom:1px solid var(--rule)}
+.writing textarea:focus, .item textarea:focus{outline:none;border-color:var(--teal)}
+::placeholder{color:#5b6e66}
+#list{overflow:auto;padding-right:6px}
+.item{border-top:1px solid var(--rule);padding:6px 0 7px}
+.item textarea{display:block;width:100%;resize:vertical;min-height:33px;line-height:1.65;font-size:15px;padding:4px 2px;background:none;border:0;border-bottom:1px solid transparent}
+.item button{padding:3px 4px}
+.item button.source{color:var(--ink)}
+.item button.source:hover{color:var(--teal)}
+.item p{font-size:15px;line-height:1.7;margin:5px 0}
+#find{position:relative}
+#q{width:200px;background:none;font-size:14px;padding:4px 6px;border:0;border-bottom:1px solid #849a91}
+#hits{background:var(--paper);position:absolute;right:0;top:calc(100% + 6px);width:min(430px,90vw);max-height:48dvh;overflow:auto;padding:8px;border:1px solid #a4b2ac}
+#hits button{display:block;width:100%;text-align:left}
+#hits small{display:block}
+#hits span{color:var(--ink);display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#hits mark{background:#f2e4bc}
+#extract{position:fixed;z-index:4;background:var(--teal);color:white}
+#extract:hover{background:#034944}
+#pairing{color:var(--red)}
+#back{padding-left:0}
+#back:disabled{visibility:hidden}
+#desk.closed{grid-template-rows:auto 0 1fr}
+.closed #links{display:none}
+.closed .work{grid-row:3;border-top:none;margin:28px auto;max-width:730px;width:100%;display:flex;flex-direction:column;gap:24px}
+.closed .writing{flex:1}
+.closed .clips{max-height:36vh}
+#switcher{display:none}
+@media(max-width:980px){
+ main{width:calc(100% - 46px)}
+ .dual article>div,.dual article:first-child>div,.dual article:last-child>div{padding-inline:35px 12px}
+ h1{font-size:21px}
+ p{font-size:17px}
+ .work{gap:22px}
+ #q{width:165px}
+}
+@media(max-width:790px){
+ main{width:calc(100% - 32px);padding:10px 0;grid-template-rows:auto minmax(255px,1fr) clamp(190px,32vh,300px)}
+ #books{padding-block:12px}
+ #books.dual{grid-template-columns:1fr}
+ .dual article+article{border:0}
+ article>div,.dual article:first-child>div,.dual article:last-child>div{padding-inline:32px 5px}
+ #dual{display:none}
+ .work{display:flex;flex-direction:column;gap:4px;padding-top:6px}
+ .work section{flex:1}
+ #switcher{display:flex}
+ .work:not(.quotes) .clips,.work.quotes .writing,.work .bar h2{display:none}
+ .bar{min-height:0}
+ .bar:has(h2:only-child){display:none}
+ #find{position:static}
+ #hits{width:100%;top:100%}
+ header{padding-bottom:6px;gap:5px}
+ .tools{gap:3px;width:100%}
+ .tools #find{flex:1}
+ #q{width:100%}
+ nav{width:100%;gap:2px}
+ nav button{font-size:15px;padding-inline:5px}
+ nav #back{margin-left:auto}
+ #back:disabled{display:none}
+ .closed #switcher{display:none}
+ .closed .work .bar h2{display:block}
+ .closed .work{margin:8px 0}
+ .closed .work .clips{display:none}
+ .closed .work .writing{display:flex}
+}
+
+.empty .clips,.empty #show{display:none}
+#list{scrollbar-gutter:stable}
+@media(min-width:1000px){
+ .item{display:grid;grid-template-columns:max-content minmax(0,1fr) 89px;align-items:center;gap:8px}
+ .item>.line{display:contents}
+ .item>.line>.actions{grid-column:3;grid-row:1;justify-content:flex-end;gap:4px}
+ .item textarea{grid-column:2;grid-row:1;padding:5px 2px;resize:none}
+ .item:focus-within textarea{resize:vertical}
+}
+.linkref{border:0;background:none;padding:2px}
+.linkref:hover{text-decoration:underline}
+#links{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#list .item textarea{min-width:0;overflow-wrap:anywhere}
+#list .item button.source{justify-self:start}
+
+
+
+figure svg{width:calc(100% - 28px);margin:0 14px}
+@media(max-width:790px){.empty #switcher{display:none}.empty .writing .bar h2{display:block}.empty .writing .bar{display:flex}}
+</style>
+<main id="desk">
+<header>
+<nav><button id="book0">机械加工</button><button id="book1">值班手册</button><button id="dual">并排对读</button><button id="back" disabled>返回</button></nav>
+<div class="tools">
+ <div id="find"><input type="search" id="q" aria-label="查原文和笔记" placeholder="查原文和笔记" autocomplete="off"><div id="hits" hidden></div></div>
+ <button id="shut">合上书</button><button id="download">导出</button>
+</div>
+</header>
+<div id="books"></div>
+<div class="work" id="workspace">
+ <div id="switcher"><button id="write">推演</button><button id="show">摘录与批注</button></div>
+ <section class="writing">
+   <div class="bar"><h2>我的推演</h2><div id="links"></div><button id="resume" class="link" hidden>接着写</button></div>
+   <textarea id="draft" aria-label="我的推演" placeholder="写下你的想法"></textarea>
+ </section>
+ <section class="clips">
+   <div class="bar"><h2>摘录与批注</h2><div class="actions"><span id="pairing" class="sub"></span><button id="cancel" hidden>取消关联</button></div></div>
+   <div id="list"></div>
+ </section>
+</div>
+<button id="extract" hidden>摘录并批注</button>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const sources=[
+ {name:'机械加工',title:'一个孔能认出机器吗？',unit:'毫米',labels:['甲机','乙机'],ticks:[34,38,46],pages:[12,13,14,15],
+  text:[
+    '车间里有两台打孔机。拿到一张刚打过孔的纸，量出左边缘到孔心的距离，想知道它出自哪一台。',
+    '量尺读数准确。每台机器都可能打出允许范围内的任意孔距，两个端点也算在内。',
+    '只要有一个读数既可能来自甲机，',
+    '又可能来自乙机，就无法保证每一次都认对。',
+    '如果把「不能保证每次都认对」改写成「每次都认不出」，意思还一样吗？试着从尺上挑一个数。',
+    '换一台机器', '把乙机换成另一台，最近的孔也要离纸边 39 毫米。甲机仍用原来的设定。旧纸和新纸留在同一只纸盒里，原先的判断还能用吗？'
+  ]},
+ {name:'值班手册',title:'交班时响起的电话',unit:'时',labels:['早班','午班'],ticks:[8,10,12],pages:[51,52,53,54],
+  text:[
+    '接线室每天中途交一次班。桌上只有一本登记簿。一通电话响了好几声，接起来时，交班的钟也响了。',
+    '登记看电话接通的时刻。每班的当班时间含起点，不含终点。',
+    '即使铃声在早班就已响起，',
+    '只要接通时已经交班，这通电话就由午班登记。',
+    '另一通电话在交班前一分钟接通，交班后才挂断。交接时，两位值班员要在登记簿上写几次？',
+    '换一本登记簿', '隔壁的维修室按报修单送达的时间登记。即使排班表完全相同，也要先看他们记的是哪一个时刻。'
+  ]}
+]
+const storage='qtf.reading-desk.v1'
+const mobile=matchMedia('(max-width:790px)')
+const state=JSON.parse(sessionStorage.getItem(storage))||{
+  book:0,dual:location.hash==='#compare',pos:[0,0],draft:'',caret:0,scroll:0,clips:[],links:[],next:1
+}
+const save=()=>sessionStorage.setItem(storage,JSON.stringify(state))
+const make=(tag,content)=>{const el=document.createElement(tag);el.textContent=content;return el}
+const button=(title,fn)=>{const b=make('button',title);b.onclick=fn;return b}
+const books=$('books'),draft=$('draft'),list=$('list'),q=$('q')
+const historyStack=[]
+let target=null,pending=null,linkFrom=null,editing=null
+function figure(i){
+  const s=sources[i],x=i?'50%':'33.333%'
+  const bounds=['0%',x,'100%']
+  const label=s.labels.map((v,j)=>v+' '+s.ticks[j]+' 至 '+s.ticks[j+1]+s.unit+(i?'，含起点不含终点':'，含两端')).join('。')
+  return '<figure id="f'+i+'"><figcaption><small>'+(i?'接线室排班':'纸边到孔心')+'　/　'+s.unit+'</small><button class="capture">摘图</button></figcaption>'+
+    '<svg role="img" aria-label="'+label+'">'+
+    bounds.map((x,k)=>'<line x1="'+x+'" x2="'+x+'" y1="18" y2="90" stroke="#aab9b5" stroke-dasharray="2 4"/><text x="'+x+'" y="111" text-anchor="middle">'+s.ticks[k]+'</text>').join('')+
+    s.labels.map((v,j)=>{
+      const y=j?78:36,c=j?'#98451f':'#00665e'
+      return '<g stroke="'+c+'" stroke-width="2.4"><line x1="'+bounds[j]+'" x2="'+bounds[j+1]+'" y1="'+y+'" y2="'+y+'"/><circle cx="'+bounds[j]+'" cy="'+y+'" r="4" fill="'+c+'"/><circle cx="'+bounds[j+1]+'" cy="'+y+'" r="4" fill="'+(i?'#fffefa':c)+'"/></g><text x="'+(j?(i?'75%':'66.66%'):(i?'25%':'16.66%'))+'" y="'+(y-11)+'" text-anchor="middle">'+v+'</text>'
+    }).join('')+'</svg></figure>'
+}
+function initBook(s,i){
+  const el=document.createElement('article')
+  el.id='doc'+i
+  el.setAttribute('aria-label',s.name)
+  const part=k=>'<span id="s'+i+k+'" class="part" tabindex="0">'+s.text[k]+'</span>'
+  el.innerHTML='<div><h1 data-page="'+s.pages[0]+'">'+s.title+'</h1><p>'+part(0)+'</p><p>'+part(1)+'</p>'+
+    figure(i)+'<p data-page="'+s.pages[1]+'">'+part(2)+'<span class="join" title="第 '+s.pages[2]+' 页"></span>'+part(3)+'</p><p data-page="'+s.pages[2]+'">'+part(4)+'</p><h3 data-page="'+s.pages[3]+'">'+part(5)+'</h3><p>'+part(6)+'</p></div>'
+  el.querySelector('.capture').onclick=()=>add({i,fig:true})
+  el.querySelectorAll('.part').forEach((part,k)=>{
+    part.onkeydown=e=>{if(e.key==='Enter'&&!getSelection().toString())add(full(i,k))}
+    part.setAttribute('aria-keyshortcuts','Enter')
+  })
+  el.addEventListener('click',e=>{
+    if(getSelection().toString()||!e.target.matches('.part'))return
+    const pos=document.caretPositionFromPoint(e.clientX,e.clientY)
+    if(!pos)return
+    const c=state.clips.find(t=>!t.fig&&t.i===i&&rangeOf(t).isPointInRange(pos.offsetNode,pos.offset))
+    if(c){target=c;paint();resume('n'+c.id)}
+  })
+  el.onscroll=()=>{
+    if(!el.hidden&&!books.hidden){state.pos[i]=el.scrollTop;save()}
+    $('extract').hidden=true
+  }
+  books.append(el)
+}
+sources.forEach(initBook)
+const full=(i,k)=>({i,a:k,b:k,start:0,end:sources[i].text[k].length})
+const pages=t=>{const p=sources[t.i].pages
+  if(t.fig)return p[0]+' 图'
+  const page=k=>p[[0,0,1,2,2,3,3][k]]
+  return page(t.a)===page(t.b)?String(page(t.a)):page(t.a)+'–'+page(t.b)
+}
+const reference=t=>sources[t.i].name+' '+pages(t)
+function quote(t){
+  if(t.fig)return $('f'+t.i).querySelector('svg').getAttribute('aria-label')
+  const chunks=sources[t.i].text.slice(t.a,t.b+1)
+  chunks[chunks.length-1]=chunks.at(-1).slice(0,t.end)
+  chunks[0]=chunks[0].slice(t.start)
+  return chunks.map((s,k)=>(k&&t.a+k!==3?'\n':'')+s).join('')
+}
+const nodeFor=t=>t.fig?$('f'+t.i):$('s'+t.i+t.a)
+function rangeOf(t){
+  const r=new Range()
+  r.setStart(nodeFor(t).firstChild,t.start)
+  r.setEnd($('s'+t.i+t.b).firstChild,t.end)
+  return r
+}
+function paint(){
+  const ranges=state.clips.filter(t=>!t.fig).map(rangeOf)
+  CSS.highlights.set('pin',new Highlight(...ranges))
+  CSS.highlights.delete('located')
+  document.querySelectorAll('figure').forEach((fig,i)=>{
+    fig.classList.toggle('located',!!target?.fig&&i===target.i)
+    fig.querySelector('button').textContent=state.clips.some(t=>t.fig&&t.i===i)?'查看批注':'摘图'
+  })
+  if(target&&!target.fig)CSS.highlights.set('located',new Highlight(rangeOf(target)))
+}
+function selectedText(){
+  const sel=getSelection()
+  if(!sel.rangeCount||sel.isCollapsed)return null
+  const r=sel.getRangeAt(0)
+  const start=r.startContainer.parentElement?.closest('.part'),end=r.endContainer.parentElement?.closest('.part')
+  if(!start||!end||start.id[1]!==end.id[1])return null
+  const i=+start.id[1],a=+start.id[2],b=+end.id[2]
+  if(a<2&&b>=2)return null
+  const t={i,a,b,start:r.startOffset,end:r.endOffset}
+  return quote(t).trim()?t:null
+}
+document.addEventListener('selectionchange',()=>{
+  if(document.activeElement.matches('input,textarea')){$('extract').hidden=true;return}
+  pending=selectedText()
+  if(!pending){$('extract').hidden=true;return}
+  const box=getSelection().getRangeAt(0).getBoundingClientRect()
+  $('extract').hidden=false
+  $('extract').style.left=Math.max(6,Math.min(box.left,innerWidth-125))+'px'
+  $('extract').style.top=(box.top>48?box.top-41:box.bottom+4)+'px'
+})
+$('extract').onpointerdown=e=>e.preventDefault()
+$('extract').onclick=()=>{if(pending)add(pending)}
+function panel(notes){
+  $('workspace').classList.toggle('quotes',notes)
+  $('show').setAttribute('aria-pressed',notes)
+  $('write').setAttribute('aria-pressed',!notes)
+}
+function layout(){
+  const dual=state.dual&&!mobile.matches
+  books.classList.toggle('dual',dual)
+  for(let i=0;i<2;i++){
+    const doc=$('doc'+i)
+    doc.hidden=!dual&&state.book!==i
+    $('book'+i).setAttribute('aria-pressed',!dual&&state.book===i)
+    if(!doc.hidden)doc.scrollTop=state.pos[i]
+  }
+  $('dual').setAttribute('aria-pressed',dual)
+  $('back').disabled=!historyStack.length
+  paint()
+}
+function remember(){
+  historyStack.push({book:state.book,dual:state.dual,pos:[...state.pos],target,editing,query:q.value,caret:state.caret,scroll:state.scroll,body:state.draft})
+}
+function navigate(i,dual=false){
+  if(state.book===i&&state.dual===dual)return
+  remember()
+  state.book=i;state.dual=dual
+  target=null
+  layout();save()
+}
+$('book0').onclick=()=>navigate(0)
+$('book1').onclick=()=>navigate(1)
+$('dual').onclick=()=>navigate(target?.i??state.book,!state.dual)
+mobile.onchange=layout
+function locate(t,push=true){
+  if(push)remember()
+  state.book=t.i
+  target=t
+  layout()
+  const doc=$('doc'+t.i),top=doc.getBoundingClientRect().top
+  const rect=t.fig?nodeFor(t).getBoundingClientRect():rangeOf(t).getBoundingClientRect()
+  const point=doc.scrollTop+rect.top-top
+  if(point+rect.height<doc.clientHeight-8)doc.scrollTop=0
+  else if(rect.top<top+8||rect.bottom>top+doc.clientHeight-8)doc.scrollTop=point-doc.clientHeight*.36
+  state.pos[t.i]=doc.scrollTop
+  save()
+}
+$('back').onclick=()=>{
+  const last=historyStack.pop()
+  state.book=last.book;state.dual=last.dual;state.pos=last.pos
+  target=last.target;q.value=last.query
+  if(last.body===state.draft){state.caret=last.caret;state.scroll=last.scroll}
+  layout()
+  if(last.editing)resume(last.editing)
+  else panel(false)
+  save()
+}
+function resume(id='draft'){
+  const el=$(id)||draft
+  panel(el!==draft)
+  const key=el.id==='draft'?state:record(el.id.slice(1))
+  const at=key.caret||0
+  el.focus()
+  el.setSelectionRange(at,at)
+  el.scrollTop=key.scroll||0
+}
+function watch(el,obj,field){
+  el.onfocus=()=>{editing=el.id;$('resume').hidden=el===draft}
+  function sync(){
+    obj[field]=el.value
+    obj.caret=el.selectionEnd
+    obj.scroll=el.scrollTop
+    save()
+  }
+  el.oninput=()=>{sync();if(el===draft)references()}
+  el.onblur=()=>{sync();if(state.draft)$('resume').hidden=false}
+}
+draft.value=state.draft
+watch(draft,state,'draft')
+$('resume').onclick=$('write').onclick=()=>resume()
+$('show').onclick=()=>panel(true)
+function openBooks(on){
+  books.hidden=!on
+  $('desk').classList.toggle('closed',!on)
+  $('shut').textContent=on?'合上书':'翻开书'
+  $('shut').setAttribute('aria-expanded',on)
+  document.querySelector('nav').hidden=$('find').hidden=!on
+  $('workspace').querySelector('.clips').hidden=!on
+  $('links').hidden=!on
+  $('hits').hidden=$('extract').hidden=true
+  if(on)layout()
+  resume()
+}
+$('shut').onclick=()=>openBooks(books.hidden)
+const record=id=>[...state.clips,...state.links].find(n=>n.id===Number(id))
+const token=t=>'['+t.id+']'
+function add(t){
+  let entry=state.clips.find(c=>c.i===t.i&&c.fig===t.fig&&c.a===t.a&&c.b===t.b&&c.start===t.start&&c.end===t.end)
+  if(!entry){
+    entry={...t,id:state.next++,note:''}
+    state.clips.push(entry)
+  }
+  getSelection().removeAllRanges()
+  $('extract').hidden=true
+  pending=null
+  target=entry
+  if(linkFrom&&linkFrom!==entry.id){join(entry.id);return}
+  renderNotes();paint();save()
+  resume('n'+entry.id)
+}
+function join(id){
+  if(linkFrom===null||linkFrom===id){
+    linkFrom=linkFrom===null?id:null
+    renderNotes()
+    return
+  }
+  const ids=[linkFrom,id]
+  let pair=state.links.find(l=>l.ids.every(n=>ids.includes(n)))
+  if(!pair){
+    pair={id:state.next++,ids,note:''}
+    state.links.push(pair)
+  }
+  linkFrom=null
+  renderNotes();save()
+  if(state.dual&&!mobile.matches)compare(pair,false)
+  else paint()
+  resume('n'+pair.id)
+}
+$('cancel').onclick=()=>{linkFrom=null;renderNotes()}
+function visit(c){
+  locate(c)
+  if(mobile.matches)panel(false)
+}
+function compare(l,push=true){
+  const [a,b]=l.ids.map(record)
+  if(push)remember()
+  state.dual=a.i!==b.i
+  if(a.i!==b.i&&!mobile.matches)locate(b,false)
+  locate(a,false)
+  if(a.i!==b.i&&!mobile.matches){
+    const text=[a,b].filter(c=>!c.fig)
+    CSS.highlights.set('located',new Highlight(...text.map(rangeOf)))
+    for(const fig of [a,b].filter(c=>c.fig))nodeFor(fig).classList.add('located')
+  }
+}
+function references(){
+  $('links').replaceChildren()
+  for(const match of new Set(draft.value.match(/\[\d+\]/g)||[])){
+    const c=record(match.slice(1,-1))
+    if(!c)continue
+    const ref=button(match,()=>c.ids?compare(c):visit(c))
+    ref.className='linkref'
+    ref.title=c.ids?c.ids.map(id=>reference(record(id))).join('、'):reference(c)
+    $('links').append(ref)
+  }
+}
+function cite(c){
+  resume()
+  const at=draft.selectionEnd
+  draft.setRangeText(token(c),at,at,'end')
+  draft.dispatchEvent(new Event('input'))
+}
+function renderNotes(){
+  const y=list.scrollTop
+  list.replaceChildren()
+  $('pairing').textContent=linkFrom?'关联 '+token(record(linkFrom)):''
+  $('cancel').hidden=linkFrom===null
+  $('workspace').classList.toggle('empty',!state.clips.length)
+  const items=[...state.clips,...state.links].sort((a,b)=>a.id-b.id)
+  for(const item of items){
+    const box=make('div',''),row=make('div',''),buttons=make('div','')
+    box.className='item'
+    row.className='line'
+    buttons.className='actions'
+    if(item.ids){
+      const head=make('div','')
+      const [a,b]=item.ids.map(record)
+      head.append(button(token(item)+' 对照',()=>compare(item)),button(token(a),()=>visit(a)),button(token(b),()=>visit(b)))
+      row.append(head)
+    }else{
+      const head=button(token(item)+' '+reference(item),()=>visit(item))
+      head.className='source link'
+      head.title=quote(item)
+      row.append(head)
+      buttons.append(button(linkFrom===item.id?'取消':linkFrom?'与此处关联':'关联',()=>join(item.id)))
+    }
+    buttons.append(button('引用',()=>cite(item)))
+    row.append(buttons)
+    const note=make('textarea','')
+    note.id='n'+item.id
+    note.rows=1
+    note.value=item.note
+    note.placeholder=item.ids?'两处有什么联系？':'写批注'
+    note.setAttribute('aria-label',token(item)+' '+note.placeholder)
+    watch(note,item,'note')
+    box.append(row,note);list.append(box)
+  }
+  list.scrollTop=y
+}
+function matches(i,v){
+  const s=sources[i]
+  const found=[]
+  for(const group of [[0],[1],[2,3],[4],[5],[6]]){
+    const text=group.map(k=>s.text[k]).join('')
+    const at=text.indexOf(v)
+    if(at<0)continue
+    const cut=s.text[group[0]].length
+    const start=at>=cut,end=at+v.length>cut
+    found.push({text,t:{i,a:group[+start],b:group[+end],start:at-(start?cut:0),end:at+v.length-(end?cut:0)}})
+  }
+  return found
+}
+function lookup(){
+  const v=q.value.trim(),box=$('hits')
+  box.replaceChildren()
+  box.hidden=!v
+  if(!v)return
+  function hit(title,text,action){
+    const b=button('',()=>{box.hidden=true;action()})
+    const line=make('span',''),at=text.indexOf(v)
+    if(at<0)line.textContent=text
+    else line.append((at>9?'…':'')+text.slice(Math.max(0,at-9),at),make('mark',v),text.slice(at+v.length))
+    b.append(make('small',title),line)
+    box.append(b)
+  }
+  for(const [i,s] of sources.entries()){
+    const f={i,fig:true}
+    if((quote(f)+$('f'+i).querySelector('small').textContent+s.name).includes(v))hit(reference(f),quote(f),()=>locate(f))
+    const found=matches(i,v)
+    for(const {t,text} of found)hit(reference(t),text,()=>locate(t))
+    const terms=['端点','边界','起点','终点','交班','相接']
+    if(terms.includes(v)&&!found.some(({t})=>t.a===1)){
+      const rule=full(i,1)
+      hit(reference(rule)+' · 相关条件',quote(rule),()=>locate(rule))
+    }
+  }
+  for(const item of [...state.clips,...state.links]){
+    if(item.note.includes(v)||token(item)===v)hit(token(item)+(item.ids?' 对照':' 批注'),item.note||reference(item),()=>{
+      remember()
+      if(item.ids)locate(record(item.ids[0]),false)
+      else locate(item,false)
+      resume('n'+item.id)
+    })
+  }
+  if(state.draft.includes(v))hit('我的推演',state.draft,()=>{
+    remember();layout();resume()
+    const at=state.draft.indexOf(v)+v.length
+    draft.setSelectionRange(at,at)
+  })
+  if(!box.childElementCount)box.append(make('small','没找到「'+v+'」'))
+}
+q.oninput=q.onfocus=lookup
+q.onkeydown=e=>{
+  if(e.isComposing)return
+  if(e.key==='Enter')$('hits').querySelector('button')?.click()
+  if(e.key==='ArrowDown'){e.preventDefault();$('hits').querySelector('button')?.focus()}
+}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#find'))$('hits').hidden=true})
+document.addEventListener('keydown',e=>{
+  if(e.isComposing)return
+  if(e.key==='Escape'){
+    if(!$('hits').hidden){$('hits').hidden=true;resume(editing||'draft')}
+    else if(linkFrom){linkFrom=null;renderNotes()}
+    else if(!books.hidden&&historyStack.length)$('back').click()
+  }
+  if(e.ctrlKey&&e.key.toLowerCase()==='k'&&!books.hidden){e.preventDefault();q.focus();q.select()}
+})
+$('download').onclick=()=>{
+  const lines=['我的推演',state.draft]
+  for(const c of state.clips)lines.push('',token(c)+' '+reference(c),quote(c),c.note?'批注　'+c.note:'')
+  for(const l of state.links)lines.push('',token(l)+' 对照 '+l.ids.map(id=>token(record(id))).join(' 与 '),l.note)
+  const link=make('a','')
+  link.download='孔距与交班-对读手稿.txt'
+  link.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/plain;charset=utf-8'}))
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+renderNotes()
+references()
+layout()
+panel(false)
+if(state.draft)$('resume').hidden=false
+</script>
+</html>
