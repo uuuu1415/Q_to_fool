@@ -78,6 +78,8 @@
 
 [第十轮 · 私人推演、知识表达、教材创作与发布](ui-research/convergence-10.md)　[讲义编写台](ui-research/edition-study.html) · [18 图核对及往返走查](ui-research/edition-cases.md)
 
+[第十一轮 · 从教材到讲解、练习、自测、实验与开放探索](ui-research/convergence-11.md)　[交班那一分钟](ui-research/lesson-lab.html) · [18 图与活动走查](ui-research/lesson-lab-cases.md)
+
 ## 最初的设想
 
 1. [知识图谱与自适应练习](knowledge-map.md) → [个人学习模型与训练引擎](learning-model.md)

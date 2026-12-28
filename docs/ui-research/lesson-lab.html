@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>交班那一分钟</title>
+<style>
+:root{--ink:#21332f;--muted:#53655f;--line:#ccd6cf;--jade:#00665a;--rust:#92471d;--wash:#e8f2ed;--paper:#fffefa;--book:Georgia,"Source Han Serif SC","Songti SC",SimSun,serif;accent-color:var(--jade)}
+*{box-sizing:border-box;scrollbar-color:#94ada2 transparent}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 "Segoe UI","Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}
+::selection{background:#bfe0d4}
+button,textarea,input{font:inherit;color:inherit;caret-color:var(--jade)}
+button{background:transparent;border:0;border-radius:4px;font-size:15px;color:var(--jade);padding:6px 12px;cursor:pointer}
+button:hover, .choice:hover{background:var(--wash)}
+button:disabled{opacity:.5;cursor:default}
+button.main{color:white;background:var(--jade);padding-inline:20px}
+button.main:hover{background:#004b42}
+:focus-visible{outline:2px solid var(--jade);outline-offset:3px}
+header,nav,.row,.tools,.choices,.rule{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+header{justify-content:space-between;margin:auto;padding:14px 0 12px;width:min(1060px,92%);border-bottom:1px solid var(--ink)}
+header span{font:600 18px var(--book);letter-spacing:.04em}
+nav button{color:var(--muted)}
+nav [aria-current]{color:var(--ink);text-decoration:underline 2px var(--jade);text-underline-offset:10px}
+main{width:min(798px,90%);margin:clamp(32px,6vh,72px) auto 70px}
+h1,h2,p,figure{margin:0}
+h1{font:normal clamp(24px,3.2vw,31px)/1.45 var(--book);text-wrap:balance;margin-bottom:12px}
+h2{font-weight:500;font-size:18px;margin:26px 0 6px}
+p{margin-block:9px;overflow-wrap:anywhere;white-space:pre-wrap}
+.copy{font:19px/1.85 var(--book)}
+small,.quiet,figcaption{color:var(--muted);font-size:14px}
+figure{margin:26px 0 32px}
+.dial{position:relative;height:173px;margin:0 38px;font-family:Georgia,"Segoe UI",sans-serif}
+.dial.holes{height:139px}
+.dial span,.dial b{position:absolute;left:var(--x);transform:translateX(-50%);white-space:nowrap;font-weight:normal}
+.bar{position:absolute;left:var(--start);top:46px;height:9px;background:currentColor;width:calc(var(--end) - var(--start));color:var(--jade)}
+.bar.alt{top:70px;color:var(--rust)}
+.bar:after,.bar:before{content:"";position:absolute;top:50%;width:11px;height:11px;border-radius:50%;border:2px solid currentColor;background:currentColor;transform:translate(-50%,-50%)}
+.bar:after{left:100%}
+.openEnd:after,.openStart:before{background:var(--paper)}
+.bar b{left:50%;font:16px "Microsoft YaHei UI",sans-serif;bottom:19px}
+.bar.alt b{bottom:43px}
+.scale{position:absolute;inset:99px 0 auto;border-top:1px solid #748e84}
+.scale span{font-size:15px;padding-top:8px}
+.scale span:before{content:"";position:absolute;left:50%;top:-4px;height:7px;border-left:1px solid #748e84}
+.dial .point{top:83px;height:16px;border-left:1px dashed var(--ink)}
+.dial .point b{font:14px "Microsoft YaHei UI",sans-serif;top:54px}
+.dial .point:after{content:"";position:absolute;left:-4px;bottom:-4px;width:7px;height:7px;background:var(--ink);transform:rotate(45deg)}
+
+.rule{justify-content:space-between;border-block:1px solid var(--line);padding:8px 0}
+.choices{gap:8px 28px;margin:16px 0 24px}
+.choice{display:flex;align-items:center;gap:8px;font-size:16px;border-radius:4px;padding:6px;cursor:pointer}
+input{width:17px;height:17px;margin:0}
+label:has(+textarea){display:block;font-size:15px;color:var(--muted);margin-top:19px}
+textarea{display:block;resize:vertical;width:100%;border:0;border-bottom:1px solid #849a90;background:transparent;min-height:80px;padding:8px 1px;line-height:1.8;border-radius:0}
+textarea:focus{outline:none;border-color:var(--jade);box-shadow:0 1px var(--jade)}
+.tools{margin-top:20px;gap:5px 10px}
+.tools button:first-child:not(.main){margin-left:-10px}
+.tools .main,.push{margin-left:auto}
+section+section,article+article{border-top:1px solid var(--line);margin-top:26px;padding-top:18px}
+details{margin-block:18px}
+summary{cursor:pointer;color:var(--jade);font-size:14px;width:fit-content}
+.note{color:var(--rust);font-size:15px}
+aside{border-top:1px solid var(--line);padding:10px 0;margin-top:26px}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:15px;margin:18px 0}
+td,th{border-bottom:1px solid var(--line);padding:8px 6px 8px 0;font-weight:400}
+th{color:var(--muted);font-size:14px}
+td button{padding:5px 7px}
+#test>article:first-child h2{margin-top:0}
+@media(max-width:630px){
+ header{flex-direction:column;align-items:flex-start;gap:8px;padding-top:20px}
+ nav{width:100%;justify-content:space-between;gap:0}nav button{padding-inline:5px}
+ main{margin-top:25px}.choices{gap:3px 10px}.choice{font-size:15px}
+ .tools{gap:6px}.tools button{padding-inline:8px}
+ .dial{margin-inline:24px}.scale span{font-size:13px}
+ .dial .point b{font-size:13px}.copy{font-size:18px}
+ .rule{font-size:14px}td,th{font-size:13px}td button{font-size:13px}
+}
+@media print{button,nav,.tools,details{display:none}textarea{display:none}article{break-inside:avoid}}
+</style>
+<header><span>交班那一分钟</span><nav aria-label="学习活动"></nav></header>
+<main></main>
+<script>
+const $=s=>document.querySelector(s)
+const key='qtfl-activities-11'
+const modes={read:'讲解',write:'练习',test:'自测',lab:'实验',design:'开放探索'}
+const names=['早班','午班','两班','都不记']
+const s=JSON.parse(sessionStorage.getItem(key))||{mode:'write',pick:'',reason:'',visits:[],copies:[],hint:false,checked:false,
+  a:false,b:true,guess:'',trials:[],links:[],plan:'',caseText:'',q0:'',q1:'',drafts:[],sealed:false,shown:[]}
+const save=()=>sessionStorage.setItem(key,JSON.stringify(s))
+const esc=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const btn=(action,label,cls='')=>'<button class="'+cls+'" data-do="'+action+'">'+label+'</button>'
+function field(id,label,rows=3){
+ return '<label for="'+id+'">'+label+'</label><textarea id="'+id+'" rows="'+rows+'">'+esc(s[id])+'</textarea>'
+}
+function choices(id){
+ return '<div class="choices" role="radiogroup" aria-label="'+(id==='pick'?'登记班次':'预计登记班次')+'">'+names.map(n=>'<label class="choice"><input type="radio" name="'+id+'" value="'+n+'" '+(s[id]===n?'checked':'')+'>'+n+'</label>').join('')+'</div>'
+}
+function preserve(what){
+ if(!s.checked&&(s.pick||s.reason.trim())){
+   const last=s.copies.at(-1)
+   if(!last||last.pick!==s.pick||last.reason!==s.reason)s.copies.push({what,pick:s.pick,reason:s.reason})
+ }
+ if(!s.sealed){
+   if(!s.visits.includes(what))s.visits.push(what)
+   const last=s.drafts.at(-1)
+   if((s.q0.trim()||s.q1.trim())&&(!last||last.q0!==s.q0||last.q1!==s.q1))
+     s.drafts.push({what,q0:s.q0,q1:s.q1})
+ }
+}
+function copies(){
+ return s.copies.map(c=>'<details><summary>'+c.what+'前的作答</summary><p>'+[c.pick,esc(c.reason)].filter(Boolean).join('　')+'</p></details>').join('')
+}
+function dial(clock=true,a=false,b=true){
+ const x=clock?50:100/3,labels=clock?['08:00','10:00','12:00']:['34','38','46']
+ const marks=[0,x,100].map((l,i)=>'<span style="--x:'+l+'%">'+labels[i]+'</span>').join('')
+ return '<div class="dial '+(clock?'':'holes')+'" aria-hidden="true"><div class="bar '+(clock&&!a?'openEnd':'')+'" style="--start:0%;--end:'+x+'%"><b>'+(clock?'早班':'甲')+'</b></div>'+
+ '<div class="bar alt '+(clock?'openEnd ':'')+(!b?'openStart':'')+'" style="--start:'+x+'%;--end:100%"><b>'+(clock?'午班':'乙')+'</b></div>'+
+ '<div class="scale">'+marks+'</div>'+(clock?'<span class="point" style="--x:50%"><b>接通</b></span>':'')+'</div>'
+}
+function roster(a=false,b=true){
+ return '<figure role="img" aria-label="早班八点起，'+(a?'含':'不含')+'十点。午班'+(b?'含':'不含')+'十点，十二点结束，不含十二点。电话十点接通。">'+dial(true,a,b)+'</figure>'
+}
+const help='先遮住响铃时间，再分别看两班的端点。'
+const solution='午班登记。早班在空心点处已经结束，午班从实心点开始。响铃时早班还在值班，登记却看接通时刻。'
+function practice(){
+ return '<h1>这通电话记在哪一班？</h1><p class="copy">电话在 09:59 响起。值班室按接通时刻登记。</p>'+roster()+
+ (s.checked?'<section><h2>交出的记录</h2><p>'+[s.pick,esc(s.reason)].filter(Boolean).join('　')+'</p>'+copies()+'<aside><p class="copy">'+solution+'</p></aside><div class="tools">'+btn('lab','改一次排班')+btn('design','写交班约定')+btn('test','换材料自测','main')+'</div></section>':
+ choices('pick')+field('reason','理由')+(s.hint?'<p class="note">'+help+'</p>':'')+
+ '<div class="tools">'+(!s.hint?btn('hint','给点思路'):'')+btn('check','留稿并对照','main')+'</div>'+copies())
+}
+function lesson(){
+ return '<h1>能凭孔的位置认出打孔机吗？</h1><p class="copy">量一量纸张左边缘到孔心的距离。两台机器各有一个加工范围，范围内的每个值都可能出现。</p>'+
+ '<figure role="img" aria-label="甲从34到38毫米，乙从38到46毫米，均含两端。">'+dial(false)+'<figcaption>孔心距左边缘，单位为毫米</figcaption></figure>'+
+ '<p class="copy">实心点把端点算进去，空心点把它排除在外。图里相接的两个点都是实心，刚好量到 38 毫米，两台机器都有可能。</p>'+
+ '<p class="copy">把纸换一张。若量到 37.9 毫米，乙就做不到了。一次认不出，还能不能说每次都认不出？</p>'+
+ '<div class="tools">'+btn('lab','试试空心点')+btn('write',s.checked?'回看登记':'回到排班表','main')+'</div>'
+}
+// Four authored observations. Predictions and written work are never scored here.
+const observations={'01':'午班','10':'早班','11':'两班','00':'都不记'}
+const pair=()=>Number(s.a)+''+Number(s.b)
+function record(t){return '早班'+(t.id[0]==='1'?'含':'不含')+'十点，午班'+(t.id[1]==='1'?'含':'不含')+'十点。预计'+t.guess+'，实记'+observations[t.id]+'。'}
+function notebook(){
+ return !s.trials.length?'':'<table><thead><tr><th>早班末</th><th>午班初</th><th>预计</th><th>实记</th><th></th></tr></thead><tbody>'+s.trials.map(t=>
+ '<tr><td>'+(t.id[0]==='1'?'含':'不含')+'</td><td>'+(t.id[1]==='1'?'含':'不含')+'</td><td>'+t.guess+'</td><td>'+observations[t.id]+'</td><td>'+btn('cite'+t.id,s.links.includes(t.id)?'查看引用':'引用到草稿')+'</td></tr>').join('')+'</tbody></table>'
+}
+function lab(){
+ const tested=s.trials.some(t=>t.id===pair())
+ return '<h1>交班这一刻，谁来登记？</h1><p class="copy">同一通电话，改一改两班的起止约定。</p>'+roster(s.a,s.b)+
+ '<div class="rule">'+['早班含结束时刻','午班含开始时刻'].map((v,i)=>'<label class="choice"><input type="checkbox" id="'+('ab'[i])+'" '+(s['ab'[i]]?'checked':'')+'>'+v+'</label>').join('')+'</div>'+
+ (!tested?'<h2>预计登记班次</h2>'+choices('guess')+'<div class="tools">'+btn('run','试登一次','main')+'</div>':'')+
+ notebook()+(tested?'<div class="tools">'+btn('write','回到原排班')+btn('design','拟一份交班约定','main')+'</div>':'')
+}
+function exploration(){
+ return '<h1>给下一班写一条交班约定</h1><p class="copy">每通来电只登一次。假如两台值班钟相差一分钟，你的约定还管用吗？</p>'+
+ field('plan','交班约定',4)+field('caseText','挑一通最容易出错的电话，按约定走一遍。',4)+
+ (s.links.length?'<aside><h2>引用的试登记录</h2>'+s.links.map(id=>'<div class="row"><p>'+record(s.trials.find(t=>t.id===id))+'</p>'+btn('drop'+id,'移除')+'</div>').join('')+'</aside>':'')+
+ '<div class="tools">'+btn('lab','去试登')+btn('export','导出交班稿','main')+'</div>'
+}
+const questions=[
+ ['收银台','店规写着「满 50 元免运费」「50 元及以下收运费」。每笔订单能唯一确定运费是否收取吗？说明理由，并给出你会采用的写法。','恰好 50 元时两条同时适用。若保留免运费的承诺，第二条可改为「不足 50 元收运费」。若保留第二条，也可以把第一条改成「超过 50 元免运费」。'],
+ ['仓库截单','包裹在 17:58 到库，18:03 打印回执。仓库按扫码时刻分批，18:00 之前归今天，其余归明天。能确定这一件归哪批吗？写下依据。','缺少扫码记录。17:59 和 18:01 扫码都与题面相容，批次却不同。即使知道整点归明天，也得先知道实际扫码时刻。']
+]
+function testNotes(){
+ if(!s.visits.length)return ''
+ const drafts=s.drafts.map(d=>'<details><summary>'+d.what+'前的自测稿</summary>'+
+   questions.map(([title],i)=>d['q'+i].trim()?'<h2>'+title+'</h2><p>'+esc(d['q'+i])+'</p>':'').join('')+'</details>').join('')
+ return '<details id="materials"><summary>'+(s.sealed?'交卷前':'作答时')+'看过的材料</summary><p>'+s.visits.join('、')+'</p>'+drafts+'</details>'
+}
+function test(){
+ return '<div id="test">'+questions.map(([title,task,answer],i)=>'<article><h2>'+title+'</h2><p class="copy">'+task+'</p>'+
+ (s.sealed?'<p>'+ (s['q'+i].trim()?esc(s['q'+i]):'未作答')+'</p>'+(s.shown.includes(i)?'<aside><p class="copy">'+answer+'</p></aside>':btn('show'+i,'看参考思路')):field('q'+i,'作答',3))+'</article>').join('')+'</div>'+
+ testNotes()+
+ '<div class="tools">'+(s.sealed?btn('design','去写交班约定'):btn('paper','下载空白题纸')+btn('seal','整组交卷','main'))+'</div>'
+}
+function download(name,body,type){
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([body],{type}))
+ link.download=name;link.click()
+ setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+function sheet(){
+ const body=questions.map(([title,task])=>'<article><h2>'+title+'</h2><p>'+task+'</p></article>').join('')
+ download('两份记录.html','<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>两份记录</title><style>body{max-width:42em;margin:6% auto;padding:0 6%;font:18px/1.8 SimSun,serif}article{break-inside:avoid;padding-bottom:8em;border-bottom:1px solid #bbb}h2{font-size:20px}</style>'+body+'</html>','text/html')
+}
+function update(){
+ const seal=$('[data-do="seal"]')
+ if(seal)seal.textContent=Boolean(s.q0.trim())!==Boolean(s.q1.trim())?'交卷，留空一题':'整组交卷'
+ for(const [act,ok] of Object.entries({check:s.pick||s.reason.trim(),run:s.guess,export:s.plan.trim()||s.caseText.trim()||s.links.length,seal:s.q0.trim()||s.q1.trim()})){
+   const el=$('[data-do="'+act+'"]')
+   if(el)el.disabled=!ok
+ }
+}
+const views={read:lesson,write:practice,lab,test,design:exploration}
+function render(focus){
+ $('nav').innerHTML=Object.entries(modes).map(([id,name])=>'<button data-do="'+id+'" '+(s.mode===id?'aria-current="page"':'')+'>'+name+'</button>').join('')
+ $('main').innerHTML=views[s.mode]()
+ update();save()
+ const el=focus&&$(focus)
+ if(el){if(!el.matches('button,input'))el.tabIndex=-1;el.focus({preventScroll:true});el.scrollIntoView({block:'nearest'})}
+}
+document.addEventListener('input',e=>{
+ const el=e.target
+ if(el.tagName==='TEXTAREA')s[el.id]=el.value
+ if(el.type==='radio')s[el.name]=el.value
+ if(el.type==='checkbox'){
+   s[el.id]=el.checked;s.guess=''
+   render('#'+el.id)
+   return
+ }
+ save();update()
+})
+function go(to){
+ if(to==='read')preserve('孔距例题')
+ if(to==='lab')preserve('排班实验')
+ if(to==='write'&&s.checked)preserve('登记解析')
+ else if(to==='write'&&s.hint)preserve('练习提示')
+ if(to==='design'&&s.links.length)preserve('试登记录')
+ if(to==='test'&&s.shown.length)preserve('自测参考思路')
+ s.mode=to;render('main h1, main h2');window.scrollTo(0,0)
+}
+document.addEventListener('click',e=>{
+ const act=e.target.closest('button')?.dataset.do
+ if(!act)return
+ if(act in modes){if(act!==s.mode)go(act);return}
+ if(act==='paper')return sheet()
+ if(act==='export')return download('交班约定.txt',['交班约定',s.plan,'来电推演',s.caseText,...s.links.map(id=>record(s.trials.find(t=>t.id===id)))].join('\n\n'),'text/plain')
+ if(act.startsWith('cite')){
+   const id=act.slice(4);if(!s.links.includes(id))s.links.push(id)
+   return go('design')
+ }
+ if(act.startsWith('drop')){s.links=s.links.filter(id=>id!==act.slice(4));return render('main [data-do="lab"]')}
+ if(act==='hint'){preserve('练习提示');s.hint=true;return render('.note')}
+ if(act==='check'){s.checked=true;preserve('登记解析');return render('aside')}
+ if(act==='run'){
+   const id=pair();s.trials.push({id,guess:s.guess});s.guess=''
+   preserve('试登记录')
+   return render('tbody tr:last-child')
+ }
+ if(act==='seal'){s.sealed=true;render('#test h2');window.scrollTo(0,0);return}
+ if(act.startsWith('show')){
+   const i=Number(act.at(-1));s.shown.push(i)
+   if(!s.checked)preserve('自测参考思路')
+   return render('article:nth-child('+(i+1)+') aside')
+ }
+})
+render()
+</script>
+</html>
