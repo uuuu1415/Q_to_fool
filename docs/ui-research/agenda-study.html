@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>测量误差 · 我的学习安排</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#203637;--dim:#546968;--line:#d3dcd8;--water:#006860;--wash:#eaf3ef;--clay:#924622;--paper:#fffefa;--font:"Segoe UI","Microsoft YaHei UI",sans-serif}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 var(--font);font-variant-numeric:tabular-nums;scrollbar-color:#9eb4ae var(--paper)}
+::selection{background:#cbe9dc}
+[hidden]{display:none!important}
+button,input,textarea{color:inherit;font:inherit;accent-color:var(--water);caret-color:var(--water)}
+button,summary,a{cursor:pointer;color:var(--water);text-underline-offset:4px}
+button{font-size:14px;border:0;background:none;border-radius:4px;padding:5px 8px;transition:background-color .14s}
+button:hover:not(:disabled){background:var(--wash)}
+button:disabled{opacity:.52;cursor:default}
+:focus-visible{outline:2px solid var(--water);outline-offset:3px}
+summary:hover{text-decoration:underline}
+main{max-width:1100px;margin:0 auto;padding:clamp(18px,4vw,52px) clamp(16px,4vw,46px)}
+header,footer,.row,.choices,.actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+header,footer,.row{justify-content:space-between}
+header{border-bottom:1px solid var(--ink);padding-bottom:17px}
+h1,h2,p,fieldset{margin:0}
+h1{font-size:21px;font-weight:500}
+h2{font-size:17px;font-weight:500}
+small,.quiet,footer,summary{font-size:14px}
+small,.quiet,footer{color:var(--dim)}
+button.line{padding-inline:2px;text-decoration:underline;text-decoration-color:#93b7ad}
+button.primary{padding:7px 17px;background:var(--water);color:white}
+button.primary:hover:not(:disabled){background:#004d47}
+.layout{display:grid;grid-template-columns:minmax(0,1.58fr) minmax(285px,1fr);gap:clamp(32px,5vw,73px);padding:30px 0 46px}
+.heading{display:flex;align-items:baseline;gap:15px;margin-bottom:22px}
+.date{font-size:25px;line-height:1.4;font-weight:400}
+.date b{font:normal 34px/1 Georgia,serif}
+fieldset{border:0;padding:0;min-width:0}
+legend{float:left;padding:5px 0;font-size:14px;color:var(--dim);margin-right:19px}
+.choices{gap:5px}
+.choices button{font-variant-numeric:tabular-nums;padding:4px 10px}
+button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-decoration-color:var(--water);text-decoration-thickness:2px;text-underline-offset:7px}
+#rail{display:flex;gap:16px;margin:23px 0 13px}
+.slot{min-width:0}
+.ticks{display:flex;justify-content:space-between;color:var(--dim);font-size:13px}
+.blocks{display:flex;height:44px;margin:6px 0}
+.block{display:grid;place-content:center;text-align:center;color:var(--ink);background:#e9ece8;font-size:14px;line-height:1.35}
+.work{background:var(--water);color:white}
+.check{background:#cfe6de;color:#204b43}
+#cost{min-height:25px;font-size:14px;color:var(--dim)}
+#cost.warn{color:var(--clay)}
+.works{margin:22px 0 18px}
+.works label{display:flex;gap:12px;align-items:center;cursor:pointer;padding:10px 4px 10px 0;border-block-start:1px solid var(--line)}
+.works label:last-child{border-bottom:1px solid var(--line)}
+.works label:hover{color:var(--water)}
+.works small{margin-left:auto}
+input[type=radio]{height:16px;width:16px;margin:0}
+#editor,#reentry,#entry{margin-top:24px}
+#prompt{margin:12px 0}
+textarea{display:block;width:100%;resize:vertical;padding:10px 12px;background:#fff;border:1px solid #98aaa5;border-radius:3px;min-height:96px}
+textarea::placeholder{color:var(--dim)}
+#editor .actions,#reentry .actions,#compare .actions{margin-top:12px}
+#decision{margin-top:18px}
+#decision label{display:block;padding:4px 0}
+#decision button{margin-top:12px}
+aside{min-width:0}
+aside>.row{min-height:35px;margin-bottom:12px}
+.when{display:grid;grid-template-columns:66px 1fr;gap:10px;padding:19px 0;border-top:1px solid var(--line)}
+.when time{font:normal 21px/1.35 "Segoe UI",sans-serif;white-space:nowrap}
+.when small{display:block;margin-top:4px}
+.when button{margin-top:5px}
+#review{color:var(--water)}
+#compare{border-top:1px solid var(--line);padding-top:12px}
+#reason{font-size:15px;margin-top:10px}
+#pick{border:1px solid #a1b6ac;background:transparent;border-radius:3px;padding:4px;width:155px;font-size:14px}
+#change{margin-top:8px}
+#note{margin:12px 0;color:var(--water);font-size:14px}
+blockquote{margin:10px 0 15px;white-space:pre-wrap;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);padding-top:14px;gap:12px}
+footer button{color:var(--dim)}
+.actions{gap:6px 12px}
+footer label{cursor:pointer}
+#mode{margin:0;display:flex;flex-wrap:wrap;gap:3px}
+#mode button{padding-inline:6px}
+@media(max-width:820px){.layout{grid-template-columns:1fr;gap:36px}main{max-width:660px}.when{padding:14px 0}}
+@media(max-width:480px){.layout{padding:21px 0}.heading{margin-bottom:12px}legend{float:none}.choices button{padding-inline:7px}.ticks{font-size:12px}.block{font-size:13px}.when{grid-template-columns:58px 1fr}.when time{font-size:20px}header{gap:12px}.works label{gap:8px}.works small{font-size:13px}.actions{gap:7px}#rail{gap:12px;margin-top:16px}}
+</style>
+<main>
+<header><h1>测量误差</h1><div class="actions"><a href="trajectory-study.html" target="_blank" rel="noopener" class="quiet">看上次的原稿</a><button id="export">导出安排</button></div></header>
+<div class="layout">
+<section aria-label="今天">
+  <div class="heading"><h2 class="date" id="date"></h2><small id="weekday"></small></div>
+  <div id="plan">
+    <fieldset><legend>今天有</legend><div class="choices" id="times">
+      <button>连续 10 分钟</button><button>6 ＋ 4 分钟</button><button>4 ＋ 6 分钟</button>
+    </div></fieldset>
+    <div id="rail"></div>
+    <p id="cost" role="status"></p>
+    <div class="works" id="works">
+      <label><input type="radio" name="work" value="test">判断一组新读数<small>6 分钟</small></label>
+      <label><input type="radio" name="work" value="report">写报告里的测量依据<small>连续 9 分钟</small></label>
+      <label><input type="radio" name="work" value="rest">今天留空</label>
+    </div>
+    <div class="actions"><button id="start" class="primary">开始</button><button id="later">三天后再来</button></div>
+  </div>
+  <div id="reentry" hidden>
+    <h2 id="resumeTitle"></h2><blockquote id="excerpt"></blockquote>
+    <p id="remaining" class="quiet"></p>
+    <div class="actions"><button id="resume" class="primary">接着写</button><button id="shelve">先搁下</button></div>
+  </div>
+  <div id="editor" hidden>
+    <div class="row"><h2 id="workTitle"></h2><small id="slot"></small></div>
+    <p id="prompt"></p>
+    <textarea id="draft" aria-label="我的草稿" placeholder="写下判断和依据"></textarea>
+    <div class="actions"><button class="primary" id="finish">写好了</button><button id="interrupt">写了 3 分钟，三天后继续</button><button id="back">返回安排</button></div>
+    <div id="decision" hidden>
+      <p>这次是怎么做的？</p>
+      <label><input type="radio" name="how" value="own"> 自己写出了依据</label>
+      <label><input type="radio" name="how" value="help"> 看过提示才写出</label>
+      <label><input type="radio" name="how" value="unsure"> 还有疑问</label>
+      <button class="primary" id="save" disabled>记下这次</button>
+    </div>
+  </div>
+  <div id="entry" hidden>
+    <h2 id="savedTitle"></h2><blockquote id="savedDraft"></blockquote>
+    <p class="quiet" id="savedHow"></p>
+    <div class="actions"><button id="advance">三天后再来</button></div>
+  </div>
+</section>
+<aside aria-label="我的安排">
+  <div class="row"><h2>我的安排</h2><button class="line" id="goal">换个目标</button></div>
+  <div class="when" id="review"><time></time><div>换一组数据再试<small id="why"></small>
+    <button class="line" id="editDate">改期</button>
+    <div id="change" hidden><input id="pick" type="date" aria-label="下次练习日期" max="2027-02-28" required><button id="setDate">定下</button></div>
+  </div></div>
+  <div class="when" id="due"><time>1.15</time><div>交测量报告<small id="deadline"></small></div></div>
+  <div class="when" id="target"><time>3.01</time><div id="objective"></div></div>
+  <div id="compare">
+    <button class="line" id="ask" aria-expanded="false">对照建议</button>
+    <div id="advice" hidden><p id="reason"></p><div class="actions" id="options"></div></div>
+  </div>
+  <p id="note" role="status"></p>
+</aside>
+</div>
+<footer><div class="actions">规划建议<div id="mode"><button>每次显示</button><button>我来问</button><button>关闭</button></div></div>
+<div class="actions"><button id="reset">重置试读</button></div></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const windows=[[[1200,10]],[[750,6],[1200,4]],[[750,4],[1200,6]]]
+const tasks={test:'判断一组新读数',report:'写报告里的测量依据',rest:'今天留空'}
+const goals=['独立判断一组陌生数据能否区分两台仪器，并写出依据。','向同伴讲清怎样选量具，用一组数据回应质疑。']
+const results={own:'自己写出了依据',help:'看过提示才写出',unsure:'还有疑问',report:'写下了报告依据',rest:'今天留空'}
+const drafts={test:'',report:''}
+let day=4, layout=1, task='test', goal=0, appointment='2027-01-12', mode=1, show=false
+let stage='plan', paused=null, record=null, previous=null, undo='', changed=false
+const current=()=>appointment>jan(day)?'下次练习':'原定练习'
+const jan=d=>'2027-01-'+String(d).padStart(2,'0')
+const short=d=>Number(d.slice(5,7))+'.'+d.slice(-2)
+const full=d=>Number(d.slice(5,7))+' 月 '+Number(d.slice(-2))+' 日'
+const clock=m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0')
+const minutes=()=>({test:6,report:9,rest:0})[task]-(paused===task?3:0)
+function toggleGroup(id,index){
+  Array.from($(id).children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)))
+}
+function timetable(){
+  const slots=windows[layout], work=minutes()
+  const first=slots.findIndex(([,len])=>work>0&&len>=work)
+  let check=false
+  $('rail').replaceChildren()
+  slots.forEach(([start,len],i)=>{
+    const section=document.createElement('div')
+    section.className='slot'
+    section.style.flex=len
+    section.innerHTML='<div class="ticks"><span>'+clock(start)+'</span><span>'+clock(start+len)+'</span></div><div class="blocks"></div>'
+    let free=len
+    function block(size,label,type){
+      const b=document.createElement('span')
+      b.className='block '+type
+      b.style.flex=size
+      b.textContent=label
+      section.lastChild.append(b)
+      free-=size
+    }
+    if(i===first)block(work,paused===task?'续写':task==='test'?'独立作答':'写报告','work')
+    if(task==='test'&&first>=0&&i>=first&&free>=4){
+      block(4,'按需核对','check')
+      check=true
+    }
+    if(free)block(free,free<3?free+'′':'留空','')
+    $('rail').append(section)
+  })
+  const blocked=work>0&&first===-1
+  $('cost').className=blocked?'warn':''
+  $('cost').textContent=blocked?'最长只有 6 分钟。写这段需要连续 9 分钟。':
+    task==='rest'?current()+'在 '+full(appointment)+'。':
+    task==='report'?'写完还剩 '+(10-work)+' 分钟。':
+    check?(layout===1?'如果已经能说明理由，晚上就留空。': '写完可以直接收笔，余下 4 分钟留空。'):
+    '午间的 4 分钟在作答之前。今晚写完，核对另约。'
+  $('start').disabled=blocked
+  $('start').textContent=task==='rest'?'留空':paused===task?'接着写':task==='test'?'看题':'写报告'
+  if(first>=0)$('slot').textContent=clock(slots[first][0])+' 开始，预计 '+work+' 分钟'
+}
+function suggestion(){
+  const item=record||previous
+  if(!item||item.result==='rest')return null
+  const days={own:14,help:3,unsure:3,report:7}[item.result]
+  const why={
+    own:'这次你自己写出了依据。隔两周，换一组陌生数据。',
+    help:'这次看过提示。隔三天，用新数据独立试一次。',
+    unsure:'先把疑问留在原稿旁，隔三天换一组数据再看。',
+    report:'报告已有一段依据。隔一周，换一份材料独立判断。'
+  }
+  return {date:jan(item.day+days),reason:why[item.result]}
+}
+function advice(){
+  const active=mode!==2&&show
+  $('compare').hidden=mode===2||stage==='editor'||stage==='reentry'
+  $('ask').textContent=active?'收起建议':'对照建议'
+  $('ask').setAttribute('aria-expanded',String(active))
+  $('advice').hidden=!active
+  const box=$('options')
+  box.replaceChildren()
+  if(!active)return
+  const s=suggestion()
+  if(!s){
+    $('reason').textContent=record?'下次从自己的安排接着做。':
+      task==='rest'?(appointment<jan(day)?'有空时再选一天。':'保留原来的复习日。'):
+      task==='report'&&$('start').disabled?'可以把两段合在晚上，或者今天先做新题。':
+      task==='report'?'先留出一段完整时间，写清报告里选用这组数据的理由。':
+      goal?'先想好怎样向同伴解释你的选择。':'先独立写下判断和依据，留到写完再翻原稿。'
+    return
+  }
+  const when=s.date<=jan(day)?'今天':full(s.date)
+  $('reason').textContent=s.reason+(s.date===appointment?' 已排在'+when+'。':' 建议'+when+'再试。')
+  if(s.date===appointment)return
+  if(s.date>jan(day)){
+    const move=document.createElement('button')
+    move.textContent='改到 '+short(s.date)
+    move.className='line'
+    move.onclick=()=>setDate(s.date)
+    box.append(move)
+  }
+  if(appointment<jan(day))return
+  const keep=document.createElement('button')
+  keep.textContent='保留 '+short(appointment)
+  keep.onclick=()=>{show=false;render();$('note').textContent='保留 '+full(appointment)+'。'}
+  box.append(keep)
+}
+function setDate(value){
+  if(value===appointment){$('change').hidden=true;render();return}
+  undo=appointment
+  appointment=value
+  $('change').hidden=true
+  changed=true
+  render()
+}
+function render(){
+  $('date').innerHTML='1 月 <b>'+day+'</b> 日'
+  $('weekday').textContent='2027 年　星期'+(day===4?'一':'四')
+  for(const id of ['plan','reentry','editor','entry'])$(id).hidden=stage!==id
+  toggleGroup('times',layout)
+  toggleGroup('mode',mode)
+  document.querySelectorAll('[name=work]').forEach(r=>r.checked=r.value===task)
+  $('later').hidden=day!==4
+  $('advance').hidden=day!==4
+  $('interrupt').hidden=day!==4
+  $('back').hidden=false
+  $('deadline').textContent='星期五，还有 '+(15-day)+' 天'
+  $('objective').textContent=goals[goal]
+  $('review').querySelector('time').textContent=short(appointment)
+  $('why').textContent=appointment<jan(day)?'原定日期已过':appointment===jan(day)?'今天':appointment==='2027-01-15'?'与交报告同一天':changed?'我改过的日期':'我定的复习日'
+  $('pick').min=jan(day+1)
+  $('editDate').textContent=$('change').hidden?'改期':'取消'
+  $('due').parentNode.insertBefore($('review'),appointment<='2027-01-15'?$('due'):$('target'))
+  $('note').replaceChildren()
+  if(undo){
+    const b=document.createElement('button')
+    b.textContent='撤销改期'
+    b.onclick=()=>{appointment=undo;undo='';changed=appointment!=='2027-01-12';render()}
+    $('note').append('原定 '+short(undo)+'。',b)
+  }
+  timetable()
+  advice()
+}
+function openWork(){
+  if(task==='rest'){complete('rest');return}
+  stage='editor'
+  $('workTitle').textContent=tasks[task]
+  const question=previous?.task==='test'?'两只砝码的读数分别为 45 ± 3 克和 52 ± 2 克。只看一次读数，能判断是哪一只吗？':'两支量具可能给出的读数分别为 18 ± 2 毫米和 23 ± 3 毫米。只看一次读数，能分辨是哪一支吗？'
+  $('prompt').textContent=task==='report'?'这次报告选了哪一组读数？写下选择的依据。':
+    question+(goal?' 请向同伴解释。':'')
+  $('draft').value=drafts[task]
+  $('finish').disabled=!drafts[task].trim()
+  $('decision').hidden=true
+  $('finish').hidden=false
+  $('save').disabled=true
+  document.querySelectorAll('[name=how]').forEach(r=>r.checked=false)
+  render()
+  $('draft').focus()
+  $('draft').setSelectionRange(drafts[task].length,drafts[task].length)
+}
+function complete(result){
+  record={result,day,task,text:drafts[task]||''}
+  stage='entry'
+  show=mode===0
+  $('savedTitle').textContent=tasks[task]
+  $('savedDraft').textContent=record.text
+  $('savedHow').textContent=result==='rest'?'':results[result]
+  render()
+}
+function jump(fromWork){
+  if(fromWork)paused=task
+  previous=record
+  record=null
+  day=7
+  stage='reentry'
+  show=mode===0
+  $('change').hidden=true
+  $('resumeTitle').textContent='1 月 4 日　'+tasks[task]
+  $('excerpt').textContent=previous?previous.text:drafts[task]||''
+  $('remaining').textContent=previous?results[previous.result]:
+    fromWork?'已写 3 分钟，预计还需 '+minutes()+' 分钟。':'当时的安排'
+  $('resume').hidden=Boolean(previous)||task==='rest'
+  $('resume').textContent=fromWork?'接着写':'排到今天'
+  $('shelve').textContent=previous||task==='rest'?'安排今天':'先搁下'
+  if(previous)drafts[previous.task]=''
+  render()
+}
+$('times').onclick=e=>{if(e.target.tagName==='BUTTON'){layout=[...$('times').children].indexOf(e.target);render()}}
+$('works').onchange=e=>{task=e.target.value;render()}
+$('mode').onclick=e=>{if(e.target.tagName==='BUTTON'){mode=[...$('mode').children].indexOf(e.target);show=mode===0;render()}}
+$('goal').onclick=()=>{goal=1-goal;render()}
+$('ask').onclick=()=>{show=!show;render()}
+$('editDate').onclick=()=>{$('change').hidden=!$('change').hidden;$('pick').value=appointment;render();if(!$('change').hidden)$('pick').focus()}
+$('setDate').onclick=()=>{if($('pick').reportValidity())setDate($('pick').value)}
+$('start').onclick=openWork
+$('draft').oninput=e=>{
+  drafts[task]=e.target.value
+  $('finish').disabled=!e.target.value.trim()
+  $('save').disabled=$('finish').disabled||!document.querySelector('[name=how]:checked')
+}
+$('finish').onclick=()=>{
+  if(task==='report'){complete('report');return}
+  $('finish').hidden=true
+  $('decision').hidden=false
+  document.querySelector('[name=how]').focus()
+}
+$('decision').onchange=()=>{$('save').disabled=!drafts[task].trim()}
+$('save').onclick=()=>complete(document.querySelector('[name=how]:checked').value)
+$('back').onclick=()=>{stage='plan';render()}
+$('later').onclick=$('advance').onclick=()=>jump(false)
+$('interrupt').onclick=()=>jump(true)
+$('resume').onclick=()=>{stage='plan';render();if(paused)openWork()}
+$('shelve').onclick=()=>{task='rest';stage='plan';render()}
+$('reset').onclick=()=>location.reload()
+$('export').onclick=()=>{
+  const lines=['测量误差　2027 年']
+  if(stage!=='reentry'&&stage!=='entry')lines.push(full(jan(day))+'　'+tasks[task],...windows[layout].map(([start,len])=>clock(start)+'—'+clock(start+len)), $('cost').textContent)
+  lines.push(full(appointment)+'　换一组数据再试','1 月 15 日　交测量报告','3 月 1 日　'+goals[goal])
+  for(const item of [previous,record])if(item)lines.push(full(jan(item.day))+'　'+tasks[item.task]+'　'+results[item.result],item.text)
+  for(const key of Object.keys(drafts))if(drafts[key]&&record?.task!==key)lines.push(tasks[key]+'　草稿',drafts[key])
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/plain;charset=utf-8'}))
+  a.download='测量误差-学习安排.txt'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+render()
+</script>
+</html>

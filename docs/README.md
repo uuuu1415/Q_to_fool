@@ -70,6 +70,8 @@
 
 [第六轮 · 学习档案、成长轨迹与个人认知数字孪生](ui-research/convergence-06.md)　[知识图谱与成长轨迹试读](ui-research/trajectory-study.html) · [18 图核对与验证](ui-research/trajectory-cases.md)
 
+[第七轮 · 学习规划、复习调度与自主学习](ui-research/convergence-07.md)　[学习安排试读](ui-research/agenda-study.html) · [18 图核对及走查](ui-research/agenda-cases.md)
+
 ## 最初的设想
 
 1. [知识图谱与自适应练习](knowledge-map.md) → [个人学习模型与训练引擎](learning-model.md)
