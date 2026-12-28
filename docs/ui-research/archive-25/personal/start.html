@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>为什么要加回九个矩形？</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fffef9;color:#23342f;font:16px/1.85 "Microsoft YaHei",sans-serif}
+main{max-width:780px;margin:auto;padding:clamp(20px,5vw,44px)}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:#506860}
+header{border-bottom:1px solid #cbd5cf;padding-bottom:12px}
+h1{margin:24px 0 8px;font:600 clamp(23px,4.1vw,33px)/1.46 SimSun,serif}
+h2{font-size:17px;font-weight:600;margin:18px 0 4px}
+p{margin:3px 0 10px}
+small,figcaption,.lead{color:#536760;font-size:14px}
+figure{display:grid;grid-template-columns:40% 1fr;align-items:center;gap:7%;margin:24px 0}
+svg{display:block;width:100%}
+figcaption p{font-size:16px;color:#23342f}
+section{border-top:1px solid #dae2dc;margin-block:20px;break-inside:avoid}
+.summary{font:24px Georgia,serif;letter-spacing:1px;color:#15574b;margin:20px 0}
+summary{cursor:pointer;color:#146456}
+a{color:#18584c}
+footer{border-top:1px solid #afc1b5;padding-top:15px;margin-top:28px}
+@media(max-width:510px){figure{display:block}svg{width:70%;margin:0 auto 16px}}
+@media print{body{background:white}details>p{display:block}footer a{display:none}svg{print-color-adjust:exact}}
+</style>
+<main>
+<header><span>个人手稿　/　计数</span><span>丙　·　教学示例</span></header>
+<h1>为什么要加回九个矩形？</h1><p class="lead">第 7 版是当前稿。我想从选边重新推一遍，所以取回了旧稿。完整算式保留在第 6 版。两种写法都由我写下。</p>
+<figure><svg viewBox="0 0 260 204" role="img" aria-label="三行四列。上排右侧一个深色框，左下一个浅色框，顶边左两段缺失。">
+<path fill="#d6e7de" d="M10 76H130V196H10z"/><path fill="#287263" d="M130 16H250V76H130z"/>
+<g stroke-width="1.7" fill="none"><path stroke="#627875" d="M130 16H250V196H10V16 M10 76H250 M10 136H250 M70 16V196 M130 16V196 M190 16V196"/>
+<path stroke="#fff" opacity=".6" d="M190 17V75"/>
+<path stroke="#12473f" stroke-width="3" d="M10 76H130V196H10zM130 16H250V76H130z"/>
+<path stroke="#b95b33" stroke-width="3" stroke-dasharray="7 5" d="M10 16H130"/></g></svg><figcaption><p>三行四列的方格，去掉顶边从左起的两段单位线。还有多少个边界完整的矩形？</p>虚线表示缺口。浅色框的上边在顶线以下，深色框的上边在顶线上。</figcaption></figure>
+<p class="summary">60 − 12 − (18 − 9) = 39</p><p>当前稿为 <a href="#r7">r7</a>　·　完整解法见 <a href="#r6">r6</a></p>
+<section id="r3"><h2>r3　共同起点</h2><small>本次收录起点</small><p>从 60 个矩形里扣掉 12 个，再扣掉 18 个。哪几个被扣了两次？</p></section>
+<section id="desk"><h2>desk　笔记本离线稿</h2><small>来自 r3</small><p>同时用到两段缺线，左边和顶边就固定了。右边有三种选法，底边也有三种。</p></section>
+<section id="r4"><h2>r4　手机</h2><small>来自 r3</small><p>从反面想，扣掉 12 个以后，第二次只需要再扣 18 − 9 个。</p></section>
+<section id="r5"><h2>r5　手机改写</h2><small>来自 r4</small><p>第二次只多扣九个，所以两个缺口一共影响二十一个。</p></section>
+<section id="r6"><h2>r6　两种解法合在一起</h2><small>来自 desk 和 r5</small><p>第一段会影响 12 个框。第二段影响的 18 个里，左边与顶边固定、右边和底边各有 3 种选法的 9 个框已经扣过。还剩 60 − 12 − (18 − 9) = 39 个。</p></section>
+<section id="r7"><h2>r7　恢复笔记本稿</h2><small>来自 r6，取回 desk 的文字</small><p>同时用到两段缺线，左边和顶边就固定了。右边有三种选法，底边也有三种。</p></section>
+<section><h2>另存的摘句</h2><p>“同时跨过两个缺口的 9 个矩形被扣了两遍，要加回一次。”</p><small>林舟、青禾《缺掉的两条边》第 2 版。原讲义已停用。停用后可永久离线自用，不可转送。</small></section>
+<p class="lead">本人留存，含不可转送的摘句</p>
+<footer><a href="notes.md">纯文字与文件说明</a><a href="records.json">结构化内容</a><a href="manifest.sha256">文件校验清单</a></footer>
+</main>
+</html>

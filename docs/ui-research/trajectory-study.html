@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>学习档案 · 测量误差</title>
+<style>
+:root{--ink:#1d2e33;--text:#536469;--quiet:#58686e;--sea:#006b60;--rust:#99421d;--line:#d8dfdf;--rail:#a6b6b7;--active:#edf5f2;--nums:"Segoe UI","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font:16px/1.65 var(--nums);font-variant-numeric:tabular-nums;background:#fff}
+::selection{background:#c8e3da;color:#162d25}
+button,summary,a,textarea{font:inherit;color:inherit}
+button,summary{cursor:pointer}
+button{color:var(--text);font-size:14px;background:none;border:0;border-radius:3px;padding:6px 10px;white-space:nowrap;line-height:1.5}
+button:hover,summary:hover{background:#eef3f2;color:var(--ink)}
+button:active{background:#deeae5}
+:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+h1,h2,h3,p,blockquote{margin:0}
+main{max-width:1080px;width:91%;margin:clamp(24px,4vh,52px) auto 40px}
+header,.bar,.controls,.end{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:22px}
+h1{font:500 25px/1.45 var(--nums)}
+.controls{gap:4px}
+.controls button[aria-pressed=true]{background:var(--active);color:var(--sea);text-decoration:underline;text-underline-offset:5px}
+#chart{--cols:126px 140px 1fr;position:relative}
+#axis,.lane{display:grid;grid-template-columns:var(--cols)}
+#axis{border-block:1px solid var(--line);align-items:center;padding-block:3px}
+#axis>span{font-size:14px;padding-left:22px;color:var(--text)}
+#months{display:grid;grid-template-columns:30fr 31fr 30fr 31fr;align-items:center}
+#months button{justify-self:start;padding-inline:6px;color:var(--quiet)}
+#months button[aria-pressed=true]{color:var(--sea);text-decoration:underline;text-underline-offset:5px}
+#tree{padding:10px 0;border-bottom:1px solid var(--line)}
+.lane{grid-template-rows:repeat(2,49px);align-items:center;position:relative}
+.fork{grid-row:1/3;grid-column:1;display:flex;align-items:center;position:relative}
+.fork span{font-size:15px;color:#223d47}
+.fork:after{content:"";height:1px;flex:1;background:var(--rail);margin-left:8px}
+.branch{position:relative;display:flex;align-items:center;gap:9px;padding:0 0 0 22px;border-radius:0;color:var(--ink);font-size:15px;text-align:left;height:40px}
+.branch:before{content:"";position:absolute;width:18px;border:1px solid var(--rail);left:0;height:24.5px;border-right:0}
+.upper:before{top:50%;border-bottom:0;border-top-left-radius:8px}
+.lower:before{bottom:50%;border-top:0;border-bottom-left-radius:8px}
+.branch:after{content:"";width:6px;height:6px;background:var(--rail);position:absolute;left:15px;border-radius:50%;top:calc(50% - 3px)}
+.branch span{margin-left:6px}
+.branch.sel{color:var(--sea);text-decoration:underline;text-underline-offset:5px}
+.branch.sel:before{border-color:var(--sea)}
+.branch.sel:after{background:var(--sea)}
+.rail{position:relative;height:100%;display:flex;align-items:center}
+.rail:before{content:"";height:1px;width:100%;background:var(--line)}
+.rail .past{position:absolute;width:var(--until);top:50%;border-top:1px solid #aababa}
+.rail.chosen .past{border-color:var(--sea)}
+.rail .tick{position:absolute;top:0;height:100%;border-left:1px dotted var(--line)}
+.event{position:absolute;left:var(--at);padding:6px;transform:translateX(-13px);display:flex;align-items:center;gap:7px;color:var(--ink);background:#fff;z-index:1}
+.event:before{content:"";width:12px;height:12px;flex:none;background:var(--sea);border-radius:50%}
+.event.miss:before{width:10px;height:10px;transform:rotate(45deg);background:#fff;border:2px solid var(--rust);border-radius:1px}
+.event.miss{color:var(--rust)}
+.event[aria-pressed=true]{outline:1px solid currentColor;outline-offset:1px}
+.event small{font-size:13px;color:var(--quiet)}
+.event.last{flex-direction:row-reverse;transform:translateX(calc(-100% + 13px))}
+.bar{justify-content:space-between;padding:9px 0 10px;font-size:14px;color:var(--quiet)}
+#versions{color:var(--sea);padding-left:0}
+#versions:before{content:"";display:inline-block;width:6px;height:6px;border-top:1.5px solid;border-right:1.5px solid;transform:rotate(45deg);margin-right:10px}
+#versions[aria-expanded=true]:before{transform:rotate(135deg);vertical-align:3px}
+#archive{padding:12px 0 20px;border-bottom:1px solid var(--line)}
+.revision{display:grid;grid-template-columns:82px 132px 1fr;gap:12px;margin:10px 0;align-items:baseline}
+.revision time,.revision span{color:var(--text);font-size:14px}
+.revision p{font:17px/1.75 "SimSun",serif}
+#evidence{margin-top:12px}
+h2{font-size:20px;line-height:1.5;font-weight:500;text-wrap:pretty}
+#work{display:grid;grid-template-columns:1fr 1fr;gap:7%;margin:16px 0 12px}
+#work.single{grid-template-columns:1fr}
+.sheet{min-width:0}
+@media(min-width:731px){#work:not(.single) .sheet{display:grid;grid-row:span 2;grid-template-rows:subgrid}#work:not(.single){row-gap:0}}
+#transpose{color:var(--sea);margin-right:auto}
+#network{position:relative;border-bottom:1px solid var(--line);isolation:isolate}
+#network svg{position:absolute;width:100%;height:100%;overflow:visible;z-index:-1}
+#network path{stroke:#b7c4c4;fill:none;stroke-width:1.25;vector-effect:non-scaling-stroke}
+#network path.on{stroke:var(--sea);stroke-width:2}
+.node{position:absolute;transform:translate(-50%,-50%);background:white;padding:3px 14px;text-align:center;line-height:1.55;color:var(--ink)}
+.node small{display:block;font-size:13px;color:var(--quiet)}
+.node.concept{font-size:17px;padding-block:6px}
+.node[aria-pressed=true] span{color:var(--sea);text-decoration:underline;text-underline-offset:4px}
+.node[aria-pressed=true].artifact{background:var(--active)}
+#network{height:calc(228px * var(--fraction))}
+.node.omitted small,.event.omitted{color:var(--quiet);text-decoration:line-through}
+#axis #first{padding-left:0}
+#axis #second{padding-left:10px}
+#reading{gap:8px 12px}
+#reading .end{margin-left:auto;gap:2px}
+#transpose{margin:0}
+
+.artifact span:before{content:"";width:10px;height:10px;display:inline-block;background:var(--sea);border-radius:50%;margin-right:8px}
+.artifact.miss span:before{transform:rotate(45deg);width:8px;height:8px;border:1.5px solid var(--rust);border-radius:0;background:white}
+.artifact.miss small{color:var(--rust)}
+@media(max-width:730px){
+ .node,.node.concept{font-size:14px;padding-inline:4px}
+ .node small{font-size:12px}
+ #network{height:calc(260px * var(--fraction))}
+}
+@media(max-width:540px){
+ .node,.node.concept{font-size:13px;padding-inline:2px}
+ .node small{font-size:12px;white-space:normal;line-height:1.4}
+ .node.concept{width:28%;white-space:normal}
+ .node.concept span{font-size:12px}
+ .node small{line-height:1.5}
+ .artifact span:before{display:none}
+ .artifact{width:auto;max-width:32%;white-space:normal;line-height:1.8;font-size:12px}
+ #network{height:calc(315px * var(--fraction))}
+ #transpose{padding-inline:0}
+}
+.single .sheet{display:grid;grid-template-columns:1fr 1fr;column-gap:7%;align-items:center}
+.desc{display:flex;align-items:baseline;flex-wrap:wrap;color:var(--text);gap:4px 15px;font-size:14px}
+.desc strong{font-size:16px;color:var(--ink);font-weight:500}
+blockquote{font:18px/1.8 "SimSun","Songti SC",serif;margin:8px 0}
+.plot{margin-top:15px}
+.plot svg{width:100%;max-width:490px;display:block;margin-inline:auto}
+.plot text{font:15px var(--nums);fill:var(--ink)}
+.plot .hint{fill:var(--rust)}
+.plot .common{fill:var(--sea)}
+.result{font-size:15px;min-height:34px;display:flex;justify-content:flex-end;gap:4px;align-items:center;flex-wrap:wrap}
+.result button{color:var(--sea);padding:4px 0;text-decoration:underline;text-underline-offset:4px}
+#reading{border-top:1px solid var(--line);padding-top:16px;display:flex;gap:10px 20px;justify-content:space-between;align-items:baseline;flex-wrap:wrap}
+#reading p{max-width:41em;font-size:16px}
+.end button{color:var(--sea)}
+.end button:last-child{color:white;background:var(--sea);padding-inline:15px}
+.end button:last-child:hover{background:#004f47}
+#amend,#test{margin:16px 0 0;max-width:700px}
+textarea{display:block;width:100%;resize:vertical;border:0;border-bottom:1px solid var(--rail);padding:6px 2px;color:#163f54;caret-color:var(--sea)}
+textarea::placeholder{color:var(--quiet)}
+#yourView{margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere;color:#234a59}
+#test{margin-top:24px}
+#test p{font-size:17px;margin-bottom:14px}
+#test .controls{margin:10px 0}
+#test .controls button:first-child,#amend button:first-child{color:var(--sea)}
+#answer{color:var(--sea)}
+@media(max-width:960px){
+ #chart{--cols:110px 118px 1fr}
+ .event{gap:4px}
+ .event small{display:none}
+ .branch,.fork span{font-size:14px}
+ #work{gap:4%}
+}
+@media(max-width:730px){
+ main{width:91%;margin-top:22px}
+ header{margin-bottom:16px}
+ h1{font-size:22px}
+ #chart{--cols:94px 104px 1fr}
+ #axis>span{display:none}
+ #months{grid-column:3}
+ #months button{font-size:13px;padding:6px 3px}
+ .event .what{display:none}
+ .event small{display:block;color:inherit}
+ .event{transform:translateX(-50%);gap:3px;padding:6px 3px}
+ .event.last{transform:translateX(-50%);flex-direction:row}
+ #work,#work.single,.single .sheet{display:block}
+ .sheet+.sheet{border-top:1px solid var(--line);padding-top:20px;margin-top:18px}
+ .sheet{max-width:520px}
+ .plot{margin-top:5px}
+ .plot svg{max-width:410px}
+ h2{font-size:19px}
+ .revision{grid-template-columns:65px 1fr;gap:3px}
+ .revision p{grid-column:1/-1}
+ .bar{gap:0}
+ .node,.node.concept{padding-inline:3px}
+ #reading .end{margin-left:0;flex-wrap:wrap}
+ .end button{padding:6px}
+ .end button:last-child{padding-inline:9px}
+}
+@media(max-width:520px){
+ #axis{display:flex;align-items:center;justify-content:space-between;gap:4px}
+
+ #months{display:flex}
+ #months button{padding:7px 6px}
+ .lane{grid-template-columns:90px 1fr;grid-template-rows:32px 44px 44px}
+ .fork{grid-column:1/3;grid-row:1}
+ .fork:after,.branch:before,.rail .tick,.rail .past,.rail:before{display:none}
+ .fork span{font-weight:600}
+ .branch{padding:0 0 0 8px}
+ .branch:after{left:0;width:5px;height:5px}
+ .branch span{margin-left:2px;font-size:13px}
+ .rail{gap:10px;justify-content:start}
+ .rail:after{content:"";height:1px;width:100%;position:absolute;background:var(--line);z-index:-1}
+ .event,.event.last{position:static;transform:none;padding-inline:5px}
+ .event small{font-size:13px}
+ #tree{padding-block:6px}
+ .desc{gap:2px 8px}
+ blockquote{font-size:17px}
+ .result{font-size:14px}
+}
+</style>
+<main>
+ <header><h1>测量误差</h1>
+  <div id="view" class="controls" role="group" aria-label="知识图谱分组">
+   <button aria-pressed="true">知识图谱</button><button aria-pressed="false">成长轨迹</button>
+  </div>
+ </header>
+ <div id="chart" role="group" aria-label="知识点与独立首答">
+  <div id="axis">
+   <span id="first"></span><span id="second"></span>
+   <div id="months" aria-label="回看到月末" role="group"></div>
+  </div>
+  <div id="network" aria-label="方法、作品和误差条件"></div>
+  <div id="tree" hidden></div>
+ </div>
+ <div class="bar">
+  <button id="versions" aria-controls="archive" aria-expanded="false">9.02—9.04　原稿与改判</button>
+  <button id="transpose" hidden>改按误差排列</button>
+  <span id="total"></span>
+ </div>
+ <div id="archive" hidden></div>
+ <section id="evidence">
+  <h2></h2>
+  <div id="work"></div>
+  <div id="reading">
+   <p id="interpretation"></p>
+   <div class="end">
+    <button id="omit">暂不计入</button>
+    <button id="object">补充我的看法</button>
+    <button id="try">再试一题</button>
+   </div>
+  </div>
+  <p id="yourView" hidden></p>
+  <div id="amend" hidden>
+   <textarea rows="2" aria-label="我的看法" placeholder="我当时是这样想的…"></textarea>
+   <div class="controls"><button id="save">记下</button><button id="cancel">取消</button></div>
+  </div>
+  <div id="test" hidden>
+   <p id="prompt"></p>
+   <textarea rows="2" aria-label="新题作答" placeholder="我的判断与理由"></textarea>
+   <div class="controls"><button id="reveal">对照解法</button><button id="return">回到档案</button></div>
+   <p id="answer" hidden></p>
+  </div>
+ </section>
+</main>
+<script>
+const $=s=>document.querySelector(s)
+function el(tag,content='',cls=''){
+  const n=document.createElement(tag)
+  n.className=cls
+  n.textContent=content
+  return n
+}
+function button(text,run,cls=''){
+  const b=el('button',text,cls)
+  b.onclick=run
+  return b
+}
+const cases=[
+ {date:'9.18',day:17,kind:'列车',group:'00',short:'漏了 32',ok:false,
+  unit:'千米',input:'30 ± 2　34 ± 2',bounds:[28,32,32,36],
+  quote:'差了 4 千米，应该能分辨。',fact:'两趟车都可能报出 32 千米。',
+  title:'相差 4 千米，仍能读到同一个数',
+  reading:'原稿比较了两车的位置差。把两边各放宽 2 千米，读数恰好相接。'},
+ {date:'10.16',day:45,kind:'列车',group:'00',short:'举出 29',ok:true,
+  unit:'千米',input:'26 ± 3　32 ± 3',bounds:[23,29,29,35],
+  quote:'不能。两趟车都可能读到 29。',fact:'这次写出了共同读数 29 千米。',
+  title:'隔了 28 天，从比较差值到举出反例',
+  reading:'九月只比较了两个位置。十月，你用一个两趟车都能报出的数推翻了“一定能分辨”。'},
+ {date:'11.13',day:73,kind:'包裹',group:'10',short:'差 2 克',ok:true,
+  unit:'克',input:'90 ± 2　96 ± 2',bounds:[88,92,94,98],
+  quote:'能。轻的最多 92 克，重的最少 94 克。',fact:'两个范围之间还隔着 2 克。',
+  title:'从列车到包裹，换了一种判断方法',
+  reading:'上次用一个共同读数举反例。这次在称重题里，你比较了最接近的两端。'},
+ {date:'12.11',day:101,kind:'两台仪器',group:'01',short:'把 ±3 用成 ±2',ok:false,
+  unit:'毫米',input:'20 ± 2　25 ± 3',bounds:[18,22,22,28],written:[18,22,23,27],
+  quote:'都按上下 2 毫米算，差 5 就能分开。',fact:'第二台最少报 22 毫米，和第一台相接。',
+  title:'同样是端点相接，这次两边的误差不同',
+  reading:'十月找到了共同读数。十二月把第二台的误差也取成了 2 毫米，两个范围就差了 1 毫米。'}
+]
+const original=[
+ ['9.02','列车首稿','我选第 106 分钟。一趟距青岚 40 千米，另一趟 50 千米，能分开。'],
+ ['9.03','教师改判','初评套用了另一份行程。按首稿路线重查，第 106 分钟的选点成立。'],
+ ['9.04','同伴追问后补写','丙最多报 42，戊最少报 48，最坏还隔着 6 千米。'],
+ ['10 分钟后','同题复述','42 到 48 还有一段，所以读数不会一样。']
+]
+const probes={
+ '00':['两列车的位置分别为 40 ± 3 和 46 ± 3 千米。只看一次读数，能保证分辨吗？','两车都可能报出 43 千米，不能保证分辨。'],
+ '01':['两支量具的读数分别为 10 ± 1 和 14 ± 3 毫米。只看一次读数，能保证分辨吗？','第一支可读 9 到 11，第二支可读 11 到 17。读到 11 毫米时，两支都有可能。'],
+ '10':['两件包裹的重量分别为 16 ± 2 和 23 ± 2 克。只称一次，能保证分辨吗？','一件最多 18 克，另一件最少 21 克。两个范围相隔 3 克，能分辨。'],
+ '11':['两件包裹的重量分别为 40 ± 2 和 48 ± 3 克。只称一次，能保证分辨吗？','一件最多 42 克，另一件最少 45 克。两个范围相隔 3 克，能分辨。']
+}
+const groupLabels=[['找共同读数','比最近两端'],['相同误差','不同误差']]
+const cutoff=[30,61,91,122]
+const comments=new Map(), attempts=new Map(), omitted=new Set(), drafts=new Map(), notes=new Map()
+let order=0,month=3,selected=3,key='01',written=false,mapView=true
+const visible=i=>cases[i].day<cutoff[month]
+function openKey(k,i){
+  key=k
+  selected=i??cases.findLastIndex((q,j)=>q.group===k&&visible(j))
+  written=false
+  draw()
+}
+function months(){
+  const buttons=[]
+  for(let i=0;i<4;i++){
+    const b=button((i+9)+' 月',()=>{
+      month=i
+      openKey(cases[i].group,i)
+      $('#months [aria-pressed=true]').focus({preventScroll:true})
+    })
+    b.title='回看到 '+(i+9)+' 月底'
+    b.setAttribute('aria-label',b.title)
+    b.setAttribute('aria-pressed',i===month)
+    buttons.push(b)
+  }
+  $('#months').replaceChildren(...buttons)
+}
+function network(){
+  const net=$('#network')
+  net.replaceChildren()
+  const links=document.createElementNS('http://www.w3.org/2000/svg','svg')
+  links.setAttribute('preserveAspectRatio','none')
+  links.setAttribute('aria-hidden','true')
+  net.append(links)
+  const point=(text,x,y,dofn,cls,current,id)=>{
+    const b=button('',()=>{
+      dofn()
+      document.getElementById(id).focus({preventScroll:true})
+    },'node '+cls)
+    b.style.left=x/10+'%'
+    b.style.top='calc('+y/2.4+'% * var(--scale))'
+    b.setAttribute('aria-pressed',current)
+    b.id=id
+    b.append(el('span',text[0]),el('small',text[1]))
+    net.append(b)
+  }
+  const path=(from,x,to,end,on)=>{
+    const edge=document.createElementNS(links.namespaceURI,'path')
+    edge.setAttribute('d','M'+from+' '+x+' C'+(from+200)+' '+x+' '+(to-200)+' '+end+' '+to+' '+end)
+    edge.setAttribute('class',on?'on':'')
+    links.append(edge)
+  }
+  const methodY=[78,190],condY=[76,192],rowY=[30,90,150,210]
+  // 只裁掉尚无作品的尾部，已出现的节点保持网格位置。
+  const height=[132,132,240,240][month]
+  net.style.setProperty('--fraction',height/240)
+  links.setAttribute('viewBox','0 0 1000 '+height)
+  net.style.setProperty('--scale',240/height)
+  const ids=cases.map((_,i)=>i).filter(visible)
+  const shown=[...ids.filter(i=>i!==selected),...ids.filter(i=>i===selected)]
+  for(const i of shown){
+    const q=cases[i]
+    if(omitted.has(i))continue
+    path(148,methodY[q.group[0]],500,rowY[i],i===selected)
+    path(500,rowY[i],852,condY[q.group[1]],i===selected)
+  }
+  const has=i=>visible(i)&&!omitted.has(i)
+  const methods=[has(1)?'举出过反例':has(0)||has(3)?'漏掉共同值':'','算出最小间隔']
+  const conditions=[has(1)&&has(2)?'列车与称重':has(2)?'称重时用过':has(1)?'列车中用过':'漏了端点','一次取值有误']
+  for(const side of [0,1]){
+    for(const g of [0,1]){
+      const relevant=ids.filter(i=>Number(cases[i].group[side])===g)
+      if(!relevant.length)continue
+      const current=selected>=0&&+key[side]===g
+      const status=relevant.some(has)?(side?conditions:methods)[g]:'待验证'
+      point([groupLabels[side][g],status],side?852:148,(side?condY:methodY)[g],()=>{
+        const next=relevant[(relevant.indexOf(selected)+1)%relevant.length]
+        openKey(cases[next].group,next)
+      },'concept',current,'concept'+side+g)
+    }
+  }
+  for(const i of ids){
+    const q=cases[i]
+    point([q.date+' '+q.kind,omitted.has(i)?'已移出判断':q.short],500,rowY[i],()=>openKey(q.group,i),'artifact'+(q.ok?'':' miss')+(omitted.has(i)?' omitted':''),i===selected,'paper'+i)
+  }
+}
+function tree(){
+  $('#network').hidden=!mapView
+  $('#tree').hidden=mapView
+  $('#transpose').hidden=mapView
+  $('#transpose').textContent=order?'改按方法排列':'改按误差排列'
+  if(mapView){
+    $('#first').textContent=''
+    $('#second').textContent='回看到'
+    $('#tree').replaceChildren()
+    network()
+    return
+  }
+  $('#network').replaceChildren()
+  $('#first').textContent=order?'误差':'方法'
+  $('#second').textContent=order?'方法':'误差'
+  $('#tree').replaceChildren()
+  $('#chart').style.setProperty('--until',cutoff[month]/122*100+'%')
+  for(const g of [0,1]){
+    const lane=el('div','','lane'),fork=el('div','','fork')
+    fork.append(el('span',groupLabels[order][g]))
+    lane.append(fork)
+    for(const j of [0,1]){
+      const k=order?''+j+g:''+g+j
+      const names=[groupLabels[0][+k[0]],groupLabels[1][+k[1]]]
+      const name=button('',()=>{
+        openKey(k)
+        $('.branch.sel').focus({preventScroll:true})
+      },'branch '+(j?'lower':'upper')+(key===k?' sel':''))
+      name.append(el('span',names[1-order]))
+      name.dataset.key=k
+      name.setAttribute('aria-pressed',key===k)
+      name.setAttribute('aria-label',names.join('，'))
+      const rail=el('div','','rail'+(key===k?' chosen':''))
+      rail.append(el('div','','past'))
+      for(const d of cutoff.slice(0,3)){
+        const line=el('span','','tick')
+        line.style.left=d/122*100+'%'
+        rail.append(line)
+      }
+      cases.forEach((q,i)=>{
+        if(q.group!==k||!visible(i))return
+        const b=button('',()=>{
+          openKey(k,i)
+          $('.event[aria-pressed=true]').focus({preventScroll:true})
+        },'event'+(q.ok?'':' miss')+(i===3?' last':'')+(omitted.has(i)?' omitted':''))
+        b.dataset.id=i
+        b.append(el('small',q.date),el('span',omitted.has(i)?'已移出判断':q.short,'what'))
+        b.style.setProperty('--at',(q.day+.5)/122*100+'%')
+        b.setAttribute('aria-pressed',selected===i)
+        b.title=q.date+'　'+q.kind+'，'+q.short+(omitted.has(i)?'，已移出判断':'')
+        b.setAttribute('aria-label',b.title)
+        rail.append(b)
+      })
+      if(!rail.querySelector('.event'))name.title='试一道新题'
+      lane.append(name,rail)
+    }
+    $('#tree').append(lane)
+  }
+  const total=cases.filter((_,i)=>visible(i)).length
+  const included=cases.filter((_,i)=>visible(i)&&!omitted.has(i)).length
+  $('#total').textContent='截至 '+(month+9)+' 月底　独立首答 '+total+' 份'+(included<total?'，计入 '+included+' 份':'')
+}
+
+// 横轴按每题的量程缩放，原稿和题面使用同一把尺。
+function diagram(q,useWritten){
+  const [a,b,c,d]=useWritten?q.written:q.bounds
+  const x=v=>24+(v-q.bounds[0])*380/(q.bounds[3]-q.bounds[0])
+  const gap=c-b,mid=(x(b)+x(c))/2
+  const text=(v,y,t,cls='')=>'<text x="'+v+'" y="'+y+'" class="'+cls+'" text-anchor="middle">'+t+'</text>'
+  const range=(l,r,y,col)=>'<g fill="'+col+'"><path d="M'+x(l)+' '+y+'H'+x(r)+'" stroke="'+col+'" stroke-width="3"/><circle cx="'+x(l)+'" cy="'+y+'" r="4.5"/><circle cx="'+x(r)+'" cy="'+y+'" r="4.5"/></g>'
+  const label=gap?'相隔 '+gap+' '+q.unit:'共同读数 '+b
+  const outline=gap?
+    '<path d="M'+x(b)+' 37v25m0 -5H'+x(c)+'m0 -5v30" fill="none" stroke="#697b7d"/>':
+    '<path d="M'+mid+' 36V82" stroke="#617273" stroke-dasharray="3 3"/>'
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+  svg.setAttribute('viewBox','0 0 428 116')
+  svg.setAttribute('role','img')
+  svg.setAttribute('aria-label',a+' 至 '+b+' 和 '+c+' 至 '+d+' '+q.unit+'，'+label)
+  svg.innerHTML=outline+range(a,b,32,'#006b60')+range(c,d,86,'#405971')+
+    text(x(a),19,a)+text(x(b),19,b)+text(x(c),109,c)+text(x(d),109,d)+
+    text(mid>254?mid-76:mid+76,63,label,useWritten?'hint':'common')
+  return svg
+}
+function sheet(i){
+  const q=cases[i],page=el('div','','sheet'),copy=el('div'),desc=el('div','','desc')
+  desc.append(el('strong',q.date+'　'+q.kind),el('span',q.input+'（'+q.unit+'）'))
+  copy.append(desc,el('blockquote','“'+q.quote+'”'))
+  const chart=el('div','','plot')
+  const result=el('div','','result')
+  const renderPlot=()=>{
+    chart.replaceChildren(diagram(q,!!q.written&&written))
+    result.replaceChildren()
+    if(q.written){
+      const toggle=button(written?'按题面 ±3 算':'按原稿 ±2 算',()=>{
+        written=!written
+        renderPlot()
+        result.querySelector('button').focus({preventScroll:true})
+      })
+      result.append(toggle)
+      chart.append(result)
+    }
+  }
+  renderPlot()
+  page.append(copy,chart)
+  return page
+}
+function opinion(){
+  const id=String(selected)
+  const value=comments.get(id)||''
+  $('#yourView').textContent=value?'我当时的想法　'+value:''
+  $('#yourView').hidden=!value
+  $('#object').textContent=value?'修改看法':'补充我的看法'
+}
+function draw(){
+  months()
+  tree()
+  $('#work').replaceChildren()
+  $('#amend').hidden=$('#test').hidden=true
+  $('#answer').textContent=''
+  response.value=''
+  note.value=''
+  $('#yourView').hidden=true
+  $('#object').hidden=$('#omit').hidden=selected<0
+  $('#omit').title=selected>=0?cases[selected].date+' 的首答':''
+  if(selected>=0)$('#omit').textContent=(omitted.has(selected)?'重新计入 ':'暂不计入 ')+cases[selected].date
+  $('#try').textContent=attempts.has(key)?'回看自测':drafts.get(key)?'继续自测':'再试一题'
+  if(selected<0){
+    $('h2').textContent=groupLabels[1][+key[1]]+'，'+groupLabels[0][+key[0]]
+    $('#interpretation').textContent='还没有独立首答。'
+    $('#work').hidden=true
+    return
+  }
+  const item=cases[selected]
+  $('h2').textContent=item.title
+  $('#interpretation').textContent=item.reading
+  const previous=[null,0,1,1][selected]
+  if(previous!==null&&omitted.has(previous)){
+    $('h2').textContent=['','你写出了共同读数','你用两个极值作了比较','两台仪器的误差不同'][selected]
+    $('#interpretation').textContent=item.fact
+  }
+  if(omitted.has(selected)){
+    $('h2').textContent=item.date+'　'+item.kind+'原稿'
+    const remaining=cases.filter((_,i)=>visible(i)&&!omitted.has(i)&&cases[i].group[0]===key[0])
+    $('#interpretation').textContent=remaining.length?'同一方法还可回看 '+remaining.map(r=>r.date+' 的'+r.kind+'题').join('、')+'。':'这项方法待验证。'
+  }
+  $('#work').hidden=false
+  const compare=previous!==null&&!omitted.has(previous)&&!omitted.has(selected)
+  $('#work').classList.toggle('single',!compare)
+  if(compare)$('#work').append(sheet(previous))
+  $('#work').append(sheet(selected))
+  opinion()
+}
+for(const [i,b] of [...$('#view').children].entries()){
+  b.onclick=()=>{
+    mapView=i===0
+    for(const a of $('#view').children)a.setAttribute('aria-pressed',a===b)
+    if(mapView&&selected<0)openKey(cases[month].group,month)
+    else tree()
+  }
+}
+$('#transpose').onclick=()=>{order=1-order;tree()}
+for(const [date,what,body] of original){
+  const row=el('div','','revision')
+  row.append(el('time',date),el('span',what),el('p',body))
+  $('#archive').append(row)
+}
+$('#versions').onclick=e=>{
+  $('#archive').hidden=!$('#archive').hidden
+  e.currentTarget.setAttribute('aria-expanded',!$('#archive').hidden)
+}
+$('#omit').onclick=()=>{
+  if(omitted.has(selected))omitted.delete(selected)
+  else omitted.add(selected)
+  draw()
+}
+const note=$('#amend textarea')
+note.oninput=()=>notes.set(selected,note.value)
+$('#object').onclick=()=>{
+  $('#test').hidden=true
+  $('#amend').hidden=false
+  note.value=notes.get(selected)??comments.get(String(selected))??''
+  note.focus()
+}
+$('#cancel').onclick=()=>{
+  notes.delete(selected)
+  $('#amend').hidden=true
+  $('#object').focus()
+}
+$('#save').onclick=()=>{
+  comments.set(String(selected),note.value.trim())
+  opinion()
+  $('#cancel').click()
+}
+const response=$('#test textarea')
+function showTest(){
+  $('#amend').hidden=true
+  $('#test').hidden=false
+  $('#prompt').textContent=probes[key][0]
+  const seen=attempts.get(key)
+  $('#answer').hidden=!seen
+  $('#answer').textContent=seen?probes[key][1]:''
+  response.readOnly=!!seen
+  response.value=seen?.text??drafts.get(key)??''
+  $('#reveal').hidden=!!seen
+  $('#reveal').disabled=!response.value.trim()
+  if(seen)$('#return').focus()
+  else response.focus()
+}
+$('#try').onclick=showTest
+response.oninput=()=>{
+  drafts.set(key,response.value)
+  $('#reveal').disabled=!response.value.trim()
+}
+$('#reveal').onclick=()=>{
+  attempts.set(key,{text:response.value})
+  $('#try').textContent='回看自测'
+  showTest()
+  $('#answer').scrollIntoView({block:'nearest'})
+}
+$('#return').onclick=()=>{
+  $('#test').hidden=true
+  if(!attempts.has(key))$('#try').textContent=drafts.get(key)?'继续自测':'再试一题'
+  $('#try').focus()
+}
+document.onkeydown=e=>{
+  if(e.key!=='Escape'||e.isComposing||e.keyCode===229)return
+  if(!$('#test').hidden)$('#return').click()
+  else if(!$('#amend').hidden)$('#cancel').click()
+  else if(!$('#archive').hidden)$('#versions').click()
+}
+draw()
+</script>
+</html>

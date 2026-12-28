@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>推演试读 · 刷新清空</title>
+<style>
+:root{--ink:#202824;--muted:#58645e;--rule:#d9deda;--green:#006455;--warm:#9a4121;--nums:Consolas,monospace;--book:"SimSun","Songti SC",serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font:16px/1.7 "Segoe UI","Microsoft YaHei",sans-serif;caret-color:var(--green)}
+::selection{color:#132b24;background:#cde5dc}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+nav{display:flex;align-items:center;background:#f5f6f4;border-bottom:1px solid var(--rule);padding:0 16px;font-size:14px;gap:4px}
+nav a{color:var(--muted);text-decoration:none;padding:10px 16px 8px;border-bottom:2px solid transparent}
+nav a[aria-current]{border-color:var(--green);color:var(--green)}
+nav small{margin-left:auto}
+small,.muted{color:var(--muted);font:14px/1.6 "Microsoft YaHei",sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{background:transparent;cursor:pointer;border:none;border-radius:3px;padding:5px 10px;font-size:14px}
+button:disabled{cursor:default;color:var(--muted)}
+button:enabled:hover,nav a:hover{background:#edf2ef}
+button:enabled:active{background:#dce9e4}
+button.primary{background:var(--green);color:white;padding:7px 18px}
+button.primary:hover{background:#004d40}
+textarea{width:100%;display:block;background:transparent;border:0;resize:vertical;min-height:52px;border-bottom:1px solid var(--rule);padding:6px 0;color:#1e4554}
+textarea:focus{outline:none;border-color:var(--green)}
+textarea::placeholder{color:#64706b}
+main{max-width:1080px;width:90%;margin:clamp(32px,7vh,80px) auto 56px}
+h1{font-size:clamp(21px,2.1vw,26px);line-height:1.55;font-weight:500;text-wrap:pretty;margin:0 0 10px}
+p{margin:0}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.row>:last-child{margin-left:auto}
+.numeric{font-family:var(--nums)}
+#physics .bench{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:6%;margin-top:42px}
+#graph{position:relative;overflow:visible;color:var(--muted);margin:16px 24px 0 36px;height:clamp(236px,38vh,360px);font:14px var(--nums);border-left:1px solid #8d9994;border-bottom:1px solid #8d9994}
+#graph .guide{position:absolute;width:100%;border-top:1px solid #e6eae7;pointer-events:none}
+#graph .guide span{position:absolute;right:calc(100% + 15px);transform:translateY(-50%)}
+#graph .tick{position:absolute;top:0;height:100%;width:0;border-left:1px dotted #cbd2cc}
+#graph .tick button{font:15px var(--nums);transform:translateX(-50%);position:absolute;top:calc(100% + 6px);min-width:36px;min-height:32px;color:var(--ink)}
+#graph .tick.active{border-left:1px solid var(--green)}
+#graph .active button{background:#e3efeb;color:var(--green);text-decoration:underline;text-underline-offset:4px}
+#graph i{display:block;position:absolute;transform:translate(-50%,50%);width:12px;height:12px;pointer-events:none}
+#graph .a{border-radius:50%;background:var(--green)}
+#graph .b{background:var(--warm)}
+#graph .both{background:var(--green);border:3px solid white;outline:2px solid var(--warm);width:15px;height:15px}
+#graph .guess{border:2px dashed var(--warm);background:white;width:20px;height:20px}
+#graph .pin{position:absolute;display:flex;align-items:center;left:15px;bottom:0;transform:translateY(50%);color:var(--warm);white-space:nowrap;font-size:15px}
+#graph .pin.first{color:var(--green)}
+#graph .pin.edge{left:auto;right:16px;color:var(--ink)}
+#graph .pin.start{color:var(--ink)}
+#graph .pin em{font-style:normal;background:white;padding:0 3px}
+#graph .time{position:absolute;right:-18px;top:calc(100% + 39px);font-family:"Microsoft YaHei",sans-serif}
+#meter{margin-top:72px;padding-left:16px}
+#graph{margin-bottom:64px}
+#meter label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+input[type=number]{width:76px;padding:4px;border:0;border-bottom:1px solid var(--muted);font:16px var(--nums)}
+
+#ledger{border-top:1px solid #78857d}
+#ledger h2{font:500 16px "Microsoft YaHei";margin:14px 0 20px}
+#ledger button{width:100%;text-align:left;display:grid;align-items:baseline;grid-template-columns:27% 36% 37%;padding:12px 4px;border-top:1px solid var(--rule);border-radius:0;font-size:15px}
+#ledger button span+span{text-align:right;font-variant-numeric:tabular-nums}
+#ledger button span:nth-child(2){color:var(--green)}
+#ledger button span:nth-child(3){color:var(--warm)}
+#ledger button[aria-pressed=true] span:first-child{text-decoration:underline;text-underline-offset:4px}
+#ledger button small{grid-column:2/4;text-align:right;display:block}
+#ledger button[aria-pressed=true]{background:#f4f7f5}
+#ledger textarea{margin-top:22px}
+#proof{max-width:795px}
+#proof .claim{font:22px/1.8 var(--book);margin:0 0 36px}
+#proof h1{font:600 24px/1.6 var(--book)}
+.proofline{display:grid;grid-template-columns:42px 1fr;align-items:baseline;margin:8px 0}
+.proofline .no{color:var(--muted);font:14px var(--nums)}
+.proofline button{text-align:left;font:19px/1.85 var(--book);padding:6px 4px;white-space:pre-wrap;overflow-wrap:anywhere}
+.proofline button:focus-visible{outline:none;text-decoration:underline dotted;text-underline-offset:5px}
+.proofline button:hover{text-decoration:underline;text-underline-offset:6px}
+.proofline textarea{font:19px/1.85 var(--book);padding:6px 4px}
+.proofline del{color:var(--muted);display:block;font:16px/1.8 var(--book);text-decoration-color:var(--warm)}
+.proofline .changed{color:var(--green)}
+#proof .row{margin:22px 0 0 36px;border-top:1px solid var(--rule);padding-top:10px}
+#proof .row button{color:var(--green)}
+.proofline textarea+button,.proofline textarea+button+button{font:14px "Microsoft YaHei";padding:6px 12px;margin:8px 8px 0 0}
+#other button{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#other{justify-content:flex-start;margin-top:12px}
+#other button:last-child{margin-left:0}
+#pathNote{margin-top:8px;color:var(--muted);font-size:14px}
+#hintText{margin:12px 0 0 40px;font:17px/1.8 var(--book)}
+#search{max-width:805px}
+.array,.step{display:grid;grid-template-columns:repeat(8,minmax(0,1fr)) 96px;text-align:center;align-items:center;font:15px var(--nums)}
+.array{margin:32px 0 12px}
+.array button{font:21px var(--nums);padding:10px 0;border-block:1px solid #aab5b0;border-radius:0;border-left:1px solid var(--rule)}
+.array button:nth-child(8){border-right:1px solid var(--rule)}
+.array button[aria-pressed=true]{background:var(--green);color:white}
+.array small{padding-top:5px;font:14px var(--nums)}
+.step{width:100%;height:38px;padding:0;color:var(--muted)}
+.step span{grid-column:1/9;position:relative;height:2px}
+.step b{position:absolute;left:var(--l);width:var(--w);top:0;height:2px;background:currentColor}
+.step b:before,.step b:after{content:"";position:absolute;top:-4px;width:6px;height:6px;border:2px solid;border-radius:50%}
+.step b:before{left:-5px;background:currentColor}
+.step b:after{right:-5px;background:white}
+.step i{position:absolute;left:var(--m);width:2px;top:-6px;height:14px;background:currentColor}
+.step .empty:before{width:2px;left:-1px;border:0;height:20px;top:-9px;border-radius:0}
+.step .empty:after{display:none}
+.step.prior span{height:0}
+.step.prior b{background:none;border-top:2px dashed currentColor}
+.step.prior b:before,.step.prior b:after{top:-6px}
+.step.prior{color:#825032}
+.step[aria-pressed=true]{color:var(--green);background:#f1f7f4}
+#choices{margin:24px 0;min-height:36px}
+#choices button{font:16px var(--nums);border:1px solid #b0bbb6}
+#choices>span{font:17px var(--nums)}
+#choices .fork{font:14px "Microsoft YaHei";border:none;color:var(--green)}
+#paths{margin-top:28px;border-top:1px solid var(--rule);padding-top:12px}
+#paths button[aria-pressed=true]{color:var(--green);text-decoration:underline;text-underline-offset:5px}
+#history{max-width:960px;font-family:var(--book)}
+#history h1{font-family:var(--book);font-weight:600;text-align:center;margin-bottom:52px}
+.sources{display:grid;grid-template-columns:1fr 1fr;gap:8%}
+.source{border-top:1px solid #948573;padding-top:16px}
+.source h2{font:600 21px/1.5 var(--book);margin:0 0 3px}
+.source p{font:16px/1.7 var(--book);color:#70533d}
+blockquote{margin:28px 0 36px;line-height:2.2}
+blockquote button{font:20px/2.1 var(--book);padding:0;white-space:normal;text-align:left;border-radius:0}
+blockquote button[aria-pressed=true]{background:#f7edd3;text-decoration:underline;text-decoration-color:#935324;text-underline-offset:6px}
+@media(min-width:641px){
+ #citations{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+}
+#quotes{border-top:1px solid #c8bfb1;padding-top:22px}
+#quotes p{margin:6px 0;font-size:17px}
+#quotes span{color:#865025;margin-right:14px}
+#quotes textarea{margin-top:14px;font:18px/1.9 var(--book)}
+#quotes button{font:14px "Microsoft YaHei";border-bottom:1px solid #b39e85;padding-inline:3px}
+@media(max-width:900px){
+ #physics .bench{grid-template-columns:1fr;gap:32px;margin-top:30px}
+ #ledger button{grid-template-columns:14% 20% 20% auto;gap:4px}
+ #ledger button small{grid-column:auto}
+ #graph{height:245px}
+}
+@media(max-width:640px){
+ main{width:89%;margin-top:28px}
+ nav{padding:0 6px;gap:0;justify-content:space-around}
+ nav small{display:none}
+ nav a{padding:10px 4px;font-size:13px}
+ #meter{padding-left:0;gap:10px}
+ #meter label{width:100%}
+ #meter input{flex:1}
+ #graph .pin{font-size:12px;left:8px}
+ #graph .pin.edge{left:auto;right:8px}
+ #graph .pin.last{left:auto;right:10px}
+ #ledger button{font-size:14px;grid-template-columns:16% 19% 20% auto;gap:1px}
+ #ledger button small{font-size:12px}
+ #proof .claim{font-size:19px;margin-bottom:20px}
+ .proofline{grid-template-columns:28px 1fr}
+ .proofline button,.proofline textarea{font-size:17px}
+ #proof .row,#hintText{margin-left:28px}
+ .array,.step{grid-template-columns:repeat(8,minmax(0,1fr)) 60px;font-size:13px}
+ .array button{font-size:17px}
+ #choices{gap:6px}
+ #choices button{font-size:14px;padding-inline:6px}
+ .sources{grid-template-columns:1fr;gap:18px}
+ #history h1{margin-bottom:24px;text-align:left}
+ #graph .guide span{right:calc(100% + 13px)}
+ #graph .time{font-size:12px}
+ #ledger button span{white-space:nowrap}
+ .source{padding-top:10px}
+ .source h2{font-size:19px}
+ blockquote{margin:10px 0 12px}
+ blockquote button{font-size:18px}
+}
+</style>
+<nav aria-label="试读题目">
+ <a href="#physics">小车实验</a><a href="#proof">奇偶证明</a><a href="#search">二分查找</a><a href="#history">史料对读</a>
+ <small>离线试读，刷新清空</small>
+</nav>
+<main id="physics">
+ <h1>同时到达，途中也一样快吗？</h1>
+ <p>甲、乙两车从同一起点沿直线同向出发，途中不折返。4 秒后都到达 8 米处。</p>
+ <div class="bench">
+  <div>
+   <div class="row"><small>位置（米）</small><small id="guessKey" hidden>虚框为乙车预测位置</small></div>
+   <div id="graph" role="group" aria-label="位置随时间的抽测点，选择横轴时刻"></div>
+   <div id="meter" class="row">
+    <label id="forecast">预计乙在 <input type="number" min="0" max="8" step=".5" placeholder="可空" aria-label="乙车预测位置，单位米"> 米</label>
+    <button id="measure" class="primary"></button>
+   </div>
+  </div>
+  <div id="ledger">
+   <h2>模拟读数 <small>（米）</small></h2>
+   <div id="entries" aria-live="polite"></div>
+   <textarea rows="3" placeholder="从这些点能看出什么？" aria-label="实验推论"></textarea>
+  </div>
+ </div>
+</main>
+<main id="proof" hidden>
+ <h1>这三行能证明下面的命题吗？</h1>
+ <p class="claim">设 <i>n</i> 为整数。若 <i>n</i>² 为奇数，则 <i>n</i> 为奇数。</p>
+ <div id="lines"></div>
+ <div class="row"><button id="addLine">续写一行</button><button id="undo" hidden>撤回改写</button><button id="hint" aria-expanded="false">看提示</button></div>
+ <p id="hintText" hidden>把原稿第一行用到的前提与题目给出的前提各读一遍。</p>
+</main>
+<main id="search" hidden>
+ <h1>第一个不小于 3 的数，下标是多少？</h1>
+
+ <div class="array"></div>
+ <div id="steps"></div>
+ <div id="pathNote" aria-live="polite"></div>
+ <div class="row" id="choices"></div>
+ <textarea id="why" rows="2" placeholder="这一步为什么这样移？" aria-label="本步理由"></textarea>
+ <div id="paths" hidden></div>
+</main>
+<main id="history" hidden>
+ <h1>仅凭这两段话，能断定项羽烧了阿房宫吗？</h1>
+ <div class="sources">
+  <div class="source"><h2>《史记·项羽本纪》</h2><p>西汉　司马迁　史书</p><blockquote></blockquote></div>
+  <div class="source"><h2>《阿房宫赋》</h2><p>唐　杜牧　赋</p><blockquote></blockquote></div>
+ </div>
+ <div id="quotes">
+  <div id="citations" aria-live="polite"></div>
+  <textarea rows="2" placeholder="哪些字能作证？还缺什么？" aria-label="对读批注"></textarea>
+ </div>
+</main>
+<script>
+const $=selector=>document.querySelector(selector)
+const all=selector=>[...document.querySelectorAll(selector)]
+const element=(tag,text,cls='')=>{
+  const el=document.createElement(tag)
+  el.textContent=text
+  el.className=cls
+  return el
+}
+function action(text,run,cls=''){
+  const b=element('button',text,cls)
+  b.onclick=run
+  return b
+}
+function navigate(){
+  const target=all('main').find(p=>'#'+p.id===location.hash)||$('#physics')
+  all('main').forEach(p=>p.hidden=p!==target)
+  all('nav a').forEach(link=>{
+    if(link.hash==='#'+target.id)link.setAttribute('aria-current','page')
+    else link.removeAttribute('aria-current')
+  })
+  window.scrollTo(0,0)
+}
+window.onhashchange=navigate
+navigate()
+
+// 已知两端。中间各点只在主动抽测后出现。
+const times=new Map([[0,[0,0]],[4,[8,8]]])
+const guesses=new Map(), graph=$('#graph'), entry=$('#forecast input')
+let time=2
+function selectTime(t){
+  time=t
+  entry.value=guesses.get(t)??''
+  chart()
+}
+function guess(v){
+  if(v==null)guesses.delete(time)
+  else guesses.set(time,v)
+  plot()
+}
+function plot(){
+  $('#guessKey').hidden=!guesses.has(time)
+  all('#graph i,#graph .pin').forEach(n=>n.remove())
+  function dot(t,v,kind,label){
+    const point=element('i','',kind)
+    const style={left:t*25+'%',bottom:v*12.5+'%'}
+    Object.assign(point.style,style)
+    point.title=label
+    graph.append(point)
+    if(t!==time||kind==='guess')return
+    const caption=element('span','','pin '+(kind==='a'?'first ':'')+(t===4?'edge':t===0?'start':t===3?'last':''))
+    caption.append(element('em',label))
+    caption.style.bottom=style.bottom
+    graph.querySelectorAll('.tick')[t].append(caption)
+  }
+  if(guesses.has(time))dot(time,guesses.get(time),'guess','预测乙')
+  for(const [t,[a,b]] of times){
+    if(a===b)dot(t,a,'both','甲、乙 '+a)
+    else{dot(t,a,'a','甲 '+a);dot(t,b,'b','乙 '+b)}
+  }
+}
+function chart(){
+  graph.replaceChildren(element('span','时间（秒）','time'))
+  for(let y=0;y<=8;y+=2){
+    const guide=element('div','','guide')
+    guide.style.bottom=y*12.5+'%'
+    guide.append(element('span',y))
+    graph.append(guide)
+  }
+  for(let t=0;t<=4;t++){
+    const line=element('div','','tick'+(t===time?' active':''))
+    line.style.left=t*25+'%'
+    const button=action(t,()=>{
+      selectTime(t)
+      all('#graph button')[t].focus({preventScroll:true})
+    })
+    button.setAttribute('aria-label','查看第 '+t+' 秒')
+    button.setAttribute('aria-pressed',t===time)
+    line.append(button)
+    graph.append(line)
+  }
+  plot()
+  $('#entries').replaceChildren()
+  for(const [t,[a,b]] of [...times].sort(([a],[b])=>a-b)){
+    const row=action('',()=>{
+      selectTime(t)
+      $('#entries [aria-pressed=true]').focus({preventScroll:true})
+    })
+    row.setAttribute('aria-pressed',t===time)
+    row.append(element('span',t+' 秒'),element('span','甲 '+a),element('span','乙 '+b))
+    if(guesses.has(t))row.append(element('small','测前预计乙 '+guesses.get(t)))
+    $('#entries').append(row)
+  }
+  $('#meter').hidden=times.has(time)
+  $('#measure').textContent='测第 '+time+' 秒'
+}
+graph.style.cursor='crosshair'
+graph.onclick=e=>{
+  if(e.target.closest('button'))return
+  const r=graph.getBoundingClientRect()
+  const t=Math.round((e.clientX-r.left)/r.width*4)
+  if(t<0||t>4||e.clientY>r.bottom||e.clientY<r.top)return
+  selectTime(t)
+  if(times.has(t))return
+  entry.value=Math.round((r.bottom-e.clientY)/r.height*16)/2
+  guess(entry.valueAsNumber)
+}
+entry.oninput=()=>guess(entry.validity.valid&&entry.value!==''?entry.valueAsNumber:null)
+$('#measure').onclick=()=>{
+  if(!entry.reportValidity()||times.has(time))return
+  times.set(time,[2*time,time*time/2])
+  chart()
+  $('#entries [aria-pressed=true]').focus({preventScroll:true})
+}
+chart()
+
+// 证明直接改行，底稿与改写分存。
+const original=['设 n 为奇数，则 n = 2k + 1，k 为整数。','n² = (2k + 1)² = 4k² + 4k + 1。','因此 n² = 2(2k² + 2k) + 1 为奇数。']
+let draft=[...original],editing=-1,adding=false
+const past=[]
+function proof(focus=-1){
+  const area=$('#lines')
+  area.replaceChildren()
+  draft.forEach((s,i)=>{
+    const line=element('div','','proofline'),body=element('div','')
+    line.append(element('span',i+1,'no'),body)
+    const changed=original[i]!==s
+    if(changed&&i<original.length)body.append(element('del',original[i]))
+    if(editing===i){
+      const edit=document.createElement('textarea')
+      edit.rows=1
+      edit.value=s
+      edit.setAttribute('aria-label','改写第 '+(i+1)+' 行')
+      const finish=save=>{
+        const next=edit.value.trim()
+        if(adding)draft.pop()
+        if(save&&next!==s){
+          past.push([...draft])
+          draft[i]=next
+        }
+        adding=false
+        editing=-1
+        proof(i)
+      }
+      edit.onkeydown=e=>{
+        if(e.isComposing||e.keyCode===229)return
+        if(e.key==='Escape'){e.preventDefault();finish(false)}
+        else if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();finish(true)}
+      }
+      body.append(edit,action('落笔',()=>finish(true),'primary'),action('取消',()=>finish(false)))
+    }else{
+      const b=action(s||'补上这一步',()=>{editing=i;proof()},changed?'changed':'')
+      b.title='改写第 '+(i+1)+' 行'
+      b.disabled=editing!==-1
+      body.append(b)
+    }
+    area.append(line)
+  })
+  $('#undo').hidden=!past.length
+  $('#undo').disabled=$('#addLine').disabled=editing!==-1
+  if(editing!==-1&&area.offsetWidth){
+    const edit=$('#lines textarea')
+    edit.oninput=()=>{edit.style.height='auto';edit.style.height=edit.scrollHeight+3+'px'}
+    edit.oninput()
+    edit.focus()
+    edit.select()
+  }else if(focus>=0)all('#lines button')[focus]?.focus()
+}
+$('#addLine').onclick=()=>{
+  adding=true
+  editing=draft.length
+  draft.push('')
+  proof()
+}
+$('#undo').onclick=()=>{draft=past.pop();proof()}
+$('#hint').onclick=e=>{
+  const note=$('#hintText')
+  note.hidden=!note.hidden
+  e.currentTarget.textContent=note.hidden?'看提示':'收起提示'
+  e.currentTarget.setAttribute('aria-expanded',!note.hidden)
+}
+proof()
+
+// 选中历史步只定位，另走时复制到该步，旧路线仍可切回。
+const values=[1,2,3,3,3,5,7,9]
+const step=(l,r)=>({l,r,m:Math.floor((l+r)/2),why:''})
+const paths=[[step(0,8)]],origin=[]
+let path=0,at=0
+function branch(){
+  origin.push({from:path,index:at})
+  paths.push(paths[path].slice(0,at+1).map(s=>({...s})))
+  path=paths.length-1
+  paths[path][at].why=''
+  search()
+  $('#why').focus()
+}
+function advance(right){
+  const route=paths[path],s=route[at]
+  route.push(right?step(s.l,s.m):step(s.m+1,s.r))
+  at++
+  search()
+  $('#steps [aria-pressed=true]').focus()
+}
+function search(){
+  const route=paths[path],cur=route[at],old=at<route.length-1
+  const {l,r,m}=cur
+  const array=$('.array'),lines=$('#steps'),choices=$('#choices')
+  array.replaceChildren()
+  values.forEach((n,i)=>{
+    const b=action(n,()=>{cur.m=i;search();all('.array button')[i].focus()})
+    b.disabled=old||i<l||i>=r
+    b.setAttribute('aria-pressed',l<r&&i===m)
+    b.setAttribute('aria-label','下标 '+i+'，值 '+n+'，选为中点')
+    b.title='下标 '+i+'，值 '+n+(b.disabled?'':'，选为中点')
+    array.append(b)
+  })
+  array.append(element('small','值'),...values.map((_,i)=>element('small',i)),element('small','下标'))
+  lines.replaceChildren()
+  const fork=origin[path-1]
+  const oldStep=fork&&paths[fork.from][fork.index+1]
+  function trace(s,i,prior=false){
+    const b=action('',()=>{
+      if(prior)path=fork.from
+      at=i
+      search()
+      $('#steps [aria-pressed=true]').focus()
+    },prior?'step prior':'step')
+    if(!prior)b.setAttribute('aria-pressed',i===at)
+    b.setAttribute('aria-label',(prior?'走法 '+(fork.from+1)+'，':'')+'回看第 '+(i+1)+' 步，区间 ['+s.l+', '+s.r+')'+(s.r>s.l?'，中点 '+s.m:'，区间已空'))
+    const ruler=element('span','')
+    ruler.style.setProperty('--l',s.l*12.5+'%')
+    ruler.style.setProperty('--w',(s.r-s.l)*12.5+'%')
+    ruler.style.setProperty('--m',(s.m+.5)*12.5+'%')
+    ruler.append(element('b','',s.l===s.r?'empty':''))
+    if(s.l<s.r)ruler.append(element('i',''))
+    b.append(ruler,'['+s.l+', '+s.r+')')
+    if(prior)b.title='回看走法 '+(fork.from+1)
+    lines.append(b)
+  }
+  route.forEach((s,i)=>{
+    trace(s,i)
+    if(fork&&fork.index===i)trace(oldStep,i+1,true)
+  })
+  choices.replaceChildren()
+  if(old){
+    choices.append(action('从这里另试',branch,'fork'),action('回到末步',()=>{at=route.length-1;search()},'fork'))
+  }else if(l===r)choices.append(element('span','落点 '+l))
+  else choices.append(action('hi ← '+m,()=>advance(true)),action('lo ← '+(m+1),()=>advance(false)))
+  const why=$('#why')
+  why.value=cur.why
+  why.readOnly=old
+  why.placeholder=old?'这一步没有写理由':l===r?'怎样确认这个位置？':'为什么这样移？'
+  why.oninput=()=>cur.why=why.value
+  $('#pathNote').textContent=fork?'第 '+(fork.index+1)+' 步后，虚线是走法 '+(fork.from+1)+' 的选择。':''
+  $('#paths').hidden=paths.length<2
+  $('#paths').replaceChildren(...paths.map((p,i)=>{
+    const b=action('走法 '+(i+1),()=>{path=i;at=p.length-1;search();all('#paths button')[i].focus()})
+    b.setAttribute('aria-pressed',i===path)
+    return b
+  }))
+}
+search()
+
+// 批注随所选句组保存，换句不会把旧批注挂到新证据上。
+const excerpts=[
+  ['项羽引兵西屠咸阳，','杀秦降王子婴，','烧秦宫室，','火三月不灭。'],
+  ['戍卒叫，','函谷举，','楚人一炬，','可怜焦土！']
+]
+const notes=new Map(),annotation=$('#quotes textarea')
+let selected=new Set()
+const identity=()=>[...selected].sort().join(',')
+function cite(){
+  const citations=$('#citations')
+  citations.replaceChildren()
+  for(const [i,source] of excerpts.entries()){
+    const parts=source.flatMap((s,j)=>selected.has(i+'-'+j)?[s]:[])
+    if(!parts.length)continue
+    const p=element('p','')
+    p.append(element('span',all('.source h2')[i].textContent),...parts.map(s=>'「'+s+'」'))
+    citations.append(p)
+  }
+  annotation.value=notes.get(identity())||''
+  annotation.placeholder=selected.size?'这些话能证明什么？还缺什么？':'写下判断，或点原文摘句'
+  all('blockquote button').forEach(b=>b.setAttribute('aria-pressed',selected.has(b.dataset.key)))
+  links()
+}
+function links(){
+  let other=$('#other')
+  if(!other){other=element('div','','row');other.id='other';$('#quotes').append(other)}
+  other.replaceChildren()
+  for(const [key,text] of notes){
+    if(!text||key===identity())continue
+    const b=action(text.slice(0,16)+(text.length>16?'…':''),()=>{
+      selected=new Set(key?key.split(','):[])
+      cite()
+      annotation.focus()
+    })
+    b.title=text
+    other.append(b)
+  }
+  if(other.childElementCount)other.prepend(element('small','回看批注'))
+}
+annotation.oninput=()=>{notes.set(identity(),annotation.value);links()}
+excerpts.forEach((source,i)=>source.forEach((s,j)=>{
+  const key=i+'-'+j
+  const b=action(s,()=>{
+    if(selected.has(key))selected.delete(key)
+    else selected.add(key)
+    cite()
+  })
+  b.dataset.key=key
+  b.title='摘录或取消这句'
+  all('blockquote')[i].append(b)
+}))
+cite()
+</script>
+</html>

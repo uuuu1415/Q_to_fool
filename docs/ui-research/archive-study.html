@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>留下哪一份 · 档案试读</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#203832;background:#f1f4f1;font:15px/1.7 "Segoe UI","Microsoft YaHei",sans-serif}
+main,header>div{width:min(1100px,93%);margin:auto}
+header{background:#fcfdfb;border-bottom:1px solid #d5ded9}
+header>div,nav,.row{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.row,header>div{justify-content:space-between}
+header>div{padding:12px 0}
+h1,h2,p{margin:0}
+h1{font-size:17px;font-weight:600}
+h2{font-size:16px;font-weight:600}
+small,.meta{color:#556962;font-size:13px}
+button,.open{font:inherit;color:inherit;cursor:pointer;border:1px solid transparent;border-radius:7px;background:none;padding:6px 14px;font-size:14px}
+button:hover,.open:hover{background:#e6ece8}
+button[aria-pressed=true]{background:#ddebe4;color:#115142}
+button:focus-visible,a:focus-visible{outline:2px solid #186b58;outline-offset:3px}
+main{margin:24px auto;display:grid;grid-template-columns:310px minmax(0,1fr);gap:34px}
+aside{padding-top:10px}
+p{margin:6px 0 12px}
+hr{border:0;border-top:1px solid #cfd9d2;margin:20px 0}
+.row{margin:0 0 9px}
+a{color:#12594a;text-underline-offset:4px}
+code{font:14px Consolas,monospace}
+.open{color:white;background:#165b4b;text-decoration:none;display:inline-block}
+.open:hover{background:#224b44}
+.line{border-color:#b7c5be}
+iframe{width:100%;height:calc(100vh - 115px);min-height:545px;border:1px solid #d4dbd4;display:block;background:#fffef9;box-shadow:0 3px 8px #1b342e0b}
+#scope{font-size:14px}
+#status{margin:10px 0;overflow-wrap:anywhere;font-size:14px;color:#844525}
+#status.good{color:#105a45}
+#files{margin-top:12px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);gap:18px}header nav{order:3;width:100%}nav button{flex:1}aside{padding-top:0}iframe{height:78vh;min-height:440px}hr{margin:15px 0}}
+</style>
+<header><div><h1>档案试读</h1><nav aria-label="档案用途"><button id="personal">留给自己</button><button id="handoff">交给他人</button></nav><small>离线样本 · 无需登录</small></div></header>
+<main>
+<aside>
+<h2 id="title"></h2>
+<p id="desc"></p>
+<p id="scope"></p>
+<a class="open" id="read" target="_blank" rel="noopener">单独打开阅读版 ↗</a>
+<hr>
+<h2>这份档案里的文件</h2>
+<div id="files"></div>
+<small>用记事本打开 notes.md 可以直接搜索。换到其他工具时，可从 records.json 取出正文和结构。</small>
+<hr>
+<h2>副本和样本一样吗？</h2>
+<p class="meta">解压后选中同一份档案的四个文件。只在本机比对本轮样本，不能鉴定作者或授权。</p>
+<input type="file" id="pick" multiple hidden>
+<button class="line" id="check">选取文件核对</button>
+<div role="status" id="status"></div>
+</aside>
+<iframe title="独立档案实际内容"></iframe>
+</main>
+<script>
+const expected={"handoff":{"manifest.sha256":"ecf39c399fd8b27adce364558bf793a949826fe1c70aad9e3f6def0e388f4e7c","start.html":"971ac2e1f74581de39f2a90c70b88896775039a08ef5d20de908f0f2e5aa67d8","records.json":"e6cfb20c409a3746e30cb9527de0c4f71403336cf5df5e87a59f29439523e5ec","notes.md":"f2a9be356ae14863e99d97f4c230607b691640620d5b3b5f479c7ad1d00a8d0a"},"personal":{"manifest.sha256":"592153076b3a294ee459a62524dc47088e6c73ee8c4a668f833d8496cc955126","start.html":"4e313b5e557782f44eae527745993e8520ba5c168d29c4ec4dc2d9b6b5ee2312","records.json":"4dbec8f26cd52c23d00e1868bd6553ce7e9821bb067d63f07509c56808b11cf6","notes.md":"9fd14e0ba8d999caa9606852b67226567bc4029672f5fb25ba329124d2f58bc0"}}
+const $=id=>document.getElementById(id)
+const frame=document.querySelector('iframe')
+let chosen,sequence=0
+function show(which){
+  chosen=which
+  sequence++
+  const own=which==='personal'
+  $('personal').setAttribute('aria-pressed',own)
+  $('handoff').setAttribute('aria-pressed',!own)
+  $('title').textContent=own?'丙的数框笔记':'一篇可以接着教的讲义'
+  $('desc').textContent=own?'六份手稿，一句自用摘录。能找回手机和电脑上分别写下的思路，也能查到第 7 版恢复了哪一稿。':'丙换用分类法重新写了一课。收件人拿到题图、两步推导、一道变式和参考解法。'
+  $('scope').textContent=own?'含仅限本人使用的材料。请单独保管这份明文档案。':'这份文件独立生成，未收录私人版本、受限摘句或原稿目录。'
+  const path='archive-25/'+which+'/'
+  $('read').href=frame.src=path+'start.html'
+  $('files').replaceChildren()
+  for(const [file,role] of [['start.html','阅读和打印'],['notes.md','纯文字与说明'],['records.json','结构化内容'],['manifest.sha256','校验清单']]){
+    const row=document.createElement('div'),a=document.createElement('a'),label=document.createElement('small')
+    row.className='row'
+    a.href=path+file;a.download=file;a.textContent=file
+    label.textContent=role;row.append(a,label);$('files').append(row)
+  }
+  $('pick').value='';$('status').textContent=''
+}
+for(const id of ['personal','handoff'])$(id).onclick=()=>show(id)
+$('check').onclick=()=>{$('pick').value='';$('pick').click()}
+$('pick').onchange=async()=>{
+  const token=++sequence
+  const pending=new Map(Object.entries(expected[chosen]))
+  const result=$('status'),issues=[]
+  result.className='';result.textContent='正在核对…'
+  try{
+    for(const f of $('pick').files){
+      if(!pending.has(f.name)){issues.push('多选或重复的文件 '+f.name);continue}
+      const target=pending.get(f.name)
+      pending.delete(f.name)
+      if(f.size>1024*1024){issues.push(f.name+' 大小超出样本范围');continue}
+      const bytes=await crypto.subtle.digest('SHA-256',await f.arrayBuffer())
+      const hash=Array.from(new Uint8Array(bytes),v=>v.toString(16).padStart(2,'0')).join('')
+      if(hash!==target)issues.push(f.name+' 与本轮样本不同')
+    }
+    if(token!==sequence)return
+    for(const name of pending.keys())issues.push('未选中 '+name)
+    result.className=issues.length?'':'good'
+    result.textContent=issues.length?issues.join('。')+'。请保留原件，另找一份副本比较。':'所选的四个文件都与本轮样本一致。请再独立打开，读一遍推导。'
+  }catch(e){if(token===sequence)result.textContent='核对未完成。'+e.message}
+}
+show('personal')
+</script>
+</html>

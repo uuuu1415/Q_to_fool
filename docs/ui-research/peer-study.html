@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一起推演 · 离线演练</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#242e31;--muted:#586565;--line:#d9dfda;--paper:#fffefb;--green:#165e58;--clay:#95462b}
+body{margin:0;background:#f4f5f1;color:var(--ink);font:16px/1.8 "Segoe UI","Microsoft YaHei UI",sans-serif;overflow-wrap:anywhere}
+button,input,textarea{color:inherit;font:inherit}
+button,summary{color:var(--green);background:none;border:none;cursor:pointer;font-size:14px;padding:5px 1px}
+button:hover,summary:hover{text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.primary{color:white;background:var(--green);border-radius:6px;padding:6px 16px}
+.primary:hover{background:#104941;text-decoration:none}
+button[aria-pressed=true]{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px var(--green)}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+nav,main{max-width:1230px;margin:auto;padding-inline:clamp(15px,4vw,52px)}
+nav,.line,.tools{display:flex;align-items:center;flex-wrap:wrap;gap:5px 18px}
+nav,.line{justify-content:space-between}
+nav{min-height:56px;padding-block:8px}
+main{margin-block:24px 42px}
+small,.meta{font-size:14px;color:var(--muted)}
+h1,h2,h3,p,blockquote,figure{margin:0}
+h1{font:600 26px/1.6 SimSun,serif;letter-spacing:1px}
+h2{font-size:17px;font-weight:600}
+p{margin:8px 0;white-space:pre-wrap}
+label{font-size:15px}
+textarea{display:block;width:100%;min-height:68px;line-height:1.7;padding:10px 12px;resize:vertical;background:var(--paper);border:1px solid #b8c6bf;border-radius:5px;margin:8px 0 12px}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:6px}
+.solo{max-width:734px;margin:32px auto;padding:clamp(17px,3vw,38px)}
+.solo h1{margin-top:10px}
+.solo figure{max-width:340px;margin:14px auto}
+.rule{border-top:1px solid var(--line);padding-top:15px;margin-top:18px}
+#topic{margin-bottom:18px}
+#table{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr)}
+#table>section{min-width:0;padding:clamp(18px,2.5vw,32px)}
+#table>section+section{border-left:1px solid var(--line)}
+svg{width:100%;display:block}
+#plot{position:relative;max-width:455px;margin:17px auto 10px}
+#plot button{position:absolute;transform:translate(-50%,-50%);width:10%;aspect-ratio:1;border-radius:50%}
+#plot button:hover{background:#165e581c}
+#plot .dot{box-shadow:inset 0 0 0 2px var(--green)}
+#finding{text-align:center;font-size:16px}
+#mode,#status,#replyTo,#sampleLabel{color:var(--clay)}
+#finding,#mode{display:block}
+#feed{max-height:310px;overflow:auto;margin-top:9px;padding-right:5px;scrollbar-width:thin}
+.entry{border-left:2px solid #78a698;padding-left:13px;margin:13px 0}
+.entry.b{border-color:#c78d72}
+.entry p{margin:0}
+.entry button{padding:0}
+.entry .line{margin-bottom:3px}
+#actor{margin-bottom:12px}
+#roles{gap:16px}
+#join{margin-top:18px}
+#piece{margin-top:14px}
+#status{display:block;margin-top:10px;white-space:pre-wrap}
+#versions{margin-top:18px}
+#versions article{padding:12px 0;border-top:1px solid var(--line)}
+#versions article p{margin:4px 0}
+input[type=checkbox]{accent-color:var(--green);vertical-align:middle;width:16px;height:16px}
+blockquote{margin:8px 0;padding-left:11px;border-left:2px solid var(--line);white-space:pre-wrap}
+#stage{margin-top:14px}
+#sides,#checks{margin-top:10px}
+#mine{margin-top:14px}
+#unresolved:not(:empty){border-left:2px solid var(--clay);padding-left:14px;margin-block:14px}#feet{display:block;margin-top:16px}
+@media(max-width:840px){#table{grid-template-columns:minmax(0,1fr)}#table>section+section{border-left:0;border-top:1px solid var(--line)}#plot{max-width:360px}#feed{max-height:370px}.solo{margin:12px auto}}
+@media(max-width:540px){nav,.line,.tools{gap:4px 12px}nav small{font-size:13px}main{margin-block:14px}h1{font-size:22px}#table>section{padding:15px}.primary{padding:6px 12px}}
+</style>
+<header><nav><strong>一起推演</strong><small>同机角色演练 · 刷新清空</small><div id="nav" class="tools" hidden><button id="talk">讨论</button><button id="joint">共同稿</button><button id="alone">各自再试</button></div></nav></header>
+<main>
+<section id="intro" class="solo sheet">
+<div class="line"><h2 id="startTitle">甲先想一想</h2><button id="sample">直接看一组示例分歧</button></div>
+<h1>擦掉两段线，还剩多少个矩形？</h1>
+<p>3 行 4 列的小方格，顶边从左起前两小段被擦掉。只数四边完整、沿网格线的矩形，包括正方形。不同框可以重叠，同一个框只算一次。</p>
+<figure id="original"></figure>
+<label for="initial">愿意让对方看到的一句话，可以是疑问</label>
+<textarea id="initial" rows="2" placeholder="只写愿意分享的部分，也可以留空。"></textarea>
+<div class="line"><small>两人先后填写，随后一起揭开。</small><button class="primary" id="ready">收起，交给乙</button></div>
+</section>
+<section id="room" hidden>
+<div id="topic"><div class="line"><h1>擦掉两段线，还剩多少个矩形？</h1><small id="sampleLabel"></small></div>
+<p>3 行 4 列，顶边左起两段被擦掉。沿网格线数四边完整的矩形，正方形也算。</p></div>
+<div class="line" id="actor"><div class="tools" id="roles"><small>现在由谁操作</small><button id="A">甲</button><button id="B">乙</button></div><small id="mode"></small></div>
+<div id="table" class="sheet">
+<section>
+<div class="line"><h2>在同一张图上试</h2><button id="reset">取消选框</button></div>
+<figure id="plot"></figure>
+<div id="finding" aria-live="polite"></div>
+<small id="tip"></small>
+<div class="line rule"><label><input type="checkbox" id="attach"> 随发言附上选框</label><button id="inspect">检查这个框</button></div>
+<p id="result"></p>
+</section>
+<section>
+<div class="line"><h2>讨论记录</h2><small>点原句旁的「回应」接着说</small></div>
+<div id="feed"></div>
+<div class="rule"><div class="line"><label for="say" id="sayLabel">我的看法</label><button id="cancel" hidden>取消引用</button></div>
+<small id="replyTo"></small>
+<textarea id="say" rows="2" placeholder="说说你认为哪一步值得核对。"></textarea>
+<div class="line"><small>切换角色会保留未发出的文字。</small><button id="post" class="primary">加入讨论</button></div></div>
+</section></div>
+<section id="paper" class="sheet solo" hidden>
+<h2>把能确定的部分先写下来</h2>
+<div id="unresolved"></div><div id="evidence"></div>
+<label id="author" for="draft">我提出的写法</label>
+<textarea id="draft" rows="3"></textarea>
+<div class="line"><small id="basis">可以留下未解决的问题。</small><button id="propose" class="primary">提出这一版</button></div>
+<div id="versions"></div><details id="verify" class="rule" hidden><summary>想好之后，核对整张图</summary><p id="counts"></p><p>两处都经过的框，上边和左边已经确定，右边有三种选法，底边也有三种。一个框在两次扣除中各出现一次，只需补回一次。</p></details>
+</section>
+<small id="status" role="status"></small>
+<small id="feet">本页模拟两位参与者，没有身份验证。请勿填写私人信息。确认只代表对这一版的意见。</small>
+</section>
+<section id="exercise" class="sheet solo" hidden>
+<div class="line"><h2 id="testName"></h2><button id="return">回到讨论</button></div>
+<div id="gate"><p>收起共同稿。两位可以各自写一题，暂时不想作答也可以返回。</p>
+<div class="tools"><button id="testA">甲的题</button><button id="testB">乙的题</button></div></div>
+<div id="task" hidden><p id="problem"></p><figure id="variant"></figure>
+<label for="work" id="workLabel">哪些矩形失效了？剩下多少？说明理由。</label>
+<textarea id="work" rows="4"></textarea>
+<div class="line"><button id="hide">收起，换人</button><button id="keep" class="primary">保留这份回答</button></div>
+<div id="saved" hidden><h2>核对前的回答</h2><p id="copy"></p><small id="log"></small>
+<div class="rule"><button id="showSolution">打开本题参考理由</button><p id="solution" hidden></p></div></div>
+</div>
+</section>
+</main><script>
+const el=id=>document.getElementById(id)
+function node(root,tag,text='',cls=''){
+ const n=document.createElement(tag);n.textContent=text;n.className=cls;root.append(n);return n
+}
+function button(root,text,fn){
+ const b=node(root,'button',text);b.onclick=fn;return b
+}
+function status(msg){el('status').textContent=msg}
+const who=['甲','乙'],entries=[],versions=[],first=[]
+let totalsSeen=false,person=0,example=false,pick=null,box=null,onPaper=false
+const data=who.map(()=>({say:'',reply:null,draft:'',refs:new Set(),base:null,attach:false,position:'',answer:'',saved:false,shown:false,began:false,returned:false,otherSeen:false}))
+const me=()=>data[person]
+function lift(text){return text.length>36?text.slice(0,36)+'…':text}
+const X=c=>50+c*83,Y=r=>56+r*76
+function grid(selected=null,variant=-1){
+ const main=variant===-1,w=main?4:3,h=main?3:2
+ const gaps=main?[[0,0],[1,0]]:variant===0?[[0,0],[2,0]]:[[0,0],[0,2]]
+ let s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+(X(w)+50)+' '+(Y(h)+32)+'" role="img" aria-label="'+(main?'三行四列，顶边左起两小段缺失':variant===0?'两行三列，顶边左右两端缺失':'两行三列，顶边和底边最左一段各缺失')+'">'
+ for(let c=0;c<=w;c++)s+='<path d="M'+X(c)+' 56V'+Y(h)+'" stroke="#58706e" stroke-width="1.6"/>'
+ for(let r=0;r<=h;r++)for(let c=0;c<w;c++){
+  const index=gaps.findIndex(([i,j])=>i===c&&j===r)
+  if(index===-1)s+='<path d="M'+X(c)+' '+Y(r)+'h83" stroke="#58706e" stroke-width="1.6"/>'
+  else s+='<path d="M'+(X(c)+6)+' '+(Y(r)-12)+'v-6h71v6" fill="none" stroke="#9e4a29" stroke-width="1.6"/><text x="'+(X(c)+41.5)+'" y="'+(Y(r)-25)+'" text-anchor="middle" font-size="16" fill="#914423">缺段 '+(index+1)+'</text>'
+ }
+ if(selected){
+  const {l,r,t,b}=selected
+  s+='<rect x="'+X(l)+'" y="'+Y(t)+'" width="'+83*(r-l)+'" height="'+76*(b-t)+'" fill="#187064" fill-opacity=".13" stroke="#146358" stroke-width="3.2" stroke-dasharray="7 4"/>'
+ }
+ for(let c=0;c<=w;c++)for(let r=0;r<=h;r++)
+  s+='<circle cx="'+X(c)+'" cy="'+Y(r)+'" r="3.4" fill="#425d59"/>'
+ return s+'</svg>'
+}
+el('original').innerHTML=grid()
+const label=b=>'第 '+(b.t+1)+(b.b===b.t+1?'':'–'+b.b)+' 行，第 '+(b.l+1)+(b.r===b.l+1?'':'–'+b.r)+' 列'
+function missing(b){
+ return [0,1].filter(i=>b.t===0&&b.l<=i&&b.r>i).map(i=>i+1)
+}
+function draw(){
+ const area=el('plot')
+ area.innerHTML=grid(box)
+ el('result').textContent=''
+ el('attach').checked=false;el('attach').disabled=el('inspect').disabled=!box||!!pick
+ el('finding').textContent=box?'原网格中的框　'+label(box):'点两个对角，标出想讨论的矩形'
+ el('tip').textContent=pick?'请再选一个不同横线、不同竖线的交点。':'虚线只标出候选轮廓，不补回擦掉的边。'
+ for(let c=0;c<=4;c++)for(let r=0;r<=3;r++){
+  const title='第 '+(r+1)+' 横线，第 '+(c+1)+' 竖线'
+  const n=button(area,'',()=>{
+   if(!pick)pick={c,r}
+   else if(c===pick.c||r===pick.r){el('tip').textContent='两点在同一直线上。请换一个对角。';return}
+   else{
+    box={l:Math.min(c,pick.c),r:Math.max(c,pick.c),t:Math.min(r,pick.r),b:Math.max(r,pick.r)}
+    pick=null
+   }
+   draw()
+   area.querySelector('[aria-label="'+title+'"]').focus({preventScroll:true})
+  })
+  n.style.left=X(c)/432*100+'%';n.style.top=Y(r)/316*100+'%'
+  n.title=title;n.setAttribute('aria-label',title)
+  if(pick?.c===c&&pick.r===r)n.className='dot'
+ }
+}
+el('reset').onclick=()=>{pick=box=null;draw()}
+el('inspect').onclick=()=>{
+ const ids=missing(box)
+ el('result').textContent=ids.length?'这个框的上边经过缺段 '+ids.join(' 和 ')+'，不能保留。':'这个框的四边仍然完整。'
+}
+function entry(owner,text,frame=null,ref=null){
+ const e={owner,text,frame,ref,id:entries.length+1}
+ entries.push(e)
+ const feed=el('feed'),item=node(feed,'div','',owner?'entry b':'entry')
+ item.id='e'+e.id
+ const top=node(item,'div','','line')
+ node(top,'small',who[owner]+'　'+e.id+' 楼'+(ref?' · 回应 '+ref+' 楼':''))
+ const actions=node(top,'div','','tools')
+ if(frame)button(actions,'看附图',()=>{box=frame;pick=null;draw();el('plot').scrollIntoView({block:'nearest'})})
+ button(actions,'回应',()=>{me().reply=e;quote();el('say').focus()})
+ node(item,'p',text)
+ if(frame)node(item,'small','附图　'+label(frame))
+ feed.scrollTop=feed.scrollHeight
+}
+function quote(){
+ const ref=me().reply
+ el('cancel').hidden=!ref
+ el('replyTo').textContent=ref?'回应 '+who[ref.owner]+' 的第 '+ref.id+' 楼　'+lift(ref.text):''
+}
+el('cancel').onclick=()=>{me().reply=null;quote()}
+el('say').oninput=e=>me().say=e.target.value
+el('post').onclick=()=>{
+ const text=me().say.trim()
+ if(!text){el('say').focus();return}
+ entry(person,text,el('attach').checked?box:null,me().reply?.id)
+ el('say').value=me().say='';el('attach').checked=false;me().reply=null;quote()
+ status('发言已留下。可以切换角色回应，也可以去写共同稿。')
+}
+function role(i){
+ person=i;status('')
+ if(pick){pick=null;draw()}
+ el('say').value=me().say;quote()
+ el('sayLabel').textContent=who[i]+'的发言'
+ el('attach').checked=false
+ el('A').setAttribute('aria-pressed',i===0);el('B').setAttribute('aria-pressed',i===1)
+ if(onPaper)paper()
+}
+el('A').onclick=()=>role(0)
+el('B').onclick=()=>role(1)
+function room(){
+ el('intro').hidden=true;el('room').hidden=false;el('nav').hidden=false
+ el('sampleLabel').textContent=example?'前两句为预写示例':'同机轮流发言'
+ first.forEach((s,i)=>{if(s.trim())entry(i,s,example&&i?box:null)})
+ if(example)el('feed').querySelector('#e2 small').textContent='乙　2 楼 · 示例'
+ role(0);draw();view(false)
+}
+el('ready').onclick=()=>{
+ first.push(el('initial').value);el('initial').value=''
+ if(first.length===2){room();return}
+ el('sample').hidden=true;el('startTitle').textContent='乙先想一想'
+ el('ready').textContent='一起看双方愿意分享的内容'
+ el('initial').focus()
+}
+el('sample').onclick=()=>{
+ example=true
+ first.push('原来有 60 个。第一段影响 12 个，第二段影响 18 个，我算还剩 30 个。','我想先看最上排左边两个小格围成的框。它被扣了几次？')
+ el('initial').value='';box={l:0,r:2,t:0,b:1};room()
+}
+function view(isPaper){
+ onPaper=isPaper
+ el('paper').hidden=!isPaper;el('table').hidden=isPaper
+ el('talk').setAttribute('aria-pressed',!isPaper);el('joint').setAttribute('aria-pressed',isPaper)
+ el('mode').textContent=isPaper?'每一版分别表态，异议不妨碍继续。':'图上操作双方可见，文字点「加入讨论」才分享。'
+ status('');if(isPaper)paper()
+ window.scrollTo(0,0)
+}
+el('talk').onclick=()=>view(false)
+el('joint').onclick=()=>view(true)
+el('draft').oninput=e=>me().draft=e.target.value
+function paper(){
+ const m=me()
+ const pending=el('unresolved');pending.replaceChildren()
+ for(const v of versions)v.votes.forEach((p,i)=>{
+  if(!p||p.yes||p.resolved)return
+  const row=node(pending,'div')
+  node(row,'small','第 '+v.id+' 版 · '+who[i]+'仍有保留，未必针对后续版本')
+  node(row,'p',p.text||'未附说明')
+  if(i===person)button(row,'我已解决这条疑问',()=>{p.resolved=true;paper()})
+ })
+ el('verify').hidden=!versions.length
+ const ev=el('evidence');ev.replaceChildren()
+ if(entries.length)node(ev,'small','这次用了哪些发言？可不选。')
+ for(const e of entries){
+  const row=node(ev,'div')
+  const label=node(row,'label')
+  const check=node(label,'input');check.type='checkbox';check.checked=m.refs.has(e.id)
+  check.onchange=()=>check.checked?m.refs.add(e.id):m.refs.delete(e.id)
+  label.append(' '+e.id+' 楼 · '+who[e.owner]+'　'+lift(e.text))
+ }
+ el('draft').value=m.draft
+ el('author').textContent=who[person]+'的提案'+(m.base?' · 从第 '+m.base+' 版改写':'')
+ el('basis').textContent='引用只标来路。提出后双方分别确认。'
+ el('versions').replaceChildren()
+ for(const v of [...versions].reverse())render(v)
+}
+function render(v){
+ const panel=node(el('versions'),'article');panel.id='v'+v.id
+ const top=node(panel,'div','','line')
+ node(top,'h2','第 '+v.id+' 版　'+who[v.by]+'提出'+(v.base?' · 据第 '+v.base+' 版':''))
+ const agree=v.votes.every(x=>x?.yes),dispute=v.votes.some(x=>x&&!x.yes)
+ node(top,'small',agree?'双方确认本版':dispute?'有保留意见':'尚未共同确认')
+ node(panel,'p',v.body)
+ if(v.checked)node(panel,'small','本机展开过整图核对后提出')
+ for(const i of v.refs){
+  const e=entries[i-1]
+  button(panel,'据 '+i+' 楼 · '+who[e.owner]+'　'+lift(e.text),()=>{
+   view(false)
+   el('e'+i).scrollIntoView({block:'nearest'})
+   if(e.frame){box=e.frame;pick=null;draw()}
+  }).style.display='block'
+ }
+ v.votes.forEach((vote,i)=>node(panel,'blockquote',who[i]+(vote?(vote.yes?' · 确认':' · 保留意见'+(vote.resolved?'（后来已解决）':''))+(vote.text?'　'+vote.text:''):' · 未表态')))
+ if(!v.votes[person]){
+  const field=node(panel,'textarea')
+  field.placeholder='可写出依据或保留意见';field.rows=2
+  field.setAttribute('aria-label',who[person]+'对第'+v.id+'版的说明')
+  field.value=v.drafts[person];field.oninput=()=>v.drafts[person]=field.value
+  const bar=node(panel,'div','','tools')
+  function vote(yes){
+   v.votes[person]={yes,text:field.value.trim()};v.drafts[person]='';paper()
+  }
+  button(bar,who[person]+'确认本版',()=>vote(true))
+  button(bar,who[person]+'保留意见',()=>vote(false))
+ }
+ button(panel,'以这一版为起点再写',()=>{
+  if(me().draft.trim()){el('basis').textContent='先保留或清空你正在写的提案。';el('draft').focus();return}
+  me().draft=v.body;me().base=v.id;me().refs=new Set(v.refs);paper();el('draft').focus()
+ })
+}
+el('propose').onclick=()=>{
+ const m=me()
+ if(!m.draft.trim()){el('draft').focus();return}
+ versions.push({id:versions.length+1,checked:totalsSeen,by:person,body:m.draft,refs:[...m.refs],base:m.base,votes:[null,null],drafts:['','']})
+ m.draft='';m.base=null;m.refs.clear();paper();el('versions').scrollIntoView({block:'nearest'})
+}
+el('verify').ontoggle=()=>{
+ if(!el('verify').open)return
+ totalsSeen=true
+ const counts=[0,0,0,0]
+ for(let l=0;l<4;l++)for(let r=l+1;r<=4;r++)for(let t=0;t<3;t++)for(let b=t+1;b<=3;b++){
+  const ids=missing({l,r,t,b})
+  counts[ids.reduce((n,i)=>n+i,0)]++
+ }
+ el('counts').textContent='完整保留 '+counts[0]+' 个。只经过缺段 1 的有 '+counts[1]+' 个，只经过缺段 2 的有 '+counts[2]+' 个，两处都经过的有 '+counts[3]+' 个。'
+}
+let current=null
+const problems=['在 2 行 3 列的方格中，顶边最左、最右各擦掉一小段。','在 2 行 3 列的方格中，顶边和底边分别擦掉最左边的一小段。']
+const keys=['18 个框里，两处各影响 6 个。宽度跨满三列、顶边贴着最上方的框会同时经过两处，高度有两种。剩下 18 − 6 − 6 + 2 = 8 个。','18 个框里，两处各影响 6 个。同时经过两处的框必须高度跨满两行，左边贴边，宽度有三种。剩下 18 − 6 − 6 + 3 = 9 个。']
+function gate(){
+ current=null
+ el('nav').hidden=el('room').hidden=true;el('exercise').hidden=false
+ el('testName').textContent='各自再试';el('gate').hidden=false;el('task').hidden=true
+ window.scrollTo(0,0)
+}
+el('alone').onclick=el('hide').onclick=gate
+el('return').onclick=()=>{
+ for(const m of data)if(m.began&&!m.saved)m.returned=true
+ el('exercise').hidden=true;el('room').hidden=el('nav').hidden=false;view(false)
+}
+function task(i){
+ current=data[i];current.began=true
+ el('gate').hidden=true;el('task').hidden=false;el('testName').textContent=who[i]+'的题'
+ el('problem').textContent=problems[i]+'只数四边完整且沿格线的矩形，正方形也算。'
+ el('variant').innerHTML=grid(null,i)
+ el('keep').hidden=el('work').hidden=el('workLabel').hidden=current.saved
+ el('saved').hidden=!current.saved
+ el('work').value=current.answer;el('copy').textContent=current.answer
+ el('log').textContent=(current.returned?'作答中回过讨论区。':'作答中未返回讨论区。')+(current.otherSeen?'本机已展开过另一份参考。':'')+(current.checked?'本机曾展开整图核对。':'')+'同机演练不证明独立完成。'
+ el('solution').hidden=!current.shown
+ el('solution').textContent=current.shown?keys[i]:''
+ el('showSolution').hidden=current.shown
+}
+el('testA').onclick=()=>task(0)
+el('testB').onclick=()=>task(1)
+el('work').oninput=e=>current.answer=e.target.value
+el('keep').onclick=()=>{
+ if(!current.answer.trim()){el('work').focus();return}
+ current.checked=totalsSeen;current.saved=true;task(data.indexOf(current))
+}
+el('showSolution').onclick=()=>{
+ const i=data.indexOf(current)
+ if(!data[1-i].saved)data[1-i].otherSeen=true
+ current.shown=true;task(i)
+}
+</script></html>

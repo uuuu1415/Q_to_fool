@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>学习手稿 · 四科试读</title>
+<style>
+:root{--ink:#1f3037;--sub:#53636b;--blue:#185774;--line:#d8dfdf;--bg:#fffefa;--nav:#f4f6f4;--tint:#e1edf1;--rust:#99421e;--book:Cambria,"Songti SC",SimSun,serif}
+*{box-sizing:border-box;scrollbar-color:#a0b0b4 transparent;scrollbar-width:thin}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.68 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+::selection{background:#cbe3ee;color:#12364b}
+button,textarea,input{font:inherit;color:inherit;caret-color:var(--blue)}
+button{border:0;background:transparent;padding:6px 11px;border-radius:5px;font-size:14px;cursor:pointer;transition:background .13s}
+button:hover{background:#e8eeef}
+button:active{background:#d4e5ec}
+button[aria-pressed=true],button[aria-current]{color:#124966;background:var(--tint);font-weight:600}
+button:disabled{color:#6b7478;cursor:default;background:transparent}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+h1,h2,h3,p,figure,blockquote{margin:0}
+h1{font:600 25px/1.5 var(--book)}
+h2{font-size:16px;font-weight:600}
+h3{font:600 18px/1.6 var(--book)}
+small,.meta{font-size:13px;color:var(--sub)}
+header,.row,.tools,.pair,footer{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header,.row,footer{justify-content:space-between}
+header{padding:7px 16px;background:var(--nav);font-size:14px;border-bottom:1px solid var(--line)}
+header svg{display:block}
+#menu{padding:8px}
+.app{display:grid;grid-template-columns:222px minmax(0,1fr);min-height:calc(100vh - 49px)}
+nav{padding:26px 13px 20px;background:var(--nav);border-right:1px solid var(--line)}
+nav h2{margin:0 11px 6px;font-size:13px;font-weight:400;color:var(--sub)}
+nav button{text-align:left;display:block;width:100%;margin:2px 0;padding-block:8px}
+nav p{font-size:13px;color:var(--sub);padding:3px 11px}
+#recordHeading{margin-top:28px}
+#records button{font-size:13px}
+main{width:min(820px,89%);margin:0 auto;padding:clamp(22px,4.7vh,54px) 0 45px;min-width:0}
+#question{font-size:17px;line-height:1.9;margin:11px 0 23px}
+#source{margin-bottom:24px}
+#source .row{margin:9px 0}
+#editor{border-block-start:1px solid var(--line);padding-top:15px}
+#note{display:block;width:100%;min-height:100px;padding:12px 14px;background:white;resize:vertical;line-height:1.7;font-size:16px}
+#note,input{border:1px solid #bdcbd0;border-radius:5px;background:white}
+#note:focus,input:focus{outline:1px solid var(--blue);outline-offset:0}
+input{padding:5px 9px;min-width:0}
+#editor .row{margin-bottom:8px}
+#help{padding:9px 0 4px}
+#feedback{color:var(--rust);font-size:14px}
+footer{margin-top:16px}
+.primary{background:var(--blue);color:white;padding:8px 18px}
+.primary:hover{background:#123f55}
+.link{color:var(--blue)}
+.line{border:1px solid #b7c6cb}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:30px}
+.pair section+section{padding-inline-start:28px;border-inline-start:1px solid var(--line)}
+#review{border-top:1px solid var(--line);padding-top:18px}
+#review p,#help{white-space:pre-wrap;overflow-wrap:anywhere}
+#review p{margin:10px 0}
+#review .tools{margin-top:24px}
+#review .pair{margin-top:12px}
+#review small{display:block;margin-top:10px}
+#refs{font-size:14px;color:var(--blue);overflow-wrap:anywhere}
+#refs:not(:empty){margin:0 0 10px}
+.formula{font:20px/1.55 var(--book);text-align:center;margin-bottom:20px}
+.proof{display:grid;grid-template-columns:30px 1fr;gap:9px;text-align:left;width:100%;font:17px/1.8 var(--book);padding:9px}
+.proof+.proof{border-top:1px solid var(--line);border-radius:0}
+.proof small{align-self:center}
+.array{display:grid;grid-template-columns:repeat(4,1fr);max-width:535px;margin:20px auto 12px}
+.array button{border:1px solid var(--line);border-radius:0;font-size:22px;padding:7px 3px}
+.array span{text-align:center;font-size:13px;color:var(--sub)}
+.array button.outside{color:#68767b;border-style:dashed;background:#eff1f0}
+.array button:focus-visible{z-index:1}
+.array button[aria-pressed=true]{border:2px solid var(--blue);padding:6px 2px}
+.probe{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;margin:10px 0}
+.probe input{width:100%}
+code{font:16px Consolas,monospace}
+#answer{width:66px;margin-left:8px}
+ol{padding-left:27px;font-size:14px;overflow-wrap:anywhere;margin-block:9px}
+.rail{display:block;width:100%;height:auto}
+.sheet{border-collapse:collapse;width:100%;font-size:14px;text-align:right}
+.sheet th{color:var(--sub);font-weight:400}
+.sheet td,.sheet th{padding:5px 12px;border-bottom:1px solid var(--line)}
+.sheet th:first-child{text-align:left}
+.sheet tr.active{background:var(--tint)}
+#source .sheet button{padding:2px 7px;font-size:14px}
+.times{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.times button{min-width:46px}
+.quote blockquote{font:18px/2 var(--book);margin:15px 0}
+.quote button{text-align:left;font:inherit;padding:0 2px;border-radius:2px;text-decoration:underline;text-decoration-color:#abc4cd;text-underline-offset:5px}
+.quote button[aria-pressed=true]{font-weight:400;text-decoration-color:var(--blue)}
+#source button[aria-pressed=true]:disabled{background:var(--tint);color:var(--blue)}
+#source .quote button:disabled,#source .proof:disabled{color:var(--ink)}
+body.collapsed .app{grid-template-columns:1fr}
+body.collapsed nav{display:none}
+@media(max-width:860px){
+.app{display:block}nav{border:0;border-bottom:1px solid var(--line);padding:10px 4%}nav button{padding:6px 10px}
+#recordHeading{margin-top:14px}main{width:92%;padding-top:22px}}
+@media(max-width:600px){
+header{padding:6px 9px}header small{font-size:12px}h1{font-size:22px}#question{font-size:16px;margin-bottom:12px}
+.pair{grid-template-columns:1fr;gap:14px}.pair section+section{border:0;border-top:1px solid var(--line);padding:14px 0 0}
+.quote blockquote{font-size:17px;margin:8px 0}.probe{grid-template-columns:1fr}
+.sheet th,.sheet td{padding:5px 4px}.times button{padding-inline:6px;min-width:40px}
+#source{margin-bottom:18px}.formula{font-size:17px}.proof{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+.sheet button{text-decoration:underline;text-underline-offset:3px}
+.sheet th,.sheet td{padding-block:2px}
+#source .sheet button[aria-pressed=true]{text-decoration:none}
+#source .proof[aria-pressed=true] small{font-weight:600;text-decoration:underline;text-underline-offset:4px}
+#question{text-wrap:pretty}
+@media(min-width:860px) and (max-height:850px){
+main{padding-top:22px}#question{margin:5px 0 14px}#source{margin-bottom:15px}
+#editor{padding-top:8px}#note{min-height:74px;height:84px}footer{margin-top:10px}
+#source .row{margin:6px 0}.rail{max-height:114px}
+}
+</style>
+<header>
+<div class="tools"><button id="menu" aria-controls="directory" title="目录与记录" aria-label="目录与记录"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M8 3V17"/></svg></button>学习手稿</div>
+<small>离线试读 · 刷新清空</small>
+</header>
+<div class="app">
+<nav id="directory" aria-label="练习与留稿">
+<h2>练习</h2>
+<div id="topics"></div>
+<h2 id="recordHeading">本题留稿</h2><div id="records"></div>
+</nav>
+<main>
+<div class="row"><h1 id="title" tabindex="-1"></h1><small id="state"></small></div>
+<p id="question"></p>
+<div id="source"></div>
+<div id="editor">
+<div class="row"><label id="label" for="note"></label><button class="link" id="hint" aria-controls="help">看一步提示</button></div>
+<div id="refs"></div>
+<textarea rows="3" id="note" spellcheck="false"></textarea>
+<p id="help" hidden></p>
+<footer><span id="feedback" role="status"></span><button class="primary" id="save">留稿并核对</button></footer>
+</div>
+<div id="review" hidden>
+<div class="row"><h2 id="version" tabindex="-1"></h2><button class="link" id="resume">回到当前稿</button></div>
+<div class="pair">
+<section><h2 id="myLabel"></h2><p id="mine"></p><small id="support"></small></section>
+<section id="reference"><h2>对照思路</h2><p id="reason"></p></section>
+</div>
+<div class="tools"><button id="switch" class="line"></button></div>
+</div>
+</main></div>
+<script>
+const $=id=>document.getElementById(id)
+const txt=(id,v)=>$(id).textContent=v
+const topics=[
+ ['数学证明','这个证明成立吗？','设 n 为整数。下面的推导能否证明这个命题？选出需要讨论的行，写下理由和你的证明。','我的证明','把要证明的命题和推导的起点各读一遍。','推导首行把 n 为奇数当成前提。后面的代数成立，但整段证明的是逆命题。\n\n可以改证逆否命题。若 n = 2k，k 为整数，则 n² = 2(2k²) 为偶数。因此 n² 为奇数时，n 必为奇数。'],
+ ['二分查找','两个 3，返回哪个下标？','找出首个值不小于 3 的下标。下标从 0 开始，每轮在左闭右开区间选中点，向下取整。','为什么可以停在这里？','分清还要探测的位置和仍可能成为答案的位置。','中点依次是 2、1、0。新区间依次为 [0, 2)、[0, 1)、[1, 1)。\n\n两次遇到 3，左侧仍可能有更早达标的值。右端不再探测，却仍是可能的答案。最后排除下标 0，答案为 1。'],
+ ['物理实验','同时到达，途中也一样快吗？','两辆小车沿平直轨道同向出发，4 秒后同时到达 8 米处。选一个中间时刻补测。哪些判断能由读数支持？','我从读数中看到了什么？','先想一想，哪种读数会让你改变原来的判断？','两车全程平均速率都是 2 米/秒。若中途同一时刻的位置不同，它们就不可能始终一样快。\n\n位置差不能直接说明这一刻谁的瞬时速度大。即使每秒都有记录，也不能唯一还原两次读数之间的运动。'],
+ ['史料对读','烧掉的就是阿房宫吗？','仅凭这两段文字，能否断定项羽烧毁了阿房宫？选取要引用的原句，分别说明它们能支持什么。','我的判断与尚缺的证据','分别看两段话指明了谁、什么地点和什么对象。','《史记》这段写到烧秦宫室，没有点明阿房宫。杜牧在赋中写大火与焦土，后世文学描写不能单独补全具体焚毁对象。\n\n仅凭这两段，不能确定。也不能反推阿房宫一定没有被烧。还需能指明地点、年代和事件的独立材料。']
+]
+const lines=['设 n 为奇数，则 n = 2k + 1，k 为整数。','n² = (2k + 1)² = 4k² + 4k + 1。','因此 n² = 2(2k² + 2k) + 1 为奇数。']
+const texts=[
+ ['《史记·项羽本纪》','西汉 · 司马迁　史书',['项羽引兵西屠咸阳，','杀秦降王子婴，','烧秦宫室，','火三月不灭。']],
+ ['《阿房宫赋》','唐 · 杜牧　赋',['戍卒叫，','函谷举，','楚人一炬，','可怜焦土！']]
+]
+const drafts=topics.map(()=>({note:'',marked:[],mid:null,steps:[],reason:'',index:'',t:2,predictions:{},readings:[]}))
+const logs=topics.map(()=>[]),firstHelp=[],hints=[],seen=[]
+const paths=['proof','search','physics','history']
+let id=paths.includes(location.hash.slice(1))?paths.indexOf(location.hash.slice(1)):2,entry=null,prior=false,inspect=null
+const narrow=matchMedia('(max-width:860px)')
+function sidebar(open){
+  document.body.classList.toggle('collapsed',!open)
+  $('menu').setAttribute('aria-expanded',open)
+}
+function cur(){return entry?(prior?entry.before:entry.work):drafts[id]}
+function escapeText(s){return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
+function mark(key,label,cls=''){
+  const active=cur().marked.includes(key)
+  return '<button class="'+cls+'" data-mark="'+key+'" aria-pressed="'+active+'">'+label+'</button>'
+}
+function markedText(s){
+  if(id===0)return s.marked.map(n=>'第 '+(Number(n)+1)+' 行').join('、')
+  return s.marked.map(n=>texts[n[0]][0]+'「'+texts[n[0]][2][n[1]]+'」').join('　')
+}
+function proof(){
+  return '<p class="formula">若 <i>n</i>² 为奇数，则 <i>n</i> 为奇数。</p>'+lines.map((l,i)=>mark(String(i),'<small>'+(i+1)+'</small><span>'+l+'</span>','proof')).join('')
+}
+function historyText(){
+  return '<div class="pair quote">'+texts.map(([name,source,parts],i)=>'<section><h3>'+name+'</h3><small>'+source+'</small><blockquote>'+parts.map((s,j)=>mark(String(i)+j,s)).join('')+'</blockquote></section>').join('')+'</div><small>节选，转为简体并加标点 · 可选多句</small>'
+}
+function nextRange(){
+  const steps=cur().steps
+  return steps.length?steps.at(-1).next:[0,4]
+}
+function search(){
+  const s=cur(),[l,r]=nextRange(),m=s.mid
+  return `<div class="row"><code>[${l}, ${r})</code><span class="meta">${l===r?'待探测区间为空':m===null?'选择本轮中点':'中点下标 '+m}</span></div>
+  <div class="array">${[1,3,3,5].map((v,i)=>`<button aria-label="下标 ${i}，值 ${v}" data-mid="${i}" aria-pressed="${i===m}" ${i<l||i>=r?'disabled class="outside"':''}>${v}</button>`).join('')}<span>0</span><span>1</span><span>2</span><span>3</span></div>
+  ${l<r?`<div class="probe"><input id="stepReason" aria-label="这一步的理由" placeholder="这一步的理由（可留空）" value="${escapeText(s.reason)}"><div class="tools">
+  <button id="lower" class="line" ${m===null?'disabled':''}>左端移到 ${m===null?'中点后':m+1}</button>
+  <button id="upper" class="line" ${m===null?'disabled':''}>右端移到 ${m??'中点'}</button></div></div>`:''}
+  <ol>${s.steps.map(k=>`<li>下标 ${k.mid}　保留 [${k.next.join(', ')})　${escapeText(k.reason)||'未写理由'}</li>`).join('')}</ol>
+  <div class="row"><label>答案下标<input id="answer" inputmode="numeric" value="${escapeText(s.index)}"></label>
+  ${!entry&&s.steps.length?'<button id="undo" class="link">撤回上一步</button>':''}</div>`
+}
+function experiment(){
+  const s=cur(),latest=s.readings.at(-1)
+  const time=inspect??latest?.t??4
+  const data=[[0,0,0],...s.readings.map(a=>[a.t,a.a,a.b]),[4,8,8]].sort((a,b)=>a[0]-b[0])
+  const selected=data.find(d=>d[0]===time)
+  const compact=window.innerWidth<580,W=compact?335:780,gap=compact?26:42,delta=(W-2*gap)/8
+  function trolley(which,y){
+    const x=gap+selected[which]*delta,color=which===1?'#185774':'#99421e'
+    return `<g fill="${color}">
+    <text x="0" y="${y-3}" font-size="14">${which===1?'甲':'乙'}</text>
+    <path d="M${gap} ${y}H${W-gap}" stroke="#758a90" stroke-width="1.2"/>
+    ${data.filter(d=>d[0]!==time).map(d=>`<circle cx="${gap+d[which]*delta}" cy="${y}" r="3.3" fill="var(--bg)" stroke="${color}"/>`).join('')}
+    <g transform="translate(${x} ${y})">
+    <path d="M-14 -19H14V-7H-14Z M-17 -8H17V-5H-17Z"/><path d="M0 -23V-16" stroke="${color}" stroke-width="2"/>
+    <circle cx="-8" cy="-3" r="3.5"/><circle cx="8" cy="-3" r="3.5"/>
+    <path d="M-4 -14L4 -14M1 -17L4 -14 1 -11" fill="none" stroke="white" stroke-width="1.3"/>
+    </g></g>`
+  }
+  const canRead=!s.readings.some(a=>a.t===s.t)
+  return `<div class="row"><span>第 ${time} 秒的位置</span><small>模拟读数 · 单位为米</small></div>
+  <svg class="rail" viewBox="0 0 ${W} 124" role="img" aria-label="第${time}秒，甲在${selected[1]}米，乙在${selected[2]}米">
+  ${Array.from({length:9},(_,i)=>`<path d="M${gap+i*delta} 9V98" stroke="#d5dfe2" stroke-dasharray="3 4"/><text x="${gap+i*delta}" y="116" fill="#53636b" text-anchor="middle" font-size="13">${i}</text>`).join('')}
+  ${trolley(1,36)}${trolley(2,86)}</svg>
+  <table class="sheet"><thead><tr><th>时刻 / 秒</th><th>甲 / 米</th><th>乙 / 米</th></tr></thead><tbody>${data.map(([t,a,b])=>`<tr class="${t===time?'active':''}"><th><button class="link" data-time="${t}" aria-label="查看第 ${t} 秒的位置" aria-pressed="${time===t}">${t}</button></th><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table>
+  ${s.readings.length?'<details'+(entry?' open':'')+'><summary>按补测顺序看预测</summary><ol>'+s.readings.map(r=>'<li>第 '+r.t+' 秒　'+escapeText(r.prediction||'未写预测')+'</li>').join('')+'</ol></details>':''}
+  ${s.readings.length<3&&!entry?`<div class="row"><div class="times">补测 ${[1,2,3].map(t=>`<button class="line" data-t="${t}" aria-pressed="${s.t===t}" ${s.readings.some(a=>a.t===t)?'disabled':''}>${t} 秒</button>`).join('')}</div></div>
+  <div class="probe"><input id="prediction" aria-label="补测前的预测" placeholder="先写预测和理由，也可直接读数" value="${escapeText(s.predictions[s.t]||"")}"><button id="read" class="line" ${canRead?'':'disabled'}>读取第 ${s.t} 秒</button></div>`:''}
+  ${entry?Object.entries(s.predictions).filter(([,v])=>v).map(([t,v])=>'<p>尚未读数的预测（第 '+t+' 秒）　'+escapeText(v)+'</p>').join(''):''}`
+}
+function renderSource(focus){
+  const s=cur()
+  const expanded=$('source').querySelector('details')?.open&&!entry
+  $('source').innerHTML=[proof,search,experiment,historyText][id]()
+  if(expanded&&$('source').querySelector('details'))$('source').querySelector('details').open=true
+  txt('refs',markedText(s))
+  if(entry){
+    $('source').querySelectorAll('input,button:not([data-time])').forEach(e=>e.disabled=true)
+    if(focus)$('source').querySelector(focus)?.focus({preventScroll:true})
+    return
+  }
+  if(id===1){
+    $('answer').oninput=e=>s.index=e.target.value
+    if($('stepReason'))$('stepReason').oninput=e=>s.reason=e.target.value
+  }
+  if($('prediction'))$('prediction').oninput=e=>s.predictions[s.t]=e.target.value
+  if(focus)$('source').querySelector(focus)?.focus({preventScroll:true})
+}
+$('source').onclick=e=>{
+  const b=e.target.closest('button')
+  if(!b)return
+  if(b.hasAttribute('data-time')){
+    inspect=Number(b.dataset.time)
+    renderSource('[data-time="'+inspect+'"]');return
+  }
+  if(entry)return
+  const s=cur(),d=b.dataset
+  if(d.mark!==undefined){
+    const n=s.marked.indexOf(d.mark)
+    if(n===-1)s.marked.push(d.mark)
+    else s.marked.splice(n,1)
+    b.setAttribute('aria-pressed',n===-1)
+    txt('refs',markedText(s))
+  }else if(d.mid!==undefined){
+    s.mid=Number(d.mid);renderSource('[data-mid="'+s.mid+'"]')
+  }else if(b.id==='upper'||b.id==='lower'){
+    const [l,r]=nextRange()
+    s.steps.push({mid:s.mid,next:b.id==='upper'?[l,s.mid]:[s.mid+1,r],reason:s.reason})
+    s.mid=null;s.reason=''
+    renderSource(nextRange()[0]===nextRange()[1]?'#answer':'[data-mid]:enabled')
+  }else if(b.id==='undo'){
+    const last=s.steps.pop();s.mid=last.mid;s.reason=last.reason
+    renderSource('[data-mid="'+s.mid+'"]')
+  }else if(d.t){
+    s.t=Number(d.t);renderSource('[data-t="'+d.t+'"]')
+  }else if(b.id==='read'){
+    const t=s.t
+    inspect=null
+    s.readings.push({t,a:2*t,b:t*t/2,prediction:s.predictions[s.t]||''})
+    s.predictions[s.t]=''
+    s.t=[1,2,3].find(i=>!s.readings.some(r=>r.t===i))??t
+    renderSource('[data-t]:enabled')
+    if(s.readings.length===3)$('note').focus()
+  }
+}
+function renderHint(){
+  const visible=hints[id]
+  $('help').hidden=!visible
+  txt('help',visible?topics[id][4]:'')
+  txt('hint',visible?'收起提示':firstHelp[id]?'再看提示':'看一步提示')
+  $('hint').setAttribute('aria-expanded',!!visible)
+  txt('state',seen[id]?'已看过对照思路':firstHelp[id]?'已看过提示':'')
+}
+function render(){
+  inspect=null
+  const s=cur(),q=topics[id]
+  txt('title',q[1]);txt('question',q[2]);txt('label',q[3])
+  $('review').hidden=!entry;$('editor').hidden=!!entry;txt('feedback','')
+  $('note').value=s.note
+  for(const [i,b] of [...$('topics').children].entries()){
+    if(i===id)b.setAttribute('aria-current','page')
+    else b.removeAttribute('aria-current')
+  }
+  $('records').replaceChildren()
+  if(!logs[id].length){
+    const p=document.createElement('p');p.textContent='还没有留稿';$('records').append(p)
+  }
+  logs[id].forEach(r=>{
+    const b=document.createElement('button')
+    b.textContent='第 '+r.n+' 次'+(r.before?'　用过提示':'')
+    if(entry===r)b.setAttribute('aria-current','true')
+    b.onclick=()=>go(id,r);$('records').prepend(b)
+  })
+  if(entry){
+    txt('state','只读 · 第 '+entry.n+' 次留稿')
+    txt('version',prior?'首次提示前的原稿':'留稿核对')
+    txt('myLabel',q[3]);txt('mine',s.note||'还没写下文字')
+    txt('support',[markedText(s),prior?'提示展开之前':entry.before?'看过一步提示':'本页没有打开提示',s.seen?'此前看过对照思路':''].filter(Boolean).join('　'))
+    $('reference').hidden=prior
+    txt('reason',prior?'':q[5])
+    $('switch').hidden=!entry.before
+    txt('switch',prior?'看当次留稿':'看首次提示前的原稿')
+  }else renderHint()
+  renderSource()
+}
+function go(index,r=null){
+  id=index;entry=r;prior=false
+  if(narrow.matches)sidebar(false)
+  render();window.scrollTo(0,0);$('title').focus({preventScroll:true})
+}
+topics.forEach((q,i)=>{
+  const b=document.createElement('button')
+  b.textContent=q[0];b.onclick=()=>{if(location.hash.slice(1)===paths[i])go(i);else location.hash=paths[i]}
+  $('topics').append(b)
+})
+$('menu').onclick=()=>sidebar(document.body.classList.contains('collapsed'))
+$('note').oninput=e=>{drafts[id].note=e.target.value;txt('feedback','')}
+$('hint').onclick=()=>{
+  if(!firstHelp[id])firstHelp[id]=structuredClone({...cur(),seen:!!seen[id]})
+  hints[id]=!hints[id];renderHint()
+}
+$('save').onclick=()=>{
+  const s=cur()
+  if(!s.note.trim()&&!(id===1&&s.index.trim())){
+    txt('feedback','请先写下自己的判断。');$('note').focus();return
+  }
+  const r={n:logs[id].length+1,work:structuredClone({...s,seen:!!seen[id]}),before:firstHelp[id]}
+  logs[id].push(r);seen[id]=true;hints[id]=false;go(id,r)
+}
+$('switch').onclick=()=>{prior=!prior;render();$('version').focus()}
+function resume(){go(id);$('note').focus()}
+$('resume').onclick=resume
+document.addEventListener('keydown',e=>{
+  if(e.isComposing||e.key!=='Escape')return
+  if(narrow.matches&&!document.body.classList.contains('collapsed')){sidebar(false);$('menu').focus()}
+  else if(prior){prior=false;render();$('version').focus()}
+  else if(entry)resume()
+  else if(hints[id]){hints[id]=false;renderHint();$('hint').focus()}
+})
+narrow.onchange=()=>sidebar(!narrow.matches)
+matchMedia('(max-width:580px)').onchange=()=>{if(id===2)renderSource()}
+window.addEventListener('hashchange',()=>{
+  const n=paths.indexOf(location.hash.slice(1))
+  go(n===-1?2:n)
+})
+sidebar(!narrow.matches);render()
+</script>
+</html>

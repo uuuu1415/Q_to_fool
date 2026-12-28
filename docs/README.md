@@ -48,6 +48,28 @@
 
 [第二十一轮 · 从私人推演到知识表达](ui-research/round-21.md)　[讲给别人听](ui-research/explain-study.html) · [试讲对白、数学证明与反例](ui-research/explain-cases.md)
 
+[第二十二轮 · 同伴讨论、协作学习与共同推理](ui-research/round-22.md)　[一起推演](ui-research/peer-study.html) · [讨论对白、算例与试读设计](ui-research/peer-cases.md)
+
+[第二十三轮 · 多人身份、共享空间与知识署名](ui-research/round-23.md)　[共享与引用演练](ui-research/sharing-study.html) · [三方对白、权限案例与试读设计](ui-research/sharing-cases.md)
+
+[第二十四轮 · 跨设备同步、离线学习与冲突恢复](ui-research/round-24.md)　[双设备演练](ui-research/sync-study.html) · [恢复案例与试读设计](ui-research/sync-cases.md)
+
+[第二十五轮 · 个人数据主权与长期保存](ui-research/round-25.md)　[双档案试读与核对](ui-research/archive-study.html) · [本人手稿](ui-research/archive-25/personal/start.html) · [交接讲义](ui-research/archive-25/handoff/start.html) · [读回实验](ui-research/archive-cases.md)
+
+## Windows 界面收敛
+
+[第一轮 · 统一设计语言、信息架构与完整学习工作流](ui-research/convergence-01.md)　[18 张参考图逐图讨论](ui-research/convergence-references.md) · [往返列车交互对照](ui-research/convergence-study.html)
+
+[第二轮 · 跨学科界面与统一操作](ui-research/convergence-02.md)　[四科交互试读](ui-research/disciplines-study.html) · [算例、反例与验证记录](ui-research/disciplines-cases.md)
+
+[第三轮 · 复杂工作区与桌面交互](ui-research/convergence-03.md)　[工作区试读](ui-research/workspace-study.html) · [分歧与验证记录](ui-research/workspace-cases.md)
+
+[第四轮 · 内容呈现、直接操作与推演](ui-research/convergence-04.md)　[四科交互试读](ui-research/reasoning-study.html) · [18 张图逐项落实与验证](ui-research/reasoning-cases.md)
+
+[第五轮 · 学习反馈、评价与 AI 辅助](ui-research/convergence-05.md)　[反馈交互试读](ui-research/feedback-study.html) · [18 图核对与算例](ui-research/feedback-review.md)
+
+[第六轮 · 学习档案、成长轨迹与个人认知数字孪生](ui-research/convergence-06.md)　[知识图谱与成长轨迹试读](ui-research/trajectory-study.html) · [18 图核对与验证](ui-research/trajectory-cases.md)
+
 ## 最初的设想
 
 1. [知识图谱与自适应练习](knowledge-map.md) → [个人学习模型与训练引擎](learning-model.md)

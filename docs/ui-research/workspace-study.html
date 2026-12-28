@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>二分查找 · 工作区试读（刷新清空）</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#222726;--pencil:#606965;--rule:#daddd9;--mark:#006655;--mono:Consolas,monospace}
+body{margin:0;color:var(--ink);font:14px "Segoe UI","Microsoft YaHei",sans-serif;height:100dvh;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+button{appearance:none;color:inherit;background:none;border:none;border-radius:3px;font:inherit;padding:5px 10px;cursor:pointer;white-space:nowrap}
+button:hover:enabled{background:#152a2310}
+button:active:enabled{background:#152a2320}
+button:disabled{color:#858986;cursor:default}
+:focus-visible{outline:2px solid var(--mark);outline-offset:-2px}
+header,nav,.tab,.actions,.folio,.tools{display:flex;align-items:center}
+header{height:42px;background:#f2f3f1;border-bottom:1px solid var(--rule);padding-right:7px}
+nav{height:100%;overflow:auto;scrollbar-width:none}
+.tab{height:100%;padding:0 5px 0 9px;border-right:1px solid var(--rule);gap:9px}
+.tab.current{background:white;border-top:2px solid var(--mark);padding-bottom:2px}
+.tab button:first-child{padding:0 6px;height:100%}
+.x{font:18px "Segoe UI";padding:0 6px;color:var(--pencil)}
+.tools{margin-left:auto;gap:1px}
+#add{font:20px "Segoe UI"}
+#menu{position:fixed;z-index:2;max-height:calc(100dvh - 46px);overflow:auto;top:41px;background:white;border:1px solid #a3aaa7;width:min(258px,97vw);padding:4px}
+#menu button{display:flex;justify-content:space-between;width:100%;align-items:center;padding:7px 10px}
+kbd{color:var(--pencil);font:13px "Segoe UI"}
+hr{border:none;border-bottom:1px solid var(--rule);margin:4px}
+main{display:flex;flex:1;min-height:0;--size:36%}
+main.left{flex-direction:row-reverse}
+main.bottom{flex-direction:column}
+#pages,aside{min-width:0;min-height:0}
+#pages{flex:1;display:flex}
+article{overflow:auto;width:100%;container-type:inline-size}
+.leaf{width:min(84%,690px);margin:clamp(34px,9vh,96px) auto 50px}
+h1{font:500 clamp(20px,3.35cqw,26px)/1.6 "Microsoft YaHei",sans-serif;margin:0 0 42px}
+h1 b{font:1.13em var(--mono)}
+.axis,.trace{display:grid;grid-template-columns:repeat(8,minmax(0,1fr)) 70px;align-items:center;text-align:center;font:15px var(--mono)}
+.axis{margin-bottom:9px}
+.axis button{font:clamp(17px,3.5cqw,23px) var(--mono);padding:8px 0;border-radius:0;border-block:1px solid #a8b2ad;border-left:1px solid #d2d9d5}
+.axis button:nth-child(8){border-right:1px solid #a8b2ad}
+.axis button[aria-pressed=true]{background:var(--mark);color:white}
+.axis button[aria-pressed=true]:hover{background:#085547}
+.axis button:disabled{background:#f4f5f4;color:#6d7471}
+.axis small{font:14px var(--mono);color:var(--pencil);padding:9px 0}
+.trace{height:34px;color:#707b76}
+.trace:last-child{color:var(--mark)}
+.trace span{grid-column:1/9;position:relative;height:100%}
+.trace i{position:absolute;height:2px;left:var(--start);width:var(--width);background:currentColor;top:50%}
+.trace i:before,.trace i:after{content:"";position:absolute;top:-4px;border:2px solid;border-radius:50%;width:6px;height:6px}
+.trace i:before{left:-5px;background:currentColor}
+.trace i:after{right:-5px;background:white}
+.trace em{position:absolute;left:var(--m);transform:translate(-50%,-50%);top:52%;width:2px;height:12px;background:currentColor}
+.trace b{text-align:right;font-weight:400}
+.actions{margin:22px 0 0;gap:8px}
+.actions button{border:1px solid #b9c1bd;font:15px var(--mono);padding:7px 14px}
+.actions .undo{margin-left:auto;border:none;padding:6px;color:var(--pencil);font-family:inherit;font-size:14px}
+.trace .end:before{border-radius:0;width:2px;height:20px;border:none;left:-1px;top:-10px}
+.trace .end:after{display:none}
+.actions output{font:16px var(--mono)}
+textarea{width:100%;resize:none;border:0;border-top:1px solid var(--rule);padding:18px 0;margin-top:36px;min-height:205px;font:17px/1.95 "Microsoft YaHei",sans-serif;color:#293f51;caret-color:var(--mark)}
+textarea:focus{outline:none;border-color:var(--mark)}
+aside{flex:0 0 var(--size);overflow:auto;background:#faf8f1;container-type:inline-size}
+.book{max-width:605px;margin:auto;padding:16px 9% 40px}
+.folio{border-bottom:1px solid #b3b1a7;padding-bottom:7px;color:#585950}
+.folio span{margin-right:auto}
+.folio button{font:20px "Segoe UI";padding:0 9px}
+.folio .x{margin-left:8px}
+.reading{font:17px/1.95 "SimSun",serif}
+.reading h2{font:600 22px/1.6 "SimSun",serif;margin:40px 0 20px}
+.reading p{margin:12px 0;text-align:justify}
+.reading code{font:16px var(--mono)}
+svg{display:block;width:100%;margin:29px auto;color:#714329}
+#split{flex:none;width:9px;margin-inline:-4px;cursor:col-resize;z-index:1;position:relative;touch-action:none}
+#split:before{content:"";position:absolute;inset:0 4px;background:#d4d6d1}
+#split:hover:before,#split:focus-visible:before{background:var(--mark)}
+.bottom #split{height:9px;width:auto;margin:-4px 0;cursor:row-resize}
+.bottom #split:before{inset:4px 0}
+.single aside{flex:1}
+.quiet header{background:white;border:none}
+#empty{margin:auto}
+@container (width < 600px){
+ .leaf{width:90%;margin-top:32px}
+ .axis,.trace{grid-template-columns:repeat(8,minmax(0,1fr)) 52px;font-size:13px}
+ .actions{gap:5px}
+ .actions button{font-size:14px;padding:7px}
+ h1{margin-bottom:26px}
+ .book{padding:12px 8% 22px}
+}
+@media(max-width:570px){
+ header{padding-right:1px}
+ header button{padding-inline:6px}
+ .tab{padding-inline:2px;gap:0}
+}
+</style>
+<header>
+ <nav role="tablist" aria-label="题目"></nav>
+ <button id="add" aria-label="打开题目" aria-expanded="false">+</button>
+ <div class="tools">
+  <button id="read" title="Alt+B">教材</button>
+  <button id="focus" title="Alt+Z">专注</button>
+  <button id="view" aria-expanded="false">视图</button>
+ </div>
+</header>
+<div id="menu" hidden></div>
+<main>
+ <div id="pages"><button id="empty" hidden>打开题目</button></div>
+ <div id="split" tabindex="0" role="separator" aria-label="教材占比"></div>
+ <aside aria-label="算法笔记">
+  <div class="book">
+   <div class="folio"><span>算法笔记</span>
+    <button id="prev" aria-label="前一页">‹</button><output id="folio"></output>
+    <button id="next" aria-label="后一页">›</button>
+    <button class="x" id="back" aria-label="合上教材，回到推演">×</button>
+   </div>
+   <div class="reading" id="p17">
+    <h2>半开区间</h2>
+    <p>取出下标从 2 到 5 的数，一共取了几格？</p>
+    <svg viewBox="0 0 320 99" role="img" aria-label="下标 2 到 5 共四格，6 不在区间内">
+     <path fill="#eae2ce" d="M80 32h160v38H80z"/>
+     <path stroke="currentColor" fill="none" d="M0 32h320M0 70h320M40 32v38M80 32v38M120 32v38M160 32v38M200 32v38M240 32v38M280 32v38M80 26V17h160v9"/>
+     <g fill="currentColor" font-family="Consolas" font-size="16" text-anchor="middle">
+      <text x="20 60 100 140 180 220 260 300" y="56">01234567</text>
+      <text x="160" y="97">[2, 6)</text>
+     </g>
+    </svg>
+    <p>写成 <code>[2, 6)</code>，左端的 2 取到，右端的 6 留给下一段。区间的长度恰好是 <code>6 − 2 = 4</code>。</p>
+    <p>两端重合时，区间里一个数也没有。这个位置仍然可以用来插入新数。</p>
+   </div>
+   <div class="reading" id="p18" hidden>
+    <h2>相等时往哪边找？</h2>
+    <p>书架按年份排好。同一年有好几本，找到一本 1998 年的书，能把它当成这一年的第一本吗？</p>
+    <p>先看左边还有没有同年的书。即使左边全都更早，刚才那本书的位置也要能找回来。</p>
+    <p>用半开区间记下尚未检查的书，再想一想，右端能不能同时记下一个备选位置？</p>
+   </div>
+  </div>
+ </aside>
+</main>
+<script>
+const $ = s => document.querySelector(s)
+const main = $('main'), tabs = $('nav'), menu = $('#menu'), split = $('#split'), book = $('aside')
+const tasks = [
+  ['重复元素', [1,2,3,3,3,5,7,9], 3],
+  ['插入 10', [1,2,4,5,6,8,8,9], 10],
+  ['插入 1', [2,4,4,5,7,8,9,10], 1]
+].map(([name,values,target],id)=>{
+  const pane = document.createElement('article')
+  pane.id = 'q'+id
+  pane.setAttribute('role','tabpanel')
+  pane.setAttribute('aria-labelledby','t'+id)
+  pane.innerHTML = '<div class="leaf"><h1>第一个不小于 <b>'+target+'</b> 的数，下标是多少？</h1>'+
+    '<div class="axis"></div><div class="steps" aria-live="polite"></div><div class="actions"></div>'+
+    '<textarea aria-label="推演草稿" placeholder="写下理由"></textarea></div>'
+  if(id) pane.querySelector('h1').innerHTML = '把 <b>'+target+'</b> 插到哪里，数组仍然有序？'
+  $('#pages').append(pane)
+  const editor = pane.querySelector('textarea')
+  const task = {id,name,values,pane,editor,steps:[[0,8,4]],read:false,page:17,scroll:[0,0],pos:0}
+  editor.onblur = ()=>{task.pos=editor.selectionEnd}
+  pane.onclick = e=>{
+    const key = e.target.dataset.key
+    if(!key)return
+    const [l,r,m] = task.steps.at(-1)
+    if(key==='undo') task.steps.pop()
+    else if(key==='lo'||key==='hi'){
+      const left = key==='lo'?m+1:l, right = key==='hi'?m:r
+      task.steps.push([left,right,Math.floor((left+right)/2)])
+    }else task.steps.at(-1)[2] = Number(key)
+    draw(task)
+    const again = pane.querySelector('[data-key="'+key+'"]:enabled')
+    ;(again||pane.querySelector('.actions button:enabled')||editor).focus({preventScroll:true})
+  }
+  return task
+})
+
+function draw({steps,pane,values}){
+  const [l,r,m] = steps.at(-1)
+  pane.querySelector('.axis').innerHTML = values.map((v,i)=>
+    '<button data-key="'+i+'" aria-label="下标 '+i+'，值 '+v+'，选为中点" aria-pressed="'+(m===i&&l<r)+'" '+
+    (i<l||i>=r?'disabled':'')+'>'+v+'</button>').join('')+'<small>值</small>'+
+    values.map((_,i)=>'<small>'+i+'</small>').join('')+'<small>下标</small>'
+  pane.querySelector('.steps').innerHTML = steps.map(([a,b,c])=>
+    '<div class="trace"><span><i class="'+(a===b?'end':'')+'" style="--start:'+a*12.5+'%;--width:'+(b-a)*12.5+'%"></i>'+
+    (a<b?'<em aria-label="中点 '+c+'" style="--m:'+(c+.5)*12.5+'%"></em>':'')+'</span><b>['+a+', '+b+')</b></div>').join('')
+  pane.querySelector('.actions').innerHTML = (l===r?'<output>落点 '+l+'</output>':
+    '<button data-key="hi" title="移右端">hi ← '+m+'</button><button data-key="lo" title="移左端">lo ← '+(m+1)+'</button>')+
+    '<button class="undo" data-key="undo" '+(steps.length===1?'disabled':'')+'>撤回一步</button>'
+}
+
+let open = tasks.slice(0,2), active = tasks[0], closed = []
+let quiet=false, temporary=false, dock='right', sizes={side:36,bottom:43}
+const vertical = ()=>dock==='bottom'
+const sizeKey = ()=>vertical()?'bottom':'side'
+const single = ()=>quiet || (vertical()?main.clientHeight<540:main.clientWidth<830)
+const reading = ()=>active && (quiet?temporary:active.read)
+function write(){
+  if(!active)return $('#empty').focus()
+  const {editor,pos} = active
+  if(document.activeElement!==editor){
+    editor.setSelectionRange(pos,pos)
+    editor.focus({preventScroll:true})
+  }
+}
+function resize(value=sizes[sizeKey()]){
+  const extent=vertical()?main.clientHeight:main.clientWidth
+  const min=Math.ceil(100*(vertical()?205:304)/extent)
+  const max=Math.floor(100*(extent-(vertical()?300:460))/extent)
+  const percent=Math.max(min,Math.min(max,Math.round(value)))
+  main.style.setProperty('--size',percent+'%')
+  for(const [key,v] of Object.entries({min,max,now:percent}))split.setAttribute('aria-value'+key,v)
+  return percent
+}
+function layout(){
+  const visible=!!reading(), solo=single()
+  document.body.classList.toggle('quiet',quiet)
+  main.className=dock+(solo?' single':'')
+  tabs.hidden=$('#add').hidden=$('#view').hidden=quiet
+  $('#focus').textContent=quiet?'退出专注':'专注'
+  $('#read').disabled=$('#focus').disabled=!active
+  $('#read').textContent=visible?(solo?'回到推演':'合上教材'):'教材'
+  $('#pages').hidden=visible&&solo
+  book.hidden=!visible
+  split.hidden=!visible||solo
+  split.setAttribute('aria-orientation',vertical()?'horizontal':'vertical')
+  if(!split.hidden)resize()
+  if(!visible)return
+  const page=active.page
+  $('#folio').textContent=page
+  $('#prev').disabled=page===17
+  $('#next').disabled=page===18
+  $('#p17').hidden=page!==17
+  $('#p18').hidden=page!==18
+  book.scrollTop=active.scroll[page-17]
+  if(solo)$('#back').focus({preventScroll:true})
+}
+function savePage(){
+  if(!book.hidden) active.scroll[active.page-17]=book.scrollTop
+}
+function toggleBook(){
+  savePage()
+  if(quiet) temporary=!temporary
+  else active.read=!active.read
+  layout()
+  if(!$('#pages').hidden)write()
+}
+function focusMode(){
+  savePage()
+  quiet=!quiet
+  temporary=false
+  layout()
+  if(!$('#pages').hidden)write()
+}
+function flip(){
+  savePage()
+  active.page=35-active.page
+  layout()
+  $(active.page===17?'#next':'#prev').focus({preventScroll:true})
+}
+function show(task,edit=true){
+  savePage()
+  active=task
+  if(task&&!open.includes(task)){
+    const old=closed.find(c=>c.task===task)
+    open.splice(old?.index??open.length,0,task)
+    closed=closed.filter(c=>c!==old)
+  }
+  tabs.replaceChildren()
+  for(const t of tasks)t.pane.hidden=t!==active
+  for(const t of open){
+    const selected=t===active
+    const item=document.createElement('div')
+    item.className='tab'+(selected?' current':'')
+    item.innerHTML='<button role="tab" id="t'+t.id+'" aria-controls="q'+t.id+'" aria-selected="'+selected+'" tabindex="'+(selected?0:-1)+'">'+t.name+'</button>'+
+      '<button class="x" aria-label="关闭'+t.name+'">×</button>'
+    item.firstChild.onclick=()=>show(t)
+    item.lastChild.onclick=()=>closeTab(t)
+    tabs.append(item)
+  }
+  $('#empty').hidden=!!task
+  layout()
+  $('.current')?.scrollIntoView({block:'nearest',inline:'nearest'})
+  if(edit&&!$('#pages').hidden)write()
+}
+function closeTab(t){
+  const index=open.indexOf(t)
+  closed.push({task:t,index})
+  open.splice(index,1)
+  show(t===active?open[index]||open.at(-1):active)
+}
+function cycle(dir){show(open[(open.indexOf(active)+dir+open.length)%open.length])}
+function reopen(){show(closed.at(-1).task)}
+tabs.onkeydown=e=>{
+  if(e.target.getAttribute('role')!=='tab')return
+  const list=[...tabs.querySelectorAll('[role=tab]')],i=list.indexOf(e.target)
+  const dest={ArrowLeft:(i+list.length-1)%list.length,ArrowRight:(i+1)%list.length,Home:0,End:list.length-1}[e.key]
+  if(dest!==undefined){
+    e.preventDefault()
+    list.forEach((t,index)=>t.tabIndex=index===dest?0:-1)
+    list[dest].focus()
+  }
+  if(e.key==='Delete'){e.preventDefault();closeTab(open[i]);$('.current button')?.focus()}
+}
+let opener
+function dismiss(){
+  menu.hidden=true
+  opener?.setAttribute('aria-expanded','false')
+}
+function popup(btn){
+  const same=btn===opener&&!menu.hidden
+  dismiss()
+  if(same)return
+  opener=btn
+  btn.setAttribute('aria-expanded','true')
+  menu.replaceChildren()
+  const add=(label,key,run,off=false)=>{
+    const b=document.createElement('button')
+    b.innerHTML=label+'<kbd>'+key+'</kbd>'
+    b.disabled=off
+    b.onclick=()=>{dismiss();run()}
+    menu.append(b)
+  }
+  if(btn!==$('#view')){
+    tasks.forEach(t=>add(t.name,open.includes(t)?'已打开':'',()=>show(t)))
+  }else{
+    add('上一标签','Alt + [',()=>cycle(-1),open.length<2)
+    add('下一标签','Alt + ]',()=>cycle(1),open.length<2)
+    add('关闭当前标签','Alt + W',()=>closeTab(active),!active)
+    menu.append(document.createElement('hr'))
+    add('教材','Alt + B',toggleBook,!active)
+    add('专注','Alt + Z',focusMode,!active)
+    for(const [side,name] of [['left','左'],['right','右'],['bottom','下']]){
+      add('教材停靠在'+name+'方',side===dock?'✓':'',()=>{
+        savePage();dock=side;active.read=true;layout();if(!single())write()
+      },!active)
+    }
+    add('增大教材区域','',()=>adjust(5),split.hidden)
+    add('缩小教材区域','',()=>adjust(-5),split.hidden)
+    add('恢复默认比例','',reset,split.hidden)
+  }
+  menu.append(document.createElement('hr'))
+  add('重开关闭的标签','Alt + Shift + T',reopen,!closed.length)
+  menu.hidden=false
+  menu.style.left=Math.max(0,Math.min(btn.getBoundingClientRect().left,innerWidth-menu.offsetWidth-3))+'px'
+  menu.querySelector('button:enabled')?.focus()
+}
+for(const id of ['#add','#empty','#view'])$(id).onclick=e=>popup(e.currentTarget)
+$('#prev').onclick=$('#next').onclick=flip
+$('#read').onclick=$('#back').onclick=toggleBook
+$('#focus').onclick=focusMode
+document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target)&&opener!==e.target)dismiss()})
+menu.onfocusout=e=>{if(e.relatedTarget&&!menu.contains(e.relatedTarget)&&e.relatedTarget!==opener)dismiss()}
+document.onkeydown=e=>{
+  if(e.isComposing||e.ctrlKey||e.metaKey||e.repeat||e.keyCode===229)return
+  if(e.key==='Escape'){
+    if(!menu.hidden){dismiss();opener.focus()}
+    else if(reading()&&single())toggleBook()
+    else if(quiet)focusMode()
+    else if(book.contains(e.target)||e.target===split)write()
+    return
+  }
+  if(!e.altKey)return
+  const key=(e.shiftKey?'Shift':'')+e.code
+  const run={KeyB:active&&toggleBook,KeyZ:active&&focusMode,
+    BracketLeft:!quiet&&active&&(()=>cycle(-1)),BracketRight:!quiet&&active&&(()=>cycle(1)),
+    KeyW:!quiet&&active&&(()=>closeTab(active)),ShiftKeyT:!quiet&&closed.length&&reopen}[key]
+  if(run){e.preventDefault();dismiss();run()}
+}
+function adjust(delta){
+  sizes[sizeKey()]=resize(Number(split.getAttribute('aria-valuenow'))+delta)
+  split.focus()
+}
+function reset(){sizes[sizeKey()]=vertical()?43:36;resize();split.focus()}
+split.ondblclick=reset
+split.onkeydown=e=>{
+  const dir=vertical()?{ArrowDown:-1,ArrowUp:1}:{ArrowLeft:-1,ArrowRight:1}
+  if(e.key in dir){e.preventDefault();adjust(dir[e.key]*(dock==='right'?-1:1)*2)}
+}
+split.onpointerdown=e=>split.setPointerCapture(e.pointerId)
+split.onpointermove=e=>{
+  if(!split.hasPointerCapture(e.pointerId)||split.hidden)return
+  const rect=main.getBoundingClientRect()
+  const k=vertical()?(rect.bottom-e.clientY)/rect.height:
+    (dock==='left'?e.clientX-rect.left:rect.right-e.clientX)/rect.width
+  sizes[sizeKey()]=resize(k*100)
+}
+window.onresize=()=>{dismiss();savePage();layout()}
+tasks.forEach(draw)
+show(active,false)
+</script>
+</html>

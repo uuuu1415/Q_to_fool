@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>缺掉的两条边 · 共享演练</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#24312f;--soft:#606b68;--rule:#dce0da;--green:#116653;--paper:#fffefa;--rust:#a44522}
+body{margin:0;background:#f5f6f2;color:var(--ink);font:15px/1.68 "Segoe UI","Microsoft YaHei",sans-serif}
+header,nav,.row,footer,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer,.row{justify-content:space-between}
+header{background:var(--paper);border-bottom:1px solid var(--rule);padding:13px max(4vw,18px)}
+header strong{font-size:16px;font-weight:600}
+small,.meta,footer,figcaption{font-size:13px;color:var(--soft)}
+button{color:inherit;font:inherit;font-size:14px;background:none;cursor:pointer;border:1px solid transparent;border-radius:7px;padding:6px 13px;transition:background .13s}
+button:hover{background:#edf0ec}
+button:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+nav{gap:3px}
+nav button[aria-pressed=true]{background:#e5efe9;color:#125743}
+.primary{background:var(--green);color:white}
+.primary:hover{background:#104a40}
+.line{border-color:#cdd5cf}
+.link{color:var(--green);padding:3px 6px}
+.warn{color:var(--rust)}
+main,footer{width:min(1060px,92%);margin:auto}
+main{margin-block:34px 20px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 315px;align-items:start;gap:36px}
+article{background:var(--paper);border:1px solid var(--rule);border-radius:5px;box-shadow:0 3px 7px #29383106;padding:30px clamp(18px,4vw,54px) 34px}
+article.solo{max-width:740px;margin:auto}
+h1,h2,p,figure,blockquote{margin:0}
+h1{font:600 clamp(23px,2.5vw,30px)/1.4 "Songti SC",SimSun,serif;margin:17px 0 8px}
+h2{font-size:17px;font-weight:600}
+p{margin:12px 0}
+.lead{font-size:16px;line-height:1.9;margin-top:22px}
+figure{text-align:center;margin:16px auto 24px}
+svg{display:block;width:min(100%,255px);height:auto;margin:0 auto 8px}
+hr{border:0;border-top:1px solid var(--rule);margin:20px 0}
+.calc{font:21px/1.7 Cambria,Georgia,serif;color:#135748;word-spacing:2px}
+aside{padding-top:10px;font-size:14px}
+aside section{border-top:1px solid #d4dad2;padding:16px 0}
+aside p{margin:5px 0 10px}
+aside h2{margin-bottom:14px}
+label{display:flex;align-items:center;gap:8px;cursor:pointer}
+input{accent-color:var(--green);width:16px;height:16px;margin:0}
+.good{color:var(--green)}
+blockquote{border-left:2px solid #73a697;padding-left:18px;margin:22px 0}
+footer{margin-bottom:16px}
+#status{max-width:80%;color:var(--green)}
+@media(max-width:830px){.split{grid-template-columns:1fr;gap:20px}main{margin-top:18px}aside{padding:0 5px}header{gap:6px}header nav{order:3;width:100%}nav button{flex:auto;padding-inline:6px}#status{max-width:100%}}
+@media(max-width:420px){header{padding:10px 12px}body{font-size:14px}.lead{font-size:15px}article{padding-block:18px}.row{gap:4px}main,footer{width:94%}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+<header>
+<strong>几何小组　<span class="meta">共享演练</span></strong>
+<nav aria-label="切换演练视角">
+<button data-view="team">小组编辑</button>
+<button data-view="guest">访客所见</button>
+<button data-view="note">丙的笔记</button>
+</nav>
+<small>离线模拟 · 刷新清空</small>
+</header>
+<main id="content"></main>
+<footer><span id="status" role="status"></span><button data-do="reset">重置演练</button></footer>
+<script>
+const diagram = `<figure>
+<svg viewBox="0 0 260 184" role="img" aria-label="四列三行的方格，顶边从左起缺两段。浅绿色标出跨两段的同一个矩形。">
+<path fill="#d9eee5" d="M18 8h112v56H18z"/>
+<path fill="none" stroke="#677875" stroke-width="1.6" d="M130 8H242V176H18V8 M18 64H242 M18 120H242 M74 8V176 M130 8V176 M186 8V176"/>
+<path fill="none" stroke="#147864" stroke-width="3" d="M18 8V64H130V8"/>
+<path stroke="#b55d2c" stroke-width="3" stroke-dasharray="7 5" d="M18 8H130"/>
+<g fill="#a44522"><circle cx="18" cy="8" r="3"/><circle cx="74" cy="8" r="3"/><circle cx="130" cy="8" r="3"/></g>
+</svg><figcaption>虚线是缺口。浅色框在两次扣除中各出现了一回。</figcaption></figure>`
+const excerpt = '同时跨过两个缺口的 9 个矩形被扣了两遍，要加回一次。'
+const credit = '林舟、青禾'
+let textOK, view, consent, include, published, serial, notes
+function reset(){
+  view='team';textOK=false;consent=false;include=true;published=null;serial=0;notes=[]
+}
+function article(withImage, label){
+  return `<article class="${view==='guest'?'solo':''}">
+  <div class="row meta"><span>几何　/　计数</span><span>${label}</span></div>
+  <h1>缺掉的两条边</h1>
+  <div class="meta">推演　${credit}${withImage?'　　图　青禾':''}</div>
+  <p class="lead">三行四列的方格原本能数出 60 个矩形。去掉顶边最左侧的两段短线，还能围出多少个完整的矩形？</p>
+  ${withImage?diagram:''}
+  <p>用到第一段的有 12 个，用到第二段的有 18 个。想想最上排左边两个小格合成的矩形。只要拿掉其中任一段，它就不完整了。</p>
+  <p>同时跨过两处缺口的矩形，左边固定，右边有 3 种选法，底边也有 3 种。${excerpt}</p>
+  <div class="calc">60 − 12 − 18 + 9 = 39</div>
+  </article>`
+}
+function action(key,label,style='line'){
+  return '<button class="'+style+'" data-do="'+key+'">'+label+'</button>'
+}
+function editor(){
+  const active=published?.active
+  const allowed=include?consent:textOK
+  return `<div class="split">${article(include,'第 3 版 · 待发预览')}
+    <aside><h2>以林舟的身份整理讲义</h2>
+    <section><div class="row">小组稿 · 第 3 版<span class="good">已共同修订</span></div>
+    <p class="meta">林舟同意发布两种版本。青禾可以分别决定。私稿和讨论留在原处。</p>
+    <label><input id="draw" type="checkbox" ${include?'checked':''}>附上青禾的图</label>
+    <p class="${allowed?'good':'warn'}">${include?'图文版':'纯文字版'}${allowed?'已获两人确认。':'目前仅限组内使用。'}</p>
+    ${allowed?action('withdraw','模拟青禾撤回'+(include?'图文版':'文字版')+'许可','line warn'):action('approve','模拟青禾同意发布'+(include?'图文版':'文字版'))}
+    <p class="meta">许可包括本版署名和指定摘句。停止公开后，已保存的摘句和出处仍留在读者笔记中。</p></section>
+    <section><div class="row"><h2>公开讲义</h2><span class="meta">${published?'第 '+published.id+' 版 · '+(active?'公开中':'已停用'):'尚未发布'}</span></div>
+    ${active?`<p>访客看到的是${published.picture?'图文版':'纯文字版'}。勾选变化不会改动已发讲义。</p><p class="meta">停止公开后，旧链接将失效，已获准保存的摘句仍会保留。</p><div class="actions">${action('guest','查看公开版','primary')}${action('stop','停止公开','line warn')}</div>`:
+    `<p>任何人都能阅读。允许读者在私人笔记中保存指定的一句话。</p>
+    ${!allowed&&include?'<p class="meta">去图后需单独确认文字版。</p>':''}
+    ${allowed?action('publish',include?'模拟发布图文版':'模拟发布文字版','primary'):'<small>等待青禾确认后可发布。</small>'}`}
+    </section>
+    <section><div class="meta">切换到「访客所见」查看当前公开内容。选中或取消配图，只改变待发稿。</div></section>
+    </aside></div>`
+}
+function guest(){
+  if(!published?.active)return '<article class="solo"><h2>当前没有可阅读的公开讲义</h2></article>'
+  return article(published.picture,'公开讲义 · 第 '+published.id+' 版')
+}
+function notebook(){
+  const current=published?.active
+  const selected=notes.find(n=>n.id===published?.id)
+  return `<div class="split"><article>
+    <div class="meta">丙的个人空间　/　仅自己可见</div><h1>为什么要加回一次？</h1>
+    <p>下次遇到两个条件，先画出同时满足它们的那一部分。</p>
+    ${notes.map(n=>`<hr><div class="row"><span>第 ${n.id} 版链接</span>
+    ${current&&n.id===published.id?action('guest','打开原文','link'):'<span class="warn">来源已停用</span>'}</div>
+    ${n.copy?`<blockquote>${excerpt}<p class="meta">《缺掉的两条边》 · 第 ${n.id} 版 · ${credit}<br>经允许保存的摘句，仅供个人使用</p></blockquote>`:''}`).join('')}
+    </article><aside><h2>从公开讲义引用</h2>
+    <section>${current?`<p>《缺掉的两条边》 · 第 ${published.id} 版</p>
+    <p class="meta">链接指向这一版。来源停用后，链接无法再展开。</p>
+    ${selected?'<p class="good">已记录这版链接</p>':action('link','只记链接','primary')}
+    <hr><p>“${excerpt}”</p><p class="meta">作者另行允许保存这句和出处。链接失效后，摘句仍留在私人笔记里。</p>
+    ${selected?.copy?'<p class="good">已保存这句和出处</p>':action('copy',selected?'另存摘句':'记链接并另存摘句')}`:
+    '没有可新增引用的公开版本。'}</section></aside></div>`
+}
+function render(message=''){
+  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view))
+  const content=document.querySelector('main')
+  content.innerHTML=({team:editor,guest,note:notebook})[view]()
+  document.querySelector('#status').textContent=message
+}
+function navigate(destination){
+  view=destination;render();window.scrollTo(0,0)
+}
+document.addEventListener('change',e=>{
+  if(e.target.id!=='draw')return
+  include=e.target.checked;render();document.querySelector('#draw').focus({preventScroll:true})
+})
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button')
+  if(!b)return
+  if(b.dataset.view)return navigate(b.dataset.view)
+  let message='',focus
+  switch(b.dataset.do){
+    case 'reset':reset();break
+    case 'approve':if(include)consent=true;else textOK=true;focus='withdraw';break
+    case 'withdraw':
+      if(include)consent=false;else textOK=false;focus='approve'
+      if(published?.active&&published.picture===include){
+        published.active=false
+        message='对应的公开版已停用。再次发布会生成另一条链接。'
+      }else message='这份许可已撤回，不影响另一种版本。'
+      break
+    case 'publish':
+      if(!(include?consent:textOK))return
+      published={id:++serial,active:true,picture:include}
+      focus='guest';message='演练已生成第 '+serial+' 版，可切到访客或丙的视角。';break
+    case 'stop':published.active=false;focus='publish';message='这版讲义已停用。小组稿仍在。';break
+    case 'guest':return navigate('guest')
+    case 'link':
+    case 'copy':{
+      const entry=notes.find(n=>n.id===published.id)
+      if(entry)entry.copy=true
+      else notes.push({id:published.id,copy:b.dataset.do==='copy'})
+      focus='copy';break
+    }
+  }
+  render(message)
+  if(focus)(document.querySelector('[data-do="'+focus+'"]')||document.querySelector('[aria-pressed=true]')).focus({preventScroll:true})
+})
+reset();render()
+</script>
+</html>

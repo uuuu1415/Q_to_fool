@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>从另一台设备接着写 · 离线演练</title>
+<style>
+:root{--ink:#233238;--dim:#596871;--edge:#d8deda;--blue:#20587a;--paper:#fffefa;--sand:#85511a}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f4;color:var(--ink);font:15px/1.7 "Segoe UI","Microsoft YaHei",sans-serif}
+main,header>div,footer{width:min(1080px,93%);margin:auto}
+header{background:var(--paper);border-bottom:1px solid var(--edge)}
+header>div,.row,footer,nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+header>div,footer,.row{justify-content:space-between}
+header>div{padding:12px 0}
+nav{gap:3px}
+h1,h2,p,blockquote{margin:0}
+h1{font:600 clamp(22px,2.4vw,29px)/1.5 SimSun,serif;margin:13px 0 8px}
+h2,strong{font-size:15px;font-weight:600}
+small,.quiet,footer,summary{font-size:13px;color:var(--dim)}
+button{font:inherit;font-size:14px;line-height:1.6;cursor:pointer;border:1px solid transparent;color:inherit;border-radius:6px;background:transparent;padding:6px 12px;transition:background .14s}
+button:hover{background:#e6edf1}
+button[aria-pressed=true]{background:#e4edf3;color:#164762}
+.line{border-color:#c4cfd2}
+.primary{background:var(--blue);color:white}
+.primary:hover{background:#153f5a}
+.flat{color:var(--blue);padding:3px 6px}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+main{margin:28px auto 12px;display:grid;grid-template-columns:minmax(0,1fr) 278px;gap:32px;align-items:start}
+article{background:var(--paper);padding:25px clamp(18px,3.1vw,44px) 30px;border:1px solid var(--edge);border-radius:6px;box-shadow:0 2px 5px #18363105}
+blockquote{border-left:2px solid #859eae;padding-left:15px;margin:16px 0 20px;font-size:14px}
+blockquote small{display:block;margin-top:3px}
+aside{padding:5px 0;font-size:14px}
+aside p{margin:7px 0 11px}
+hr{border:0;border-top:1px solid var(--edge);margin:18px 0}
+.warm{color:var(--sand)}
+.blue{color:var(--blue)}
+textarea{display:block;width:100%;padding:12px 14px;border:1px solid #c2cfd3;border-radius:6px;font:16px/1.8 "Microsoft YaHei",sans-serif;color:inherit;background:white;resize:vertical;min-height:100px;margin:8px 0 12px}
+.twins{display:grid;grid-template-columns:1fr 1fr;margin:13px 0 17px;gap:22px}
+.twins section+section{padding-left:22px;border-left:1px solid var(--edge)}
+.twins section p,details p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.twins section{min-width:0}
+details{margin-top:12px}
+summary{cursor:pointer;color:var(--blue)}
+summary:hover{text-decoration:underline}
+footer{padding:8px 0 20px}
+#message{color:var(--blue)}
+@media(max-width:850px){main{grid-template-columns:minmax(0,1fr);gap:16px;margin-top:16px}header nav{order:3;width:100%}nav button{flex:1}aside{padding-inline:6px}header>div{gap:5px}}
+@media(max-width:580px){.twins{grid-template-columns:1fr;gap:12px}.twins section+section{padding:12px 0 0;border-left:none;border-top:1px solid var(--edge)}.row{gap:6px}article{padding:16px}body{font-size:14px}header small{font-size:12px}button{padding-inline:8px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+<header><div><strong>丙的笔记　<span class="quiet">几何 / 计数</span></strong>
+<nav aria-label="切换模拟设备"><button id="pc">笔记本</button><button id="phone">手机</button></nav>
+<small>同机演练 · 刷新清空</small></div></header>
+<main>
+<article>
+<div class="row quiet"><span id="where"></span><span id="state"></span></div>
+<h1>为什么要加回九个矩形？</h1>
+<blockquote>同时跨过两个缺口的 9 个矩形被扣了两遍，要加回一次。<small>《缺掉的两条边》第 2 版 · 林舟、青禾 · 允许停用后继续自用</small>
+<small id="source"></small></blockquote>
+<div id="compare" hidden>
+<hr>
+<div class="row"><strong>同一段有两种写法</strong><button id="later" class="flat">稍后整理</button></div>
+<details><summary>查看共同起点 · 第 3 版</summary><p id="base"></p></details>
+<div class="twins">
+<section><div class="row"><strong class="warm">笔记本离线稿</strong><button id="local" class="flat">添入下方</button></div><p id="left"></p></section>
+<section><div class="row"><strong id="other" class="blue"></strong><button id="remote" class="flat">添入下方</button></div><p id="right"></p></section>
+</div></div>
+<div class="row"><label for="editor"><strong id="label"></strong></label><span id="hint" class="quiet"></span></div>
+<textarea id="editor" rows="3" spellcheck="false"></textarea>
+<div class="row"><small id="status" role="status"></small><button class="flat" id="undo">撤销手机未保存的改动</button><button id="write" class="primary"></button></div>
+<div id="old"></div>
+</article>
+<aside aria-label="情景控制">
+<h2>换一台设备</h2><p id="explain"></p>
+<button class="line" id="network"></button>
+<hr>
+<h2>讲义来源</h2><p id="origin"></p><button class="line" id="revoke">模拟青禾停止公开</button>
+<hr>
+<h2>另一台设备的思路</h2><p id="anchor"></p>
+<button class="line" id="jump">看另一处思路</button><p class="quiet" id="cue"></p>
+</aside>
+</main>
+<footer><span id="message" role="status"></span><button class="flat" id="reset">重置情景</button></footer>
+<script>
+const $=id=>document.getElementById(id)
+const text=(id,value)=>$(id).textContent=value
+const show=(id,visible)=>$(id).hidden=!visible
+const original='从 60 个矩形里扣掉 12 个，再扣掉 18 个。哪几个被扣了两次？'
+const laptop='同时用到两段缺线，左边和顶边就固定了。右边有三种选法，底边也有三种。'
+const mobile='从反面想，扣掉 12 个以后，第二次只需要再扣 18 − 9 个。'
+const anchors={pc:'左边为什么只能选第一条竖线？',phone:'能不能只减一次？'}
+let device,online,stopped,paused,history,drafts,branch,merged,reading
+const head=()=>history[history.length-1]
+const connected=()=>device==='phone'||online
+const title=h=>'第 '+h.n+' 版'
+function reset(){
+  device='pc';online=false;stopped=false;paused=false;branch=true;reading=false
+  history=[{n:3,body:original,from:'共同起点'},{n:4,body:mobile,from:'手机'}]
+  drafts={pc:laptop,phone:mobile};merged='';stale=false;draw()
+}
+function mode(){
+  if(!branch)return 'review'
+  return device==='pc'&&branch ? (!online?'offline':paused?'paused':'merge'):'write'
+}
+function changeDevice(id){
+  if(device===id)return
+  device=id;reading=false;draw()
+}
+function save(id,value){
+  history.push({n:head().n+1,from:id,body:value})
+  drafts.pc=value;drafts.phone=value
+}
+function versions(){
+  $('old').replaceChildren()
+  if(!connected())return
+  const d=document.createElement('details')
+  const sum=document.createElement('summary')
+  sum.textContent='查看过往版本与原稿'
+  d.append(sum)
+  const records=history.slice(0,-1).reverse()
+  if(!branch)records.unshift({from:'笔记本离线原稿',body:offlineCopy})
+  for(const h of records){
+    const p=document.createElement('p'),label=document.createElement('small')
+    label.textContent=(h.n?title(h)+' · ':'')+h.from
+    p.textContent=h.body
+    d.append(label,p)
+    if(!branch){
+      const b=document.createElement('button')
+      b.className='flat';b.textContent='用这份另建一版'
+      b.onclick=()=>{
+
+        save('从历史恢复',h.body);draw('已生成'+title(head())+'，之前的版本还在。')
+      }
+      d.append(b)
+    }
+  }
+  $('old').append(d)
+}
+let offlineCopy, stale
+function field(){
+  const m=mode()
+  show('undo',device==='phone'&&drafts.phone!==head().body)
+  const value=$('editor').value
+  if(m==='review'){text('status','本次演练已完成，可回看和恢复原稿。');return}
+  if(m==='merge'&&stale&&drafts.phone===head().body){
+    text('status','整理期间原稿有修改，请再对照两份文字。')
+    text('write','已重新核对');$('write').disabled=false;return
+  }
+  $('write').disabled=m==='merge'?!value.trim()||drafts.phone!==head().body:m==='write'&&(!value.trim()||value===head().body)
+  text('status',m==='merge'?(drafts.phone!==head().body?'手机端还有未确认的修改。':value?'整合草稿待确认，两份原文保留。':'可添入上面的文字，也可以重写。'):
+    m==='offline'?'仅在笔记本，手机看不到改动。':m==='paused'?'离线稿仍可继续写。':value===head().body?'当前为已确认版本。':'当前设备的修改尚未同步。')
+}
+function draw(message=''){
+  const m=mode(),pc=device==='pc',live=connected(),compare=m==='merge'
+  for(const id of ['pc','phone'])$(id).setAttribute('aria-pressed',id===device)
+  text('where',(pc?'笔记本':'手机')+'　/　'+(live?'在线':'离线'))
+  text('state',!live?'从第 3 版续写':pc&&branch?'还有一份离线稿待整理':title(head())+' · 已确认版本')
+  text('source',!live?'原文需联网查看，当前状态未知。':stopped?'原讲义已停用。已保存的摘句仍可自用。':'原讲义仍在公开。')
+  show('compare',compare);show('write',m!=='review');$('editor').readOnly=m==='review'
+  text('base',original);text('left',drafts.pc);text('right',head().body)
+  text('other',head().from+' · '+title(head()))
+  text('label',compare?'整理后的写法':pc&&branch?'笔记本上的推导':'我的推导')
+  text('hint',compare?'确认后生成第 '+(head().n+1)+' 版':'')
+  $('editor').value=compare?merged:drafts[device]
+  text('write',compare?'确认新版本':m==='paused'?'回到两份稿子':m==='offline'?'重新联网':'保存并同步')
+  field();versions()
+  text('explain',!online?'笔记本断网时写下了选边的方法。手机从同一段出发，改用减法。切换设备，看看各自留下了什么。':
+    branch?'两台设备都改过这段。可以先继续写，等想好再整理。':'两台设备现在能看到同一份确认稿。可从过往版本找回原文。')
+  show('network',branch)
+  text('network',!online?'让笔记本联网':pc?'去手机再改一遍':'回笔记本看两份稿')
+  text('origin',stopped?'青禾已停止公开。对照两台设备各自知道什么。':'模拟作者停止公开讲义，观察来源提示和个人笔记。')
+  show('revoke',!stopped)
+  text('anchor',!live?'断网前没有收到手机的新位置。':(!pc&&!online)?'笔记本还没有传来新的位置。':(pc?'手机 · 第 4 版':'笔记本 · 离线稿')+'留下的私人问题。')
+  show('jump',online);text('jump',reading?'收起思路':'看另一处思路')
+  text('cue',reading?anchors[pc?'phone':'pc']:'')
+  text('message',message)
+}
+function reconnect(){
+  online=true;paused=false;reading=false;device='pc'
+  if(drafts.phone===head().body&&(drafts.pc===head().body||drafts.pc===original)){
+    offlineCopy=drafts.pc;branch=false;drafts.pc=head().body
+    draw('两份内容相同或本机未改，原稿可回看。');return
+  }
+  draw('两份写法都留下了。整理时可以切换设备。')
+}
+$('pc').onclick=()=>changeDevice('pc')
+$('phone').onclick=()=>changeDevice('phone')
+$('network').onclick=()=>!online?reconnect():changeDevice(device==='pc'?'phone':'pc')
+$('revoke').onclick=()=>{stopped=true;draw('已模拟停止公开。笔记内容未改动。')}
+$('jump').onclick=()=>{reading=!reading;text('jump',reading?'收起思路':'看另一处思路');text('cue',reading?anchors[device==='pc'?'phone':'pc']:'')}
+$('editor').oninput=()=>{
+  if(mode()==='merge')merged=$('editor').value
+  else {drafts[device]=$('editor').value;if(branch&&merged)stale=true}
+  field()
+}
+$('later').onclick=()=>{paused=true;draw('整理中的文字保留在本页。')}
+for(const id of ['local','remote'])$(id).onclick=()=>{
+  const part=id==='local'?drafts.pc:head().body
+  merged+=(merged?'\n':'')+part
+  $('editor').value=merged;field();$('editor').focus()
+}
+$('write').onclick=()=>{
+  switch(mode()){
+    case 'offline':return reconnect()
+    case 'paused':paused=false;return draw()
+    case 'merge':
+      if(stale){stale=false;draw();return}
+      offlineCopy=drafts.pc;branch=false;save('两稿整理',merged)
+      return draw('已确认'+title(head())+'，两份原稿可在下方找回。')
+    case 'write':
+      if(branch){if(merged)stale=true;history.push({n:head().n+1,body:drafts.phone,from:'手机'})}
+      else save(device==='pc'?'笔记本':'手机',drafts[device])
+      return draw('已同步'+title(head())+'。')
+  }
+}
+$('undo').onclick=()=>{drafts.phone=head().body;draw('已恢复手机上次确认的内容。')}
+$('reset').onclick=reset
+reset()
+</script>
+</html>
