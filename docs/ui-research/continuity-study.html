@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>辨认量具 · 测量误差</title>
+<style>
+:root{--ink:#203637;--sea:#006860;--soft:#e5f2ed;--dim:#526763;--line:#cbd8d3;--paper:#fffefa;--rust:#94441e;accent-color:var(--sea)}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);margin:0;font:16px/1.75 "Segoe UI","Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums;scrollbar-color:#91a69f var(--paper)}
+::selection{background:#c9e7d9}
+button,textarea,input{font:inherit;background:transparent;border:0;color:inherit;caret-color:var(--sea)}
+button,summary{cursor:pointer;color:var(--sea);font-size:14px;text-underline-offset:5px}
+button{padding:6px 9px;line-height:1.55;border-radius:4px;transition:background-color .13s}
+button:hover{background:var(--soft)}
+button[aria-pressed=true],summary:hover,button.under{text-decoration:underline;text-decoration-thickness:1px}
+button[aria-pressed=true]{color:var(--ink);text-decoration-color:var(--sea);text-decoration-thickness:2px}
+button.solid{background:var(--sea);color:#fff;padding-inline:16px}
+button.solid:hover{background:#004b45}
+:focus-visible{outline:2px solid var(--sea);outline-offset:3px}
+[hidden]{display:none!important}
+h1,h2,p,figure,blockquote{margin:0}
+h1{font-size:21px;font-weight:500;line-height:1.65;text-wrap:pretty}
+h2{font-size:16px;font-weight:500}
+small,.muted{color:var(--dim);font-size:14px}
+main{width:min(100% - 64px,1020px);margin:0 auto;padding:28px 0 54px}
+header,.row,nav,.tools,.values,.pens{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+header,.row{justify-content:space-between}
+header{padding:0 0 13px;border-bottom:1px solid var(--ink)}
+header h2{font-size:18px}
+nav{gap:6px}
+.sheet{display:grid;grid-template-columns:minmax(0,1fr) 232px;gap:clamp(32px,5vw,76px);margin:35px 0}
+article,aside{min-width:0}
+.values{margin:25px 0 18px;gap:14px 36px}
+.values span{display:flex;gap:13px;align-items:baseline}
+.values b{font:normal 25px/1.4 Georgia,"Microsoft YaHei UI",serif}
+.values span:first-child b{color:var(--sea)}
+.values span+span b{color:var(--rust)}
+figure{border-block:1px solid var(--line);margin:20px 0 27px;padding:12px 0 6px}
+.pens{gap:2px 7px}
+.pens button{padding:3px 5px}
+.pens button:first-child{color:var(--sea)}
+.pens button:nth-child(2){color:var(--rust)}
+#readout{font-size:14px;color:var(--dim)}
+#scale{position:relative;margin:0 14px;height:134px;touch-action:pan-y;user-select:none;cursor:crosshair}
+#scale svg{overflow:visible;display:block;width:100%;height:100%}
+#scale text{font-size:14px;fill:var(--ink)}
+#scale text.a{fill:var(--sea)}
+#scale text.b{fill:var(--rust)}
+#scale #indicator{opacity:0}
+#scale:is(:focus-visible,.pointing) #indicator{opacity:1}
+#marks{display:flex;align-items:center;gap:1px 20px;flex-wrap:wrap;min-height:30px}
+#marks span:empty{display:none}
+#marks button{margin-left:auto}
+#marks button{padding:4px}
+#marks span{font-size:14px;overflow-wrap:anywhere}
+
+#paper{display:block;width:100%;border:0;resize:vertical;min-height:145px;line-height:2.05;padding:2px 1px;margin:12px 0 0;scrollbar-color:#9bb3aa transparent}
+#paper:focus{outline:none}
+.writing{border-bottom:1px solid var(--line)}
+.writing:focus-within{border-bottom-color:var(--sea)}
+.writing .row{gap:6px}
+#branches button:first-child{padding-left:0}
+#branches button{font-size:16px}
+
+textarea::placeholder,input::placeholder{color:var(--dim)}
+#backlink{margin-top:10px;overflow-wrap:anywhere}
+aside{padding-top:3px}
+aside .group{padding:13px 0;border-top:1px solid var(--line)}
+aside button{padding:4px 3px;text-align:left}
+aside p,aside blockquote{font-size:15px;line-height:1.8;overflow-wrap:anywhere;white-space:pre-wrap;margin:6px 0}
+aside details{margin:9px 0}
+aside summary{padding:4px 0}
+#levels{display:flex;gap:5px 10px;flex-wrap:wrap}
+#hint{color:var(--ink)}
+#past blockquote{max-height:250px;overflow:auto}
+#bookmark{width:100%;resize:vertical;min-height:62px;font-size:15px;border-bottom:1px solid var(--line);padding:5px 0}
+#rest,#end{max-width:700px;margin:clamp(40px,10vh,112px) auto 0}
+#rest h1,#end h1{margin-bottom:24px}
+#rest input{border-bottom:1px solid var(--dim);width:100%;padding:8px 0;margin-bottom:20px}
+#end section{margin:22px 0;padding-top:14px;border-top:1px solid var(--line)}
+#end p{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+#end .tools{margin-top:25px}
+#pair{margin:18px 0;color:var(--dim)}
+#pair p{white-space:pre-wrap;overflow-wrap:anywhere}
+#pair summary{width:fit-content}
+@media(max-width:850px){
+ main{width:min(100% - 40px,700px);padding-top:20px}
+ .sheet{grid-template-columns:1fr;margin-top:23px;gap:22px}
+ aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px}
+ #paper{min-height:102px;height:120px}
+}
+@media(max-width:560px){
+ main{width:calc(100% - 32px);padding-top:15px}
+ header h2{font-size:16px}header,nav{gap:4px}header button{padding-inline:6px}
+ h1{font-size:18px}
+ .values{gap:6px 24px;margin:16px 0}
+ .values span{gap:7px}.values b{font-size:21px}
+ .values small{font-size:13px}
+ #scale text{font-size:12px}
+ figure{margin:14px 0 17px}
+ aside{display:block}
+ #scale{margin-top:0}
+ #marks{column-gap:9px}.pens{gap:4px}#readout{font-size:13px}
+ .sheet{margin-top:20px}
+}
+</style>
+<main>
+<header>
+  <h2>测量误差</h2>
+  <nav id="controls"><button id="pause">暂离</button><button class="solid" id="close">收笔</button></nav>
+</header>
+<div class="sheet" id="sheet">
+<article>
+  <h1>只看一次读数，一定能认出是哪支量具吗？</h1>
+  <div class="values">
+    <span>甲 <b>18 ± 2</b><small>毫米</small></span>
+    <span>乙 <b>23 ± 3</b><small>毫米</small></span>
+  </div>
+  <p>两支量具的读数都可以取到各自的边界值。写下你的理由。</p>
+  <figure>
+    <div class="row">
+      <div class="pens" aria-label="选择标记" role="group"><button id="pen0">标甲</button><button id="pen1">标乙</button></div>
+      <span id="readout">毫米</span>
+    </div>
+    <div id="scale" role="slider" tabindex="0" aria-label="尺上位置，方向键移动，空格或回车落点或移除" aria-valuemin="14" aria-valuemax="28" aria-valuenow="14">
+      <svg id="ruler" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+    <div id="marks" aria-live="polite"><span id="ma"></span><span id="mb"></span><button id="undo">撤回落笔</button></div>
+  </figure>
+  <div class="writing">
+    <div class="row"><div id="branches"></div><button id="fork" class="under">复制成第二稿</button></div>
+    <textarea id="paper" aria-label="我的推演" spellcheck="false" placeholder="写下判断，或还没想通的地方" rows="4"></textarea>
+  </div>
+  <div id="backlink" class="row" hidden><small id="selected"></small><button id="reselect">重新选中</button></div>
+  <details id="pair" hidden><summary>对照另一稿</summary><p></p></details>
+</article>
+<aside>
+  <div class="group" id="aid">
+    <div class="row"><h2>临时求助</h2><button id="fold" hidden>收起</button></div>
+    <div id="levels"><button>换个问法</button><button>给点思路</button><button>看解法</button></div>
+    <p id="hint" aria-live="polite" hidden></p>
+    <div id="past"></div>
+  </div>
+  <div class="group"><label for="bookmark">留给下次</label>
+    <textarea id="bookmark" rows="2" placeholder="下次从这里继续…"></textarea>
+  </div>
+</aside>
+</div>
+<section id="rest" hidden>
+  <h1>回来从哪儿接着写？</h1><input id="memo" aria-label="留给下次" placeholder="留一句话" autocomplete="off">
+  <div class="tools"><button class="solid" id="come">接着写</button><button id="stop">到这里</button></div>
+</section>
+<section id="end" hidden>
+  <h1>这次的手稿</h1>
+  <div id="archive"></div>
+  <div class="tools"><button class="solid" id="return">接着写</button><button id="export">另存文本</button></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const key='qtf.study.continuity.08'
+const labels=['换个问法','给点思路','看解法']
+const hints=[
+  '别人只报给你一个数。你能保证每次都说对它来自甲还是乙吗？',
+  '想否定「一定能」，举出怎样的一次读数就够了？',
+  '不能。甲可以读到 16 至 20 毫米，乙可以读到 20 至 26 毫米。两支都能读到 20 毫米。'
+]
+const empty={body:'',note:'',points:[[],[]],pen:0,at:14,from:0,to:0,scroll:0,place:'paper',changes:[]}
+const state=JSON.parse(sessionStorage.getItem(key))||{
+  drafts:[empty],index:0,view:'sheet',seen:[],editions:[]
+}
+const draft=()=>state.drafts[state.index]
+const save=()=>sessionStorage.setItem(key,JSON.stringify(state))
+const names=['第一稿','第二稿']
+const paper=$('paper'),scale=$('scale')
+function copyDraft(d){
+  return {body:d.body,points:structuredClone(d.points),note:d.note}
+}
+function rows(d){
+  return d.points.map((list,i)=>list.length?['甲','乙'][i]+'　'+list.join('、')+' 毫米':'').filter(Boolean)
+}
+function describe(d,notes=true){
+  return [...rows(d),d.body,notes&&d.note?'留给下次　'+d.note:''].filter(Boolean).join('\n')||'空白'
+}
+function remember(){
+  const d=draft()
+  d.from=paper.selectionStart
+  d.to=paper.selectionEnd
+  d.scroll=paper.scrollTop
+}
+function locate(){
+  const d=draft()
+  paper.setSelectionRange(d.to,d.to)
+  paper.scrollTop=d.scroll
+  $('backlink').hidden=d.from===d.to
+  $('selected').textContent='上次选中　'+d.body.slice(d.from,Math.min(d.from+32,d.to))+(d.to-d.from>32?'…':'')
+}
+function clearSelection(){
+  $('backlink').hidden=true
+  remember()
+}
+paper.oninput=()=>{draft().body=paper.value;clearSelection();save()}
+paper.onfocus=()=>{draft().place='paper'}
+paper.onscroll=()=>{if(state.view==='sheet'&&document.activeElement===paper){draft().scroll=paper.scrollTop;save()}}
+paper.onblur=()=>{if($('backlink').hidden)remember();save()}
+for(const type of ['pointerup','keyup','select']){
+  paper.addEventListener(type,()=>{
+    if(document.activeElement===paper&&($('backlink').hidden||paper.selectionStart!==draft().to||paper.selectionEnd!==draft().to||type==='pointerup')){clearSelection();save()}
+  })
+}
+$('reselect').onclick=()=>{
+  const d=draft()
+  $('backlink').hidden=true
+  paper.focus()
+  paper.setSelectionRange(d.from,d.to)
+}
+for(const id of ['bookmark','memo']){
+  $(id).oninput=e=>{draft().note=e.target.value;save()}
+}
+function position(value){return (value-14)*100/14+'%'}
+function indicate(n){
+  $('indicator').setAttribute('x1',position(n))
+  $('indicator').setAttribute('x2',position(n))
+  $('readout').textContent=n+' 毫米'
+}
+function move(value){
+  const d=draft()
+  d.at=Math.max(14,Math.min(28,Math.round(value*2)/2))
+  scale.setAttribute('aria-valuenow',d.at)
+  scale.setAttribute('aria-valuetext',d.at+' 毫米，标'+['甲','乙'][d.pen])
+  indicate(d.at)
+}
+function draw(){
+  const d=draft(),compact=scale.clientWidth<430
+  const strokes=['#006860','#94441e']
+  let svg='<line x1="0" x2="100%" y1="62" y2="62" stroke="#475d59"/>'
+  for(let n=14;n<=28;n+=.5){
+    const x=position(n)
+    svg+='<line x1="'+x+'" x2="'+x+'" y1="62" y2="'+(n%1?70:77)+'" stroke="#475d59"/>'
+    if(n%(compact?2:1)===0)svg+='<text x="'+x+'" y="97" text-anchor="middle">'+n+'</text>'
+  }
+  for(let i=0;i<2;i++){
+    $('pen'+i).setAttribute('aria-pressed',d.pen===i)
+    for(const n of d.points[i]){
+      const x=position(n),y=i?113:44
+      svg+='<circle cx="'+x+'" cy="'+y+'" r="4" fill="'+strokes[i]+'"/>'
+      svg+='<line x1="'+x+'" x2="'+x+'" y1="'+y+'" y2="'+(i?104:58)+'" stroke="'+strokes[i]+'"/>'
+    }
+  }
+  svg+='<line id="indicator" x1="0" x2="0" y1="25" y2="127" stroke="#627a75" stroke-dasharray="3 4"/>'
+  $('ruler').innerHTML=svg
+  move(d.at)
+  if(!scale.matches(':hover,:focus-visible'))$('readout').textContent='毫米'
+  $('ma').textContent=rows(d)[0]||''
+  $('mb').textContent=rows(d)[1]||''
+  $('undo').hidden=!d.changes.length
+  $('ma').style.color=d.points[0].length?strokes[0]:strokes[1]
+  $('mb').style.color=strokes[1]
+}
+function plot(){
+  const d=draft(),list=d.points[d.pen]
+  d.changes.push({pen:d.pen,at:d.at})
+  togglePoint(list,d.at)
+  d.place='scale'
+  draw()
+  save()
+}
+function togglePoint(list,n){
+  if(list.includes(n))list.splice(list.indexOf(n),1)
+  else{list.push(n);list.sort((a,b)=>a-b)}
+}
+$('undo').onclick=()=>{
+  const d=draft(),last=d.changes.pop()
+  togglePoint(d.points[last.pen],last.at)
+  d.pen=last.pen
+  d.at=last.at
+  d.place='scale'
+  draw()
+  save()
+  scale.focus()
+}
+function pointOf(e){
+  const box=scale.getBoundingClientRect()
+  return 14+(e.clientX-box.left)*14/box.width
+}
+scale.onpointermove=e=>{
+  if(e.pointerType==='mouse'){
+    scale.classList.add('pointing')
+    indicate(Math.round(pointOf(e)*2)/2)
+  }
+}
+scale.onpointerleave=()=>{
+  scale.classList.remove('pointing')
+  move(draft().at)
+  if(!scale.matches(':focus-visible'))$('readout').textContent='毫米'
+}
+scale.onclick=e=>{move(pointOf(e));plot()}
+scale.onkeydown=e=>{
+  const n=draft().at
+  const keys={ArrowLeft:n-.5,ArrowRight:n+.5,ArrowUp:n+.5,ArrowDown:n-.5,Home:14,End:28}
+  if(e.key in keys)move(keys[e.key])
+  else if((e.key===' '||e.key==='Enter')&&!e.repeat)plot()
+  else return
+  e.preventDefault()
+  draft().place='scale'
+  save()
+}
+scale.onfocus=()=>{draft().place='scale';move(draft().at)}
+scale.onblur=()=>{$('readout').textContent='毫米';save()}
+for(const i of [0,1])$('pen'+i).onclick=()=>{draft().pen=i;draft().place='scale';draw();save();scale.focus()}
+new ResizeObserver(()=>{if(!scale.closest('[hidden]'))draw()}).observe(scale)
+function hideHelp(){
+  $('fold').hidden=true
+  $('hint').hidden=true
+  $('hint').textContent=''
+  for(const b of $('levels').children)b.setAttribute('aria-pressed','false')
+}
+function showHistory(){
+  $('past').replaceChildren()
+  for(const item of state.seen){
+    const det=document.createElement('details')
+    const title=document.createElement('summary')
+    title.textContent='「'+labels[item.level]+'」前的手稿'
+    det.append(title)
+    item.before.forEach((d,i)=>{
+      const block=document.createElement('blockquote')
+      block.textContent=names[i]+'\n'+describe(d,false)
+      det.append(block)
+    })
+    $('past').append(det)
+  }
+}
+Array.from($('levels').children).forEach((button,level)=>{
+  button.onclick=()=>{
+    if(button.getAttribute('aria-pressed')==='true'){hideHelp();return}
+    if(!state.seen.some(s=>s.level===level)){
+      state.seen.push({level,index:state.index,before:state.drafts.map(copyDraft)})
+      save()
+      showHistory()
+    }
+    hideHelp()
+    button.setAttribute('aria-pressed','true')
+    $('hint').textContent=hints[level]
+    $('fold').hidden=$('hint').hidden=false
+  }
+})
+function focusDraft(){
+  if(draft().place==='scale')scale.focus()
+  else{locate();paper.focus()}
+}
+$('fold').onclick=()=>{hideHelp();focusDraft()}
+function openDraft(focus){
+  const d=draft(),single=state.drafts.length===1
+  hideHelp()
+  showHistory()
+  paper.value=d.body
+  $('bookmark').value=d.note
+  $('fork').hidden=!single
+  $('branches').replaceChildren()
+  if(single)$('branches').textContent='我的推演'
+  else state.drafts.forEach((item,i)=>{
+    const button=document.createElement('button')
+    button.textContent=names[i]
+    button.setAttribute('aria-pressed',state.index===i)
+    button.onclick=()=>{if(i!==state.index){state.index=i;openDraft(true);save()}}
+    $('branches').append(button)
+  })
+  $('pair').hidden=single
+  $('pair').open=false
+  if(!single)$('pair').querySelector('p').textContent=describe(state.drafts[1-state.index])
+  draw()
+  locate()
+  if(focus)focusDraft()
+}
+$('fork').onclick=()=>{
+  const other=structuredClone(draft())
+  other.note=''
+  other.changes=[]
+  state.drafts.push(other)
+  state.index=1
+  openDraft(true)
+  save()
+}
+function section(parent,title,content){
+  const part=document.createElement('section')
+  const h=document.createElement('h2'),p=document.createElement('p')
+  h.textContent=title
+  p.textContent=content
+  part.append(h,p)
+  parent.append(part)
+}
+function archive(){
+  const box=$('archive')
+  box.replaceChildren()
+  state.drafts.forEach((d,i)=>section(box,names[i],describe(d)))
+  if(state.seen.length)section(box,'展开过的帮助',state.seen.map(s=>names[s.index]+' · '+labels[s.level]).join('\n'))
+  state.editions.slice(0,-1).forEach((edition,i)=>{
+    const det=document.createElement('details')
+    const summary=document.createElement('summary')
+    summary.textContent='第 '+(i+1)+' 次收笔'
+    det.append(summary)
+    edition.drafts.forEach((d,j)=>section(det,names[j],describe(d)))
+    if(edition.help)section(det,'当时展开过的帮助',state.seen.slice(0,edition.help).map(s=>labels[s.level]).join('、'))
+    box.append(det)
+  })
+}
+function display(view,focus=true){
+  state.view=view
+  for(const id of ['sheet','rest','end'])$(id).hidden=id!==view
+  $('controls').hidden=view!=='sheet'
+  hideHelp()
+  if(view==='sheet')openDraft(focus)
+  if(view==='rest'){
+    $('memo').value=draft().note
+    if(focus)$('come').focus()
+  }
+  if(view==='end'){
+    archive()
+    if(focus)$('return').focus()
+  }
+  save()
+}
+function end(){
+  const edition={drafts:state.drafts.map(copyDraft),help:state.seen.length}
+  if(JSON.stringify(state.editions.at(-1))!==JSON.stringify(edition))state.editions.push(edition)
+  display('end')
+}
+$('close').onclick=$('stop').onclick=end
+$('pause').onclick=()=>display('rest')
+$('come').onclick=$('return').onclick=()=>display('sheet')
+$('export').onclick=()=>{
+  const text=['测量误差','只看一次读数，一定能认出是哪支量具吗？','甲 18 ± 2 毫米，乙 23 ± 3 毫米。两支量具的读数都可以取到各自的边界值。']
+  state.editions.forEach((edition,i)=>{
+    text.push('','第 '+(i+1)+' 次收笔')
+    edition.drafts.forEach((d,j)=>text.push(names[j],describe(d)))
+    if(edition.help)text.push('已展开　'+state.seen.slice(0,edition.help).map(s=>labels[s.level]).join('、'))
+  })
+  for(const item of state.seen){
+    text.push('','在'+names[item.index]+'首次展开「'+labels[item.level]+'」之前')
+    item.before.forEach((d,i)=>text.push(names[i],describe(d,false)))
+  }
+  const link=document.createElement('a')
+  link.download='量具读数-推演手稿.txt'
+  link.href=URL.createObjectURL(new Blob(['\ufeff'+text.join('\r\n')],{type:'text/plain;charset=utf-8'}))
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+window.addEventListener('pagehide',()=>{if(state.view==='sheet'&&$('backlink').hidden)remember();save()})
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden||state.view!=='sheet')return
+  hideHelp()
+  if($('backlink').hidden)remember()
+  if(draft().from!==draft().to)locate()
+  save()
+})
+display(state.view,Boolean(performance.getEntriesByType('navigation')[0]?.type==='reload'&&state.view==='sheet'))
+</script>
+</html>

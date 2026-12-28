@@ -72,6 +72,8 @@
 
 [第七轮 · 学习规划、复习调度与自主学习](ui-research/convergence-07.md)　[学习安排试读](ui-research/agenda-study.html) · [18 图核对及走查](ui-research/agenda-cases.md)
 
+[第八轮 · 完整学习会话、专注体验与思考连续性](ui-research/convergence-08.md)　[量具题纸与双稿试读](ui-research/continuity-study.html) · [18 图核对及走查](ui-research/continuity-cases.md)
+
 ## 最初的设想
 
 1. [知识图谱与自适应练习](knowledge-map.md) → [个人学习模型与训练引擎](learning-model.md)
