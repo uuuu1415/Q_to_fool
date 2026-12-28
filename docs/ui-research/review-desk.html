@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>交班稿 · 评阅演练</title>
+<style>
+:root{--ink:#21332f;--muted:#53655f;--line:#ccd6cf;--jade:#00665a;--rust:#92471d;--wash:#e8f2ed;--paper:#fffefa;--book:Georgia,"Source Han Serif SC","Songti SC",SimSun,serif;accent-color:var(--jade)}
+*{box-sizing:border-box;scrollbar-color:#94ada2 transparent}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 "Segoe UI","Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}
+::selection{background:#bfe0d4}
+button,textarea,input{font:inherit;color:inherit;caret-color:var(--jade)}
+button{background:transparent;border:0;border-radius:4px;font-size:15px;color:var(--jade);padding:6px 12px;cursor:pointer}
+button:hover, .choice:hover{background:var(--wash)}
+button:disabled{opacity:.5;cursor:default}
+button.main{color:white;background:var(--jade);padding-inline:20px}
+button.main:hover{background:#004b42}
+:focus-visible{outline:2px solid var(--jade);outline-offset:4px}
+[hidden]{display:none!important}
+header,main{width:min(1060px,92%);margin:auto}
+header,.actions,.toggle{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--ink);padding:16px 0;min-height:68px}
+header strong{margin-right:auto;font:600 18px var(--book)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(302px,31%);gap:clamp(34px,5vw,82px);padding:46px 0 76px}
+article,aside{min-width:0}
+h1,h2,h3,p,blockquote{margin:0}
+h1{text-wrap:balance;font:normal 29px/1.45 var(--book);margin-bottom:12px}
+h2,h3,label{font-size:16px;font-weight:500;display:block}
+h3,label,summary,.quiet{color:var(--muted);font-size:14px}
+p{margin:8px 0 14px;overflow-wrap:anywhere;white-space:pre-wrap}
+blockquote{font:21px/2 var(--book);margin:16px 0 14px}
+section,aside>div{border-top:1px solid var(--line);padding:18px 0}
+aside>div:first-child{border-color:var(--ink)}
+aside p{font-size:15px}
+textarea{width:100%;resize:vertical;display:block;background:none;border:none;border-bottom:1px solid #93a79e;line-height:1.75;padding:8px 0;margin-bottom:14px;border-radius:0}
+textarea:focus{outline:none;border-color:var(--jade);box-shadow:0 1px var(--jade)}
+summary{cursor:pointer;width:fit-content;color:var(--jade);padding:6px 0}
+.actions{justify-content:flex-end}
+.actions button:first-child:not(.main){margin-right:auto;margin-left:-10px}
+button[aria-pressed=true]{color:var(--ink);text-decoration:underline 2px var(--jade);text-underline-offset:7px}
+.toggle{margin:9px 0 25px;gap:2px}
+.toggle button:first-child{margin-left:-10px}
+#quote[data-mark] #source,#quote[data-mark=all] #scope{text-decoration:underline 1px var(--rust);text-underline-offset:6px}
+#quote[data-mark=all] #source{ text-decoration-color:var(--jade)}
+#quote[data-mark=source] #source{background:var(--wash)}
+#quote[data-mark=scope] #source{text-decoration:none}
+#quote[data-mark=scope] #scope{background:#fbecdf}
+#reply{color:var(--jade)}
+#status{color:var(--rust)}
+#clock{margin:34px 0 17px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:9px 18px}
+#clock time{font:20px Georgia,serif;font-variant-numeric:tabular-nums}
+#clock i{position:relative;border-top:1px solid var(--line)}
+#clock i:before{content:"";position:absolute;left:50%;top:-20px;height:39px;border-left:1px dashed #819a91}
+#clock i:first-of-type:after{content:"10:00";position:absolute;left:50%;transform:translateX(-50%);bottom:18px;font:14px "Segoe UI",sans-serif;color:var(--muted)}
+#clock b{position:absolute;left:var(--x);transform:translate(-50%,-55%);background:currentColor;border-radius:50%;width:9px;height:9px}
+#clock .switch{color:var(--jade)}
+#result{font-size:16px;margin:12px 0 0}
+#timeline{border-block:1px solid var(--line);padding:10px 0;list-style:none;margin:0}
+#timeline li{padding:6px 0;display:flex;gap:18px;align-items:baseline;overflow-wrap:anywhere}
+#timeline li span{flex:0 0 4em;color:var(--muted);font-size:14px}
+#log{margin-top:20px}
+@media(max-width:810px){main{width:min(640px,90%);padding-top:30px;display:flex;flex-direction:column;gap:0}article{display:contents}aside{order:1}#experiment,#revision,#log{order:2}header{gap:4px}header button{padding:6px}h1{font-size:25px}blockquote{font-size:19px}}
+@media(max-width:440px){#clock{gap:6px 10px}#clock time{font-size:17px}button{font-size:14px;padding-inline:8px}.toggle button:first-child{margin-left:-6px}header strong{font-size:16px}.toggle{gap:0}}
+@media print{header button,textarea,.actions,.toggle,.edit,summary{display:none}main{display:block}section,aside>div{break-inside:avoid}}
+</style>
+<header><strong>交班稿评阅演练</strong><button id="download" hidden>导出</button></header>
+<main>
+<article>
+<h1>两只钟相差一分钟，怎么交班？</h1>
+<p id="task">写一条约定，让每通来电恰好登记一次。再挑一通容易出错的电话，按约定走一遍。</p>
+<section>
+<h3>原稿</h3>
+<blockquote id="quote"><span id="source">登记看总机的接通记录。</span><span>十点以前早班记，十点起午班记。</span><br><span id="scope">两只墙钟一快一慢，也照这个办法。</span></blockquote>
+</section>
+<section id="experiment" hidden>
+<div class="actions"><button id="try" aria-expanded="false">试一通电话</button></div>
+<div id="bench" hidden>
+<h2>接通瞬间</h2>
+<div id="clock">
+<span>早班钟</span><i aria-hidden="true"><b style="--x:66.6667%"></b></i><time>10:00:20</time>
+<span class="switch">总机接通</span><i class="switch" aria-hidden="true"><b style="--x:41.6667%"></b></i><time class="switch">09:59:50</time>
+<span>午班钟</span><i aria-hidden="true"><b style="--x:16.6667%"></b></i><time>09:59:20</time>
+</div>
+<div class="toggle"><button id="leave">各按墙钟换班</button><button id="audit">离岗前回查</button></div>
+<p id="result" aria-live="polite"></p>
+</div>
+</section>
+<section id="revision" hidden>
+<div id="edit" class="edit">
+<label for="draft">另稿补写</label>
+<textarea id="draft" rows="4"></textarea>
+<div class="actions"><button id="revise" class="main">保存第二稿</button></div>
+</div>
+<div id="saved" hidden>
+<h3>第二稿新增</h3>
+<p id="addition"></p>
+<details id="before" hidden><summary>试例前的草稿</summary><p id="old"></p></details>
+</div>
+</section>
+<details id="log" hidden><summary>评阅记录</summary><ol id="timeline"></ol></details>
+</article>
+<aside>
+<div id="blind">
+<label for="first">你会给作者留哪条批注？</label>
+<textarea id="first" rows="5"></textarea>
+<div class="actions"><button id="skip">直接看评语</button><button class="main" id="keep">留评并对照</button></div>
+</div>
+<div id="mine" hidden><details><summary>我的初评</summary><p id="initial"></p></details></div>
+<div id="decision" hidden>
+<h3>计时依据</h3>
+<p id="status"></p>
+<details id="origin"><summary>原评与依据</summary>
+<p id="ai">AI 建议　不先校准两只钟，一定会重登。</p>
+<p id="teacher">教师初评　采纳。两班没有统一的计时依据。</p>
+</details>
+<div id="appeal">
+<div class="actions"><button id="locate">定位原句</button><button id="request" class="main">引用首句申诉</button></div>
+</div>
+<div id="pending" hidden><button id="answer" class="main">读复核回信</button></div>
+<p id="reply" hidden>复核教师　原稿指定了同一份总机记录，整点也有归属。撤销校钟要求。早班何时停止查单，仍值得追问。</p>
+</div>
+<div id="peer" hidden>
+<h3>来电推演</h3>
+<p id="question">同伴　你说钟不准也能用。如果早班提前离岗，最后一通谁来查？</p>
+<p id="example"></p>
+<div class="actions"><button id="point">对照末句</button><button id="toDraft">补一通电话</button></div>
+</div>
+</aside>
+</main>
+<script>
+const el=id=>document.getElementById(id)
+const key='qtfl-12-review'
+const s=JSON.parse(sessionStorage.getItem(key))||{
+ phase:'blind',first:'',draft:'',added:'',before:'',bench:false,policy:'leave',events:[]
+}
+function save(){sessionStorage.setItem(key,JSON.stringify(s))}
+function record(part,note){
+ s.events.push({part,note})
+}
+function display(id,visible){el(id).hidden=!visible}
+function focusAt(id){
+ const target=el(id)
+ target.focus({preventScroll:true})
+ target.scrollIntoView({block:'nearest'})
+}
+const cases={
+ leave:'早班按自己的钟已离岗，午班还没上岗。即使午班后来查到这通电话，按原约定也会把它留给早班。早班若不再回查，这通就漏了。',
+ audit:'早班等总机确认十点前的接通记录已齐，再查未登记的来电。找到这一通，早班补记，午班不再记。两只墙钟都不用调。'
+}
+const states={
+ read:'',
+ requested:'计时依据正在复核。',
+ replied:'首稿的计时依据成立。'
+}
+function render(){
+ const blind=s.phase==='blind'
+ display('blind',blind)
+ for(const id of ['decision','peer','log','download','revision'])display(id,!blind)
+ display('mine',!blind&&!!s.first)
+ el('keep').disabled=!s.first.trim()
+ el('skip').hidden=!!s.first.trim()
+ if(blind)return
+ el('initial').textContent=s.first
+ el('quote').dataset.mark='all'
+ el('status').textContent=states[s.phase]
+ el('status').style.color=s.phase==='replied'?'var(--jade)':''
+ display('status',s.phase!=='read')
+ display('appeal',s.phase==='read')
+ display('pending',s.phase==='requested')
+ display('reply',s.phase==='replied')
+ display('experiment',true)
+ el('try').textContent=s.bench?'收起试例':'试一通电话'
+ el('try').setAttribute('aria-expanded',String(s.bench))
+ display('bench',s.bench)
+ for(const id of Object.keys(cases))el(id).setAttribute('aria-pressed',String(s.policy===id))
+ el('result').textContent=cases[s.policy]
+ el('example').textContent=s.added?'首稿缺例，第二稿待评。':'教师初评　首稿缺少具体来电。'
+ display('edit',!s.added)
+ display('saved',!!s.added)
+ el('toDraft').textContent=s.added?'看第二稿':'补一通电话'
+ el('addition').textContent=s.added
+ display('before',!!s.before&&s.before!==s.added)
+ el('old').textContent=s.before
+ el('revise').disabled=!s.draft.trim()
+ el('timeline').replaceChildren(...s.events.map(e=>{
+   const li=document.createElement('li')
+   const part=document.createElement('span')
+   part.textContent=e.part;li.append(part,e.note);return li
+ }))
+}
+function update(target){
+ save();render()
+ if(target)focusAt(target)
+}
+for(const id of ['quote','addition','reply','status','log'])el(id).tabIndex=-1
+for(const id of ['first','draft']){
+ el(id).value=s[id]
+ el(id).oninput=()=>{
+   s[id]=el(id).value
+   if(id==='first'){
+     el('keep').disabled=!s.first.trim()
+     display('skip',!s.first.trim())
+   }else el('revise').disabled=!s.draft.trim()
+   save()
+ }
+}
+function reveal(){
+ s.first=s.first.trim()
+ if(s.first)record('初读','留下自己的批注')
+ record('评阅','展开首稿的同伴、AI 与教师意见')
+ s.phase='read';el('origin').open=true;update('locate')
+}
+el('keep').onclick=el('skip').onclick=reveal
+for(const [id,mark] of [['locate','source'],['point','scope']]){
+ el(id).onclick=()=>{el('quote').dataset.mark=mark;focusAt('quote')}
+}
+el('request').onclick=()=>{
+ s.phase='requested';el('origin').open=false
+ record('复核','对首稿的计时判断提出异议，引用首句')
+ update('answer')
+}
+el('answer').onclick=()=>{
+ s.phase='replied'
+ record('复核','撤销首稿的校钟要求，保留缺例意见')
+ update('reply')
+}
+el('try').onclick=()=>{
+ s.bench=!s.bench
+ if(s.bench&&!s.events.some(e=>e.part==='试例')){
+   if(!s.added)s.before=s.draft
+   record('试例','展开按墙钟换班的例子')
+ }
+ update(s.bench?s.policy:'try')
+}
+for(const id of ['leave','audit']){
+ el(id).onclick=()=>{
+   if(s.policy===id)return
+   s.policy=id
+   if(id==='audit'&&!s.events.some(e=>e.part==='回查'))record('回查','看过离岗前回查的做法')
+   update(id)
+ }
+}
+el('toDraft').onclick=()=>focusAt(s.added?'addition':'draft')
+el('revise').onclick=()=>{
+ s.added=s.draft
+ record('另稿','保存第二稿，等待评阅')
+ update('addition')
+}
+el('download').onclick=()=>{
+ const parts=[el('task').textContent,'首稿',el('quote').textContent]
+ if(s.first)parts.push('我的初评',s.first)
+ parts.push(el('ai').textContent,el('teacher').textContent,el('question').textContent,'教师初评　首稿缺少具体来电。')
+ if(s.phase==='requested')parts.push(states.requested)
+ if(s.phase==='replied')parts.push(el('reply').textContent)
+ if(s.added)parts.push('第二稿新增（待评）',s.added)
+ parts.push('评阅记录',s.events.map(e=>e.part+'　'+e.note).join('\n'))
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([parts.join('\n\n')],{type:'text/plain;charset=utf-8'}))
+ a.download='交班稿评阅.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+el('origin').open=s.phase==='read'
+render()
+</script>
+</html>

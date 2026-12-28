@@ -80,6 +80,8 @@
 
 [第十一轮 · 从教材到讲解、练习、自测、实验与开放探索](ui-research/convergence-11.md)　[交班那一分钟](ui-research/lesson-lab.html) · [18 图与活动走查](ui-research/lesson-lab-cases.md)
 
+[第十二轮 · 开放作品评价、AI 误判、同伴互评与申诉](ui-research/convergence-12.md)　[交班稿评阅演练](ui-research/review-desk.html) · [18 图与复核走查](ui-research/review-desk-cases.md)
+
 ## 最初的设想
 
 1. [知识图谱与自适应练习](knowledge-map.md) → [个人学习模型与训练引擎](learning-model.md)
