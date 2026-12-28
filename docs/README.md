@@ -76,6 +76,8 @@
 
 [第九轮 · 深度阅读、检索、笔记与推演](ui-research/convergence-09.md)　[双书对读手稿](ui-research/reading-desk.html) · [18 图核对及走查](ui-research/reading-desk-cases.md)
 
+[第十轮 · 私人推演、知识表达、教材创作与发布](ui-research/convergence-10.md)　[讲义编写台](ui-research/edition-study.html) · [18 图核对及往返走查](ui-research/edition-cases.md)
+
 ## 最初的设想
 
 1. [知识图谱与自适应练习](knowledge-map.md) → [个人学习模型与训练引擎](learning-model.md)
