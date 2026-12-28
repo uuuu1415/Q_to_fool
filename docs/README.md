@@ -82,6 +82,8 @@
 
 [第十二轮 · 开放作品评价、AI 误判、同伴互评与申诉](ui-research/convergence-12.md)　[交班稿评阅演练](ui-research/review-desk.html) · [18 图与复核走查](ui-research/review-desk-cases.md)
 
+[第十三轮 · 学习档案、成长轨迹与能力变化](ui-research/convergence-13.md)　[十月学习档案](ui-research/growth-folio.html) · [18 图与样卷走查](ui-research/growth-folio-cases.md)
+
 ## 最初的设想
 
 1. [知识图谱与自适应练习](knowledge-map.md) → [个人学习模型与训练引擎](learning-model.md)

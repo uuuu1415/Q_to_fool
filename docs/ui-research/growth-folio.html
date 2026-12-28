@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>学习档案 · 怎样查出漏记</title>
+<style>
+:root{--ink:#21332f;--muted:#53655f;--line:#ccd6cf;--jade:#00665a;--rust:#92471d;--wash:#e8f2ed;--paper:#fffefa;--book:Georgia,"Source Han Serif SC","Songti SC",SimSun,serif;accent-color:var(--jade)}
+*{box-sizing:border-box;scrollbar-color:#94ada2 transparent}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 "Segoe UI","Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}
+::selection{background:#bfe0d4}
+button,textarea,input{font:inherit;color:inherit;caret-color:var(--jade)}
+button{background:transparent;border:0;border-radius:4px;font-size:15px;color:var(--jade);padding:6px 12px;cursor:pointer}
+button:hover, .choice:hover{background:var(--wash)}
+button:disabled{opacity:.5;cursor:default}
+button.main{color:white;background:var(--jade);padding-inline:20px}
+button.main:hover{background:#004b42}
+:focus-visible{outline:2px solid var(--jade);outline-offset:3px}
+[hidden]{display:none!important}
+header,main{width:min(1150px,93%);margin:auto}
+header,.line{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header{padding:14px 0;border-bottom:1px solid var(--ink)}
+header strong{font:600 18px var(--book)}
+header span{margin-right:auto;margin-left:10px;color:var(--muted);font-size:14px}
+main{display:grid;grid-template-columns:216px minmax(0,1fr);gap:clamp(36px,5vw,78px);padding:40px 0 70px}
+h1,h2,p,blockquote,figure{margin:0}
+h1{font:normal clamp(23px,2.3vw,30px)/1.5 var(--book);text-wrap:balance}
+h2{font-size:16px;font-weight:500}
+p,blockquote{white-space:pre-wrap;overflow-wrap:anywhere}
+p{margin-block:8px 12px}
+nav h2{padding:6px 9px 12px}
+#dates{border-top:1px solid var(--line);padding-top:8px}
+#dates button{position:relative;display:grid;width:100%;grid-template-columns:50px 1fr;gap:0 8px;align-items:baseline;padding:10px 9px;text-align:left;color:var(--ink)}
+#dates button[aria-current]{color:var(--jade);background:var(--wash)}
+#dates button.paired span{text-decoration:underline solid var(--jade) 1px;text-underline-offset:6px}
+#dates button.branch span{padding-left:16px}
+#dates button.branch:before{content:"";position:absolute;top:-7px;bottom:50%;left:67px;width:10px;border:solid #93a99d;border-width:0 0 1px 1px}
+#dates button:nth-child(3):after{content:"";position:absolute;top:50%;bottom:0;left:67px;border-left:1px solid #93a99d}
+time,small,.muted,summary,label{font-size:14px;color:var(--muted)}
+nav .filter{border-top:1px solid var(--line);margin:12px 0 0;padding:15px 8px}
+label{display:flex;gap:8px;align-items:center;cursor:pointer}
+input{width:16px;height:16px;margin:0}
+#sheet{min-width:0}
+#lead{margin:12px 0 26px;max-width:42em;text-wrap:pretty}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-block:1px solid var(--line);padding:22px 0;gap:0}
+.cols.single{display:block}
+article{min-width:0}
+.cols:not(.single) article:first-child{padding-right:clamp(16px,2.1vw,32px)}
+article+article{border-left:1px solid var(--line);padding-left:clamp(16px,2.1vw,32px)}
+article h2{font-size:18px}
+article .line{margin-bottom:10px}
+article .task{font-size:15px;color:var(--muted);line-height:1.85}
+blockquote{font:19px/1.95 var(--book);margin:13px 0}
+ins{text-decoration-color:var(--jade);text-underline-offset:5px;text-decoration-thickness:1px}
+figure{margin:18px 0 20px;font-size:14px}
+figure div{display:flex;justify-content:space-between;gap:6px}
+figure i{display:block;position:relative;margin:8px 23px;height:1px;background:#95a89e}
+figure i:before,figure i:after,figure b{position:absolute;top:-4px;width:9px;height:9px;background:var(--jade);border-radius:50%}
+figure i:before{content:"";left:-4px}figure i:after{content:"";right:-4px}
+figure b{left:50%;border-radius:0;width:1px;height:17px;top:-8px;background:var(--rust)}
+figure time{font-size:15px;color:var(--ink)}
+#dates button.later span{color:var(--muted)}
+#dates button.later{opacity:.85}
+#dates button[aria-current]{font-weight:500}
+#dates button.later:after,#dates button.later:before{display:none}
+.branch.later span{padding:0!important}
+
+@media(min-width:991px){.cols.dual article.withChart{display:grid;grid-template-rows:subgrid;grid-row:span 5}.withChart blockquote{align-self:start}}
+details{margin-top:10px}
+summary{cursor:pointer;color:var(--jade);width:fit-content;padding:5px 0}
+details p{font-size:15px}
+.actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0}
+.actions button:first-child{margin-left:-10px}
+#note{border-top:1px solid var(--line);margin-top:24px;padding-top:18px}
+#note h2{color:var(--rust)}
+#note button{padding:3px 0;text-decoration:underline;text-underline-offset:4px}
+#note p{margin:5px 0;line-height:1.8}
+#compare{border-top:1px solid var(--line);margin-block:10px;padding:14px 0}
+#compare button[aria-pressed=true]{text-decoration:underline 2px;text-underline-offset:6px}
+#support{max-width:620px;margin:12px 0}
+#support label{padding-block:7px;font-size:15px;color:var(--ink)}
+#support button{margin-top:8px}
+#dates em{color:var(--rust);font-style:normal;font-size:13px;grid-column:2}
+#visits{color:var(--rust);font-size:14px}
+@media(max-width:990px){
+ main{grid-template-columns:190px minmax(0,1fr);gap:28px}
+ .cols{display:block;padding:15px 0}
+ .cols:not(.single) article:first-child{padding:0}
+ article+article{border-left:none;padding:18px 0 0;margin-top:21px;border-top:1px solid var(--line)}
+}
+@media(max-width:740px){
+ main{display:block;padding-top:12px}nav{margin-bottom:22px}
+ nav h2{display:none}
+ #dates{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;border:none;padding:3px 0 10px}
+ #dates button{display:block;text-align:center;white-space:nowrap;padding:5px 0;font-size:14px}
+ #dates time,#dates em{display:block}
+ #dates button.branch:before,#dates button:nth-child(3):after{display:none}
+ #dates button.branch span{padding:0}
+ nav .filter{margin-top:0;padding:10px 0 0}
+ header{padding:10px 0}header span{margin-left:0}header strong{font-size:16px}
+ header button{font-size:14px;padding:5px}
+ blockquote{font-size:18px}
+ #lead{margin-bottom:17px}
+}
+</style>
+<header><strong>学习档案</strong><span>合成样卷</span><button id="download">导出当前对照</button></header>
+<main>
+<nav aria-label="十月记录">
+<h2>十月</h2>
+<div id="dates"></div>
+<div class="filter"><label><input type="checkbox" id="past">只看当时的材料</label></div>
+</nav>
+<section id="sheet">
+<h1 id="title"></h1>
+<p id="lead"></p>
+<div id="papers"></div>
+<div id="tools" class="actions"></div>
+<div id="compare" hidden></div>
+<form id="support" hidden>
+<h2>仓库题动笔前，看过什么？</h2>
+<label><input type="radio" name="hint" value="none">自己作答</label>
+<label><input type="radio" name="hint" value="word">同伴解释了「入账」这个词</label>
+<label><input type="radio" name="hint" value="cue">同伴提醒我查一查晚到的记录</label>
+<label><input type="radio" name="hint" value="full">我看过这道题的完整解法</label>
+<button class="main">保存补记</button>
+</form>
+<div id="visits"></div>
+<div id="note"></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const handoff='两只墙钟相差一分钟。写一条交班约定，让每通来电恰好登记一次。挑一通容易出错的电话走一遍。'
+const original='登记看总机的接通记录。十点以前早班记，十点起午班记。两只墙钟一快一慢，也照这个办法。'
+const advice='早班按自己的钟已离岗，午班还没上岗。早班等总机确认十点前的接通记录已齐，再查未登记的来电。'
+const cases=[
+ {day:'1 日',name:'图书馆',title:'还书箱',kind:'新题首答 · 自己作答',task:'按投书时间算归还日。闭馆时只清点已上传的记录，第二天只查新投的书。这样会漏掉书吗？',
+ ticks:['17:58','18:00','18:02'],marks:['投书','闭馆','上传'],
+ text:'不会。<ins>按投书时间</ins>算，这本书就归今天。',why:'找到了归属日期。关账时能不能读到这条记录，回答里还没提到。'},
+ {day:'3 日',name:'交班首稿',title:'交班约定',kind:'首稿',task:handoff,text:original},
+ {day:'4 日',name:'教师改判',title:'交班约定',kind:'复核',task:handoff,text:original},
+ {day:'5 日',name:'看例补写',title:'交班约定',kind:'19:20 · 看例后补写',task:handoff,
+ text:'总机 09:59:50 接通，早班墙钟已经到 10:00:20。早班得等十点前的记录到齐，查完再走。<ins>同一秒的两通来电要按来电编号分开核对。</ins>',
+ help:'同伴问「如果早班提前离岗，最后一通谁来查？」随后展开了 09:59:50 的试例和回查做法。\n'+advice,
+ why:'回查办法在示例里已经出现。用来电编号区分同秒来电，是这份补写里多出来的一步。'},
+ {day:'5 日',name:'闭卷复述',title:'合上讲义复述',kind:'19:30 · 闭卷复述',task:'刚才那一通为什么会漏记？怎样补上？',
+ text:'早班按墙钟已经走了。等十点前的记录到齐，再回查一遍。',why:'这次能复述回查的理由。刚读过同一例子。'},
+ {day:'12 日',name:'交班重写',title:'交班约定',kind:'隔周重做',task:handoff,
+ text:'用总机时间。十点整归午班。早班如果提前走，最后几通会落下。<ins>早班要等记录齐了再交接。</ins>',why:'没有翻看范例，仍写出了回查条件。这次也没有用一通具体来电走完整个过程。'},
+ {day:'19 日',name:'仓库',title:'仓库截单',kind:'新题首答',task:'按扫码时间分批。截单时只清点已入账的包裹，下一批只查新扫码的包裹。这样会漏掉包裹吗？',
+ ticks:['15:57','16:00','16:03'],marks:['扫码','截单','入账'],
+ text:'会。它归上一批，可<ins>截单时还看不到它</ins>。得等那一批的记录收齐，再查一遍。',why:'把“属于哪一批”和“什么时候查得到”分开，还提出了回查办法。'},
+ {day:'26 日',name:'气象站',title:'雨量采样',kind:'新题首答 · 自己作答',task:'按采样时间出日报。存储已满，仪器丢弃了这一条，原始读数没有备份。怎么补回原读数？',
+ text:'多等十分钟再查一次，读数就能补回来。',why:'这次连原始记录都没留下。延迟入账时有用的等待办法，在这里失效。'}
+]
+const hints={none:'自己作答',word:'同伴解释了「入账」的意思',cue:'同伴提示检查晚到的记录',full:'作答前看过本题完整解法'}
+const preset=[null,null,null,null,3,4,0,6]
+const key='qtfl-13-folio'
+const s=JSON.parse(sessionStorage.getItem(key))||{index:6,pair:0,past:false,changes:[]}
+const button=(action,label)=>'<button type="button" data-action="'+action+'">'+label+'</button>'
+const currentHint=()=>s.past?'none':s.changes.at(-1)||'none'
+const stamp=i=>'10 月 '+cases[i].day
+const isRevision=i=>i===1||i===2
+function changeLabel(i){
+ if(i===6)return currentHint()==='none'?'新题首答 · 自己作答':hints[currentHint()]
+ return cases[i].kind
+}
+function chart(d){
+ if(!d.ticks)return ''
+ return '<figure role="img" aria-label="'+d.marks.map((m,i)=>m+' '+d.ticks[i]).join('，')+'"><div aria-hidden="true">'+
+  d.marks.map(v=>'<span>'+v+'</span>').join('')+'</div><i aria-hidden="true"><b></b></i><div aria-hidden="true">'+
+  d.ticks.map(v=>'<time>'+v+'</time>').join('')+'</div></figure>'
+}
+function review(){
+ const old='<p>初评认为两班没有统一的计时依据，要求先校钟。首稿另缺一通来电的推演。</p>'
+ if(s.past&&s.index===1)return '<h2>初评</h2>'+old
+ return '<h2>4 日复核</h2><p>首句已指定总机。撤销校钟要求，保留缺例意见。</p><details><summary>查看原判</summary>'+old+'</details>'
+}
+function paper(i){
+ const d=cases[i]
+ return '<article class="'+(d.ticks?'withChart':'')+'"><div class="line"><h2>'+d.title+'</h2><time>'+stamp(i===2?1:i)+'</time></div>'+
+  (s.pair!==null&&changeLabel(s.index)===changeLabel(s.pair)?'':'<div class="muted">'+(isRevision(i)?'首稿':changeLabel(i))+'</div>')+
+  (d.ticks?'<p class="task">'+d.task+'</p>'+chart(d):'')+
+  '<blockquote>'+d.text+'</blockquote>'+
+  (isRevision(i)?review():'')+
+  (d.help?'<details><summary>当时看过的提示与例子</summary><p>'+d.help+'</p></details>':'')+
+  (!d.ticks?'<details><summary>看当时的题目</summary><p>'+d.task+'</p></details>':'')+
+  '</article>'
+}
+function solo(i){
+ if(i===1)return s.past?['交班首稿','作者写下的第一句话，能回答老师的质疑吗？']:['交班首稿','同一份文字，计时依据后来得到了认可。']
+ if(i===2)return ['改的是评语','复核沿用前一天的首稿。作者没有再交一份答案。']
+ return [
+  ['投书就算还上了吗？',cases[0].why],null,null,
+  ['补写里多了哪一步？',cases[3].why],
+  ['刚合上讲义',cases[4].why],
+  ['隔了一周，还能写出什么？',cases[5].why],
+  ['晚到的那笔账',warehouse()],
+  ['等一等，总能查到吗？',cases[7].why]
+ ][i]
+}
+function warehouse(){
+ return {none:'这次主动检查了截单时记录是否已经可见，并提出回查。',word:'同伴解释了一个词。检查记录是否到齐的办法由作者写出。',cue:'同伴指出了晚到的记录。作者接着提出了回查办法。',full:'先读了这道题的完整解法，随后写出了漏单原因和补救办法。'}[currentHint()]
+}
+function story(){
+ const i=s.index,j=s.pair
+ if(j===null)return solo(i)
+ const ids=[j,i].sort((a,b)=>a-b).join('-')
+ if(ids==='0-6')return ['分清归属，还会漏记吗？',{
+  none:'月初只看归还日期。十八天后，还查了截单时能否看到这笔记录。',
+  word:'同伴解释了「入账」。和月初相比，作者自己多查了一步，截单时有没有这笔记录。',
+  cue:'晚到的记录是同伴先提醒的。作者据此找到了漏单原因，还提出回查办法。',
+  full:'仓库题作答前看过完整解法。要看能否自己发现漏单，得换一份没见过的材料。'
+ }[currentHint()]]
+ if(ids==='3-4')return ['例子收起十分钟后','刚才补进稿子的回查办法，合上讲义仍能讲出来。两次用的是同一通电话。']
+ if(ids==='4-5')return ['一周后再写交班稿','没翻讲义，仍提到了离岗前回查。这次没有举出一通具体来电。']
+ if(ids==='6-7')return ['晚到和丢失，差在哪里？','仓库的记录来得晚，气象站却没把读数存下来。同样是等，第二次等不到原记录。']
+ if(ids==='1-3'||ids==='2-3')return ['首稿和补写','老师改了计时评语。后来作者看过例子，补上了一通来电，还写出了同秒来电如何区分。']
+ return ['两份原作',solo(i)[1]]
+}
+function note(){
+ const i=s.index
+ if(i===6||s.pair===6){
+  if(i===7||s.pair===7)return button('jump6','对照月初的还书记录')
+  if(!s.past)return '<h2>气象站的记录</h2><p>换成雨量读数，再等十分钟有用吗？</p>'+button('jump7','对照这次回答')
+ }
+ if(!s.past&&i===4&&s.pair!==5)return button('jump5','看一周后的重写')
+ if(!s.past&&i===5&&s.pair!==6)return button('jump6','看换题后的首答')
+ if(!s.past&&isRevision(i)&&s.pair!==3)return button('jump3','去看补写')
+ return ''
+}
+function compareOptions(){
+ return button('pairX','单看本次')+cases.map((c,i)=>{
+  if(i===s.index||i===2||isRevision(s.index)&&i===1||s.past&&i>s.index)return ''
+  return button('pair'+i,c.day+' '+c.name)
+ }).join('')
+}
+function render(){
+ const i=s.index
+ $('past').checked=s.past
+ $('dates').innerHTML=cases.map((c,k)=>
+  '<button data-action="jump'+k+'" class="'+(k===s.pair?'paired ':'')+(s.past&&k>i?'later ':'')+([2,3].includes(k)?'branch':'')+'" '+
+  (i===k?'aria-current="true"':'')+'><time>'+c.day+'</time><span>'+(s.past&&k>i?['','首稿','评阅','19:20','19:30','交班','仓库','气象站'][k]:c.name)+'</span>'+
+  (k===6&&currentHint()!=='none'?'<em>有补记</em>':'')+'</button>').join('')
+ const [title,lead]=story()
+ $('title').textContent=title
+ $('lead').textContent=(s.pair!==null&&changeLabel(s.index)===changeLabel(s.pair)?'两次都是新题，独立首答。':'')+lead
+ const pair=s.pair===null?[i]:[i,s.pair].sort((x,y)=>x-y)
+ $('papers').className=pair.length===2?(pair.every(j=>cases[j].ticks)?'cols dual':'cols'):'cols single'
+ $('papers').innerHTML=pair.map(paper).join('')
+ const showHint=pair.includes(6)&&!s.past
+ $('tools').innerHTML=button('choose',pair.length===2?'换一份对照':'选一份对照')+(showHint?button('edit','补记帮助'):'')
+ $('compare').hidden=true
+ $('compare').innerHTML=compareOptions()
+ $('support').hidden=true
+ $('visits').innerHTML=showHint&&s.changes.length?'<details><summary>28 日补记经过</summary>'+
+ s.changes.map(h=>'<p>'+hints[h]+'</p>').join('')+'</details>':''
+ $('note').innerHTML=note()
+ $('note').hidden=!$('note').innerHTML
+ sessionStorage.setItem(key,JSON.stringify(s))
+
+}
+function jump(i){
+ s.index=i;s.pair=preset[i];render()
+}
+document.addEventListener('click',e=>{
+ const v=e.target.closest('button')?.dataset.action
+ if(!v)return
+ if(v==='choose'){
+  $('support').hidden=true
+  $('compare').hidden=!$('compare').hidden
+  for(const b of $('compare').children)b.setAttribute('aria-pressed',b.dataset.action==='pair'+(s.pair??'X'))
+  return
+ }
+ if(v==='edit'){
+  $('compare').hidden=true
+  $('support').hidden=!$('support').hidden
+  $('support').elements.hint.value=currentHint()
+  if(!$('support').hidden)$('support').scrollIntoView({block:'nearest'})
+  return
+ }
+ if(v.startsWith('jump'))jump(Number(v.slice(4)))
+ if(v.startsWith('pair')){
+  s.pair=v==='pairX'?null:Number(v.slice(4));render()
+ }
+ $('dates').querySelector('[aria-current]').focus({preventScroll:true})
+ if($('sheet').getBoundingClientRect().top<0)$('sheet').scrollIntoView({block:'start'})
+})
+$('past').onchange=e=>{
+ s.past=e.target.checked
+ if(s.past&&s.pair>s.index)s.pair=preset[s.index]
+ render()
+}
+$('support').onsubmit=e=>{
+ e.preventDefault()
+ const hint=e.target.elements.hint.value
+ if(hint!==currentHint())s.changes.push(hint)
+ render()
+ $('tools').querySelector('[data-action=edit]').focus()
+}
+$('download').onclick=()=>{
+ const lines=['十月学习档案（合成节选）',s.past?'截至'+stamp(s.index)+([3,4].includes(s.index)?(s.index===3?' 19:20':' 19:30'):''):'截至 10 月 28 日',$('title').textContent,$('lead').textContent]
+ for(const i of (s.pair===null?[s.index]:[s.index,s.pair].sort((a,b)=>a-b))){
+   const d=cases[i]
+   lines.push(stamp(i===2?1:i)+'　'+d.title+'　'+(isRevision(i)?'首稿':changeLabel(i)),d.task)
+   if(d.ticks)lines.push(d.marks.map((m,j)=>m+' '+d.ticks[j]).join('，'))
+   if(d.help)lines.push('作答前所见',d.help)
+   lines.push(d.text.replace(/<\/?ins>/g,''))
+   if(isRevision(i)){
+     lines.push('初评要求校钟，另缺实例。')
+     if(!(s.past&&s.index===1))lines.push('4 日复核撤销校钟要求，保留缺例。')
+   }
+ }
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([lines.join('\n\n')],{type:'text/plain;charset=utf-8'}))
+ a.download='十月档案节选.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+render()
+</script>
+</html>
