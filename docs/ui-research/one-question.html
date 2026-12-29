@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>晚班交接 · 一次追问</title>
+<style>
+:root{--ink:#20302e;--muted:#536762;--jade:#00665a;--rule:#ccd6cf;--paper:#fffefa;--serif:Georgia,"Source Han Serif SC","Songti SC",SimSun,serif;accent-color:var(--jade)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 "Segoe UI","Microsoft YaHei UI",sans-serif}
+main{max-width:860px;width:90%;margin:0 auto;padding-bottom:55px}
+header,nav,.line,.modes,footer{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+header{padding:12px 0;border-bottom:1px solid var(--ink);justify-content:space-between}
+nav{margin-left:-9px}
+button,textarea{font:inherit;color:inherit}
+button{padding:6px 9px;background:transparent;cursor:pointer;border:0;border-radius:4px;color:var(--jade);font-size:15px}
+button:hover{background:#e8f2ed}
+button[aria-pressed=true]{text-decoration:underline 2px var(--jade);text-underline-offset:7px;color:var(--ink)}
+:focus-visible{outline:2px solid var(--jade);outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+#other{margin-right:-9px}
+h1{font:normal clamp(24px,3vw,31px)/1.5 var(--serif);margin:clamp(22px,5vh,46px) 0 10px;letter-spacing:.03em}
+p,blockquote{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+#facts{font-size:17px}
+figure{margin:22px 0 32px;border-block:1px solid var(--rule);display:grid;grid-template-columns:145px 1fr;gap:4px 18px;padding:17px 0;align-items:baseline}
+figcaption,footer label,summary{color:var(--muted);font-size:14px}
+time{margin-right:12px;font-variant-numeric:tabular-nums}
+blockquote{font:18px/1.8 var(--serif)}
+.line{justify-content:space-between;min-height:38px}
+#ask{margin-right:-9px}
+textarea{width:100%;border:0;border-bottom:1px solid var(--rule);display:block;resize:vertical;padding:5px 0;line-height:1.8;background:transparent;caret-color:var(--jade);font-size:17px}
+textarea:focus{outline:none;border-color:var(--jade);box-shadow:0 1px var(--jade)}
+#space{min-height:108px;padding-top:8px}
+.modes{gap:0 4px;margin-left:-9px}
+#reply{border-left:2px solid var(--jade);padding:1px 0 1px 14px;font-size:15px;margin-top:7px}
+#grounds{margin-top:8px}
+footer{margin:18px 0;justify-content:flex-end;gap:12px}
+footer label{display:flex;align-items:center;gap:5px;margin-right:auto}
+#keep{background:var(--jade);color:white;padding-inline:21px}
+#keep:hover{background:#004b42}
+#log{margin-top:10px}
+summary{width:fit-content;color:var(--jade);cursor:pointer;padding-block:4px}
+#log article{padding:12px 0;border-top:1px solid var(--rule)}
+#log p{margin-top:6px}
+#log small{color:var(--muted);font-size:14px}
+@media(max-width:610px){
+ figure{grid-template-columns:1fr;margin:18px 0}
+ nav{gap:1px}button{font-size:14px;padding-inline:6px}
+ #space{min-height:140px}
+ header{gap:2px}
+ #other{margin-left:auto}
+ footer{gap:8px}
+}
+</style>
+<main>
+<header>
+  <nav aria-label="维修交接单">
+    <button data-page="0">自己写</button>
+    <button data-page="1">例稿一</button>
+    <button data-page="2">例稿二</button>
+    <button data-page="3">例稿三</button>
+  </nav>
+  <button id="other">换件事试试</button>
+</header>
+<h1 id="name"></h1>
+<p id="facts"></p>
+<figure>
+  <figcaption><time id="clock"></time>录音摘录</figcaption>
+  <blockquote id="audio"></blockquote>
+</figure>
+<div class="line">
+  <label for="line">给晚班的第一句话</label>
+  <button id="ask" aria-controls="guidance" aria-expanded="false">问助教</button>
+</div>
+<textarea id="line" rows="2"></textarea>
+<div id="space">
+  <div id="guidance" hidden>
+    <div class="modes">
+      <button data-kind="ask">问我一句</button>
+      <button data-kind="challenge">举个反例</button>
+      <button data-kind="tell">直接讲</button>
+    </div>
+    <p role="status" id="reply" hidden></p>
+  </div>
+</div>
+<label for="grounds">我的理由</label>
+<textarea id="grounds" rows="3"></textarea>
+<footer>
+  <label id="once"><input type="checkbox" id="invite">留稿时请助教看首句</label>
+  <button id="keep">留稿</button>
+</footer>
+<details id="log" hidden><summary>翻看原稿与追问</summary><div id="entries"></div></details>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const west={
+  name:'西楼的报修电话',clock:'19:16',
+  facts:'今晚的派工清单上找不到这件报修。交班时，你让晚班先做什么？',
+  audio:'“我是西楼值班室的。三楼茶水间的水龙头关不严，麻烦派人来看看。回电打 315。”'
+}
+const next={
+  name:'北楼的门锁',clock:'20:03',
+  facts:'派工单上写着「已派」，接单人一栏空着。晚班接手后先做什么？',
+  audio:'“北楼四层有一间教室的锁坏了，钥匙拔不出来。我在门外等，回电打 602。”'
+}
+const examples=[
+  {line:'',ask:'这一步做完，你想弄清哪件事？',
+   challenge:'假设两位值班员拿到的清单不同，你的办法还能用吗？',
+   tell:'一种做法是先按来电时间和分机查受理台账，再决定要不要补单。'},
+  {line:'回电问清报修地点。',
+   ask:'对方怎样回答，才会改变你接下来的安排？',
+   challenge:'假设西楼三层有两间茶水间。回电时，问到哪一步才够？',
+   tell:'录音说到了楼层和房间用途。若同层有两间茶水间，可以回电确认具体是哪间。'},
+  {line:'没见到回执，直接补开一张单。',
+   ask:'从没见到回执到补开一张，中间还要确认什么？',
+   challenge:'假设前台已经建单，晚班拿到的是打印得较早的清单。再开一张会怎样？',
+   tell:'先查受理台账。清单缺项仍可能有工单，直接补开可能重复。'},
+  {line:'核对工单后，若今晚要进楼维修，回电确认谁能开门。',
+   ask:'进楼的条件和回电的目的都写清了。',
+   challenge:'假设门卫已把钥匙交给维修员。原来的哪一步可以省去？',
+   tell:'录音没有交代进楼安排。保留「若今晚要进楼」这个条件，能防止把夜间维修当成定局。'},
+  {line:''}
+]
+const key='qtfl-one-question16'
+const state=JSON.parse(sessionStorage.getItem(key))||{
+ page:0, drafts:examples.map(({line})=>({line,grounds:'',entries:[]}))
+}
+const draft=()=>state.drafts[state.page]
+const save=()=>sessionStorage.setItem(key,JSON.stringify(state))
+const tabs=document.querySelectorAll('[data-page]')
+const modes=document.querySelectorAll('[data-kind]')
+const line=$('line'), grounds=$('grounds')
+let caret=0
+function fold(){
+ $('guidance').hidden=true
+ $('ask').setAttribute('aria-expanded','false')
+ $('ask').textContent=line.value.trim()?'问这句':'问助教'
+ $('reply').textContent=''
+ $('reply').hidden=true
+ for(const button of modes)button.setAttribute('aria-pressed','false')
+}
+function resume(){
+ fold()
+ line.focus({preventScroll:true})
+ line.setSelectionRange(caret,caret)
+ line.scrollIntoView({block:'nearest'})
+}
+function refresh(){
+ const d=draft()
+ const last=d.entries.findLast(entry=>entry.kind==='keep')
+ const unchanged=last&&last.line===d.line&&last.grounds===d.grounds
+ $('keep').disabled=!d.line.trim()||!!unchanged
+ $('keep').textContent=unchanged?'已留稿':'留稿'
+ if(unchanged)$('invite').checked=false
+ $('invite').disabled=!!unchanged
+ $('log').hidden=!d.entries.length
+}
+function historyView(){
+ const d=draft()
+ $('entries').replaceChildren()
+ for(const [i,entry] of d.entries.entries()){
+   const el=document.createElement('article')
+   function add(tag,value){
+     const part=document.createElement(tag)
+     part.textContent=value
+     el.append(part)
+   }
+   add('small',entry.label)
+   const prior=d.entries[i-1]
+   if(entry.line!==prior?.line)add('p',entry.line||'尚未动笔')
+   if(entry.grounds!==prior?.grounds&&(entry.grounds||prior?.grounds))add('p',entry.grounds||'已删去理由')
+   if(entry.response)add('p',entry.response)
+   $('entries').append(el)
+ }
+}
+function enter(page){
+ if(page===4&&state.page!==4)state.previous=state.page
+ state.page=page
+ const fresh=page===4
+ const source=fresh?next:west
+ for(const id of ['name','clock','facts','audio'])$(id).textContent=source[id]
+ for(const tab of tabs)tab.setAttribute('aria-pressed',String(Number(tab.dataset.page)===page))
+ $('other').setAttribute('aria-pressed',String(fresh))
+ $('other').textContent=fresh?'回到西楼':'换件事试试'
+ $('ask').hidden=$('space').hidden=$('once').hidden=fresh
+ $('invite').checked=false
+ $('log').open=false
+ $('log').querySelector('summary').textContent=fresh?'翻看留稿':'翻看原稿与追问'
+ $('entries').replaceChildren()
+ line.value=draft().line
+ grounds.value=draft().grounds
+ caret=line.value.length
+ fold()
+ refresh()
+ save()
+}
+function respond(button){
+ if(state.page===4)return
+ const d=draft(),kind=button.dataset.kind
+ const example=examples[state.page]
+ const response=(d.line===example.line?example:examples[0])[kind]
+ $('guidance').hidden=false
+ $('ask').setAttribute('aria-expanded','true')
+ $('ask').textContent='收起'
+ for(const b of modes)b.setAttribute('aria-pressed',String(b===button))
+ $('reply').hidden=false
+ $('reply').textContent=response
+ const last=d.entries.at(-1)
+ if(last?.line!==d.line||last.kind!==kind||last.grounds!==d.grounds){
+   d.entries.push({line:d.line,grounds:d.grounds,kind,label:button.textContent,response})
+   save()
+ }
+ $('invite').checked=false
+ refresh()
+ if($('log').open)historyView()
+ $('guidance').scrollIntoView({block:'nearest'})
+}
+for(const tab of tabs)tab.onclick=()=>enter(Number(tab.dataset.page))
+$('other').onclick=()=>enter(state.page===4?state.previous:4)
+line.onblur=()=>{caret=line.selectionDirection==='backward'?line.selectionStart:line.selectionEnd}
+for(const field of [line,grounds]){
+ field.oninput=()=>{
+   draft()[field.id]=field.value
+   if(field===line){
+     fold()
+     caret=line.selectionStart
+   }
+   $('log').open=false
+   refresh()
+   save()
+ }
+}
+$('ask').onclick=()=>{
+ if(!$('guidance').hidden){resume();return}
+ $('guidance').hidden=false
+ $('ask').textContent='收起'
+ $('ask').setAttribute('aria-expanded','true')
+ modes[0].focus({preventScroll:true})
+}
+for(const button of modes)button.onclick=()=>respond(button)
+$('log').ontoggle=()=>{if($('log').open)historyView()}
+$('keep').onclick=()=>{
+ const d=draft()
+ const invited=$('invite').checked
+ $('invite').checked=false
+ d.entries.push({line:d.line,grounds:d.grounds,kind:'keep',label:'留稿'})
+ save()
+ refresh()
+ if(invited)respond(modes[0])
+ else fold()
+ if($('log').open)historyView()
+}
+document.addEventListener('keydown',event=>{
+ if(event.isComposing||event.key!=='Escape')return
+ if(!$('guidance').hidden){
+   if(document.activeElement===grounds)fold()
+   else resume()
+ }
+ else if($('log').open)$('log').open=false
+})
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden)return
+ fold()
+ $('log').open=false
+ $('invite').checked=false
+})
+enter(state.page)
+</script>
+</html>

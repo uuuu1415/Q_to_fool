@@ -88,6 +88,8 @@
 
 [第十五轮 · 完整学习会话、专注与思考连续性](ui-research/convergence-15.md)　[维修交接单](ui-research/next-evening.html#repair) · [中断与 18 图走查](ui-research/repair-session-cases.md)
 
+[第十六轮 · AI 助教、苏格拉底式追问与主动退场](ui-research/convergence-16.md)　[晚班交接](ui-research/one-question.html) · [三稿对照与 18 图走查](ui-research/one-question-cases.md)
+
 ## 最初的设想
 
 1. [知识图谱与自适应练习](knowledge-map.md) → [个人学习模型与训练引擎](learning-model.md)
