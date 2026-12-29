@@ -54,6 +54,16 @@ const refind=(()=>{
      if(revised(note)&&fields.some(f=>note.draft[f].trim()))append(note.draft,0)
      const src=note.source
      if(!src)return
+     if(src.passages){
+       for(const part of src.passages){
+         const identity=JSON.stringify([part.id,part.text])
+         if(sources.has(identity))continue
+         sources.add(identity)
+         docs.push({i,v:0,title:part.citation,tag:'教材',source:true,passage:part,
+           rows:[{field:'text',text:part.text},{field:'citation',text:part.citation}]})
+       }
+       return
+     }
      const rows=[['quote',src.by],['audio','录音'],['context','材料'],['line',src.from],['name','来源'],['clock','时间']]
      for(const [field,label] of rows){
        const identity=JSON.stringify([src.name,src.clock,label,field,src[field]])
@@ -130,6 +140,7 @@ const refind=(()=>{
    const extra=put(box,'details','')
    put(extra,'summary','换个场景看看')
    put(extra,'p',library.name+'　'+library.quote)
+   put(extra,'a','翻开《借阅台的一天》').href='reading-room.html?from=search'
    const why=put(extra,'details','')
    put(why,'summary','为什么放在一起？')
    put(why,'p',hit.i===1?'派出到接手，归还到上架，各隔着一步。缺了下一步的记录，事情可能还在途中。':
@@ -149,6 +160,14 @@ const refind=(()=>{
    reader.replaceChildren()
    const hit=hits[view.at]
    if(!hit)return
+   if(hit.passage){
+     heading(reader,'摘录','回到原页',()=>{
+       location.href='reading-room.html?from=search#'+encodeURIComponent(hit.passage.id)
+     })
+     marked(put(reader,'p',''),hit.passage.text,hit.words)
+     button(reader,'看笔记',()=>open(hit.i,0,{source:true}))
+     return
+   }
    const versions=notes[hit.i].versions
    const range=hit.words.find(w=>hit.text.includes(w))
    const start=range?hit.text.indexOf(range):0

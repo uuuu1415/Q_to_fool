@@ -94,6 +94,8 @@
 
 [第十八轮 · 知识检索、历史观点与再发现](ui-research/convergence-18.md)　[从旧话开始找](ui-research/margin-notes.html#find) · [查询样本与 18 图走查](ui-research/refind-notes-cases.md)
 
+[第十九轮 · 深度阅读与长材料理解](ui-research/convergence-19.md)　[两本书里的「归还」](ui-research/reading-room.html) · [试读任务与 18 图走查](ui-research/reading-room-cases.md)
+
 ## 最初的设想
 
 1. [知识图谱与自适应练习](knowledge-map.md) → [个人学习模型与训练引擎](learning-model.md)

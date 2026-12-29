@@ -187,6 +187,14 @@ function original(){
  const box=$('source'),s=n.source
  box.replaceChildren()
  if(!s)return
+ if(s.passages){
+   for(const part of s.passages){
+     const a=put(box,'a',part.citation)
+     a.href='reading-room.html#'+encodeURIComponent(part.id)
+     put(box,'blockquote',part.text)
+   }
+   return
+ }
  put(box,'small',s.by+'　'+s.name)
  put(box,'blockquote',s.quote)
  const more=put(box,'details','')
@@ -301,7 +309,8 @@ function render(){
  window.scrollTo(0,history.state?.y||0)
  const quote=history.state?.excerpt
  if(quote?.source){
-   $('source').querySelector('details').open=true
+   const more=$('source').querySelector('details')
+   if(more)more.open=true
    $('source').scrollIntoView({block:'nearest'})
  }else if(quote){
    const field=$(quote.field)
@@ -372,9 +381,13 @@ history.scrollRestoration='manual'
 if(location.hash==='#clip'){
  const item=JSON.parse(sessionStorage.getItem('qtfl-clip17'))
  if(item){
-   let i=notes.findIndex(note=>note.source?.anchor===item.anchor&&note.source.quote===item.quote)
+   const {thought, ...source}=item
+   let i=notes.findIndex(note=>note.source&&note.source.anchor===item.anchor&&note.source.quote===item.quote&&
+     (!item.passages||note.draft.claim===thought&&JSON.stringify(note.source.passages)===JSON.stringify(item.passages)))
    if(i<0){
-     i=notes.push(page(item))-1
+     const fresh=page(source)
+     if(item.passages)fresh.draft.claim=thought
+     i=notes.push(fresh)-1
      save()
    }
    sessionStorage.removeItem('qtfl-clip17')

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>阅览室的书</title>
+<style>
+:root{--ink:#20302e;--muted:#546661;--line:#cbd5cf;--green:#00675b;--wash:#e9f2ed;--paper:#fffefa;--serif:Georgia,"Source Han Serif SC","Songti SC",SimSun,serif;--size:19px}
+*{box-sizing:border-box;scrollbar-color:#b2c4bb transparent;scrollbar-width:thin}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 "Segoe UI","Microsoft YaHei UI",sans-serif;display:flex;flex-direction:column;height:100dvh}
+button,textarea{font:inherit;color:inherit}
+button,a,summary{cursor:pointer;color:var(--green);font-size:15px}
+button{background:none;border:0;border-radius:4px;padding:6px 10px}
+button:hover{background:var(--wash)}
+button:disabled{opacity:.48;cursor:default}
+button[aria-pressed=true],button[aria-current=page]{color:var(--ink);text-decoration:underline 2px var(--green);text-underline-offset:7px}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+::selection{background:#c3e5d8}
+header,.line,nav,#tabs,#terms,#paths,#quotes{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+header{padding:10px 2.4%;border-bottom:1px solid var(--line)}
+header a{margin:0 auto 0 4px;text-decoration:none}
+header a:hover{text-decoration:underline}
+#tabs{margin-right:auto}
+#font{display:flex;gap:1px;margin-right:10px}
+#font button{padding-inline:7px}
+#trace{padding:9px 3%;border-bottom:1px solid var(--line)}
+#terms{margin-bottom:6px}
+#paths button{font-size:14px}
+#shelves{flex:1;display:flex;min-height:0;max-width:1580px;width:100%;margin:0 auto}
+.book{min-width:0;flex:1;display:flex;flex-direction:column}
+.book+.book{border-left:1px solid var(--line)}
+.book>nav{max-width:790px;width:92%;margin:0 auto;padding:13px 0;border-bottom:1px solid var(--ink)}
+.book>nav span{margin-right:auto;letter-spacing:.04em}
+.book>nav button{font-variant-numeric:tabular-nums;padding:4px 9px}
+.paper{overflow-y:auto;min-height:0;scrollbar-gutter:stable both-edges;overscroll-behavior:contain}
+.chapters{width:85%;max-width:690px;margin:0 auto;padding:35px 0 54vh}
+section{position:relative;display:flow-root;scroll-margin-top:15px}
+h1,h2,p,figure{margin:0}
+h1{font:normal 1.56em/1.55 var(--serif);letter-spacing:.035em;margin-bottom:.65em}
+h2{font:600 1em/1.65 var(--serif);margin:.95em 0 .52em}
+.chapters{font-size:var(--size)}
+.chapters p{font:1em/1.98 var(--serif);text-align:justify;line-break:strict;margin-bottom:.79em}
+.chapters p:focus{outline:none}
+.folio{font:14px/1.5 Georgia,serif;position:absolute;right:calc(100% + 13px);top:.5em;color:var(--muted);user-select:none}
+.split{position:relative}
+.split::before{content:attr(data-page);font:13px/1 Georgia,serif;vertical-align:super;color:var(--green);margin-inline:3px;border-left:1px solid var(--green);padding-left:3px}
+.flag{position:absolute;top:0;left:calc(100% + 2px);padding:7px;display:grid;place-items:center;opacity:.4}
+.chapters p{position:relative}
+section:hover .flag,.flag:focus,.flag[aria-pressed=true]{opacity:1}
+.flag svg{width:15px;height:18px;stroke:var(--muted);fill:none;stroke-width:1.4}
+.flag[aria-pressed=true] svg{fill:var(--green);stroke:var(--green)}
+p.landed::after{content:"";position:absolute;left:-6px;inset-block:4px;width:2px;background:var(--green)}
+figure{font:15px/1.7 "Segoe UI","Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums;border-block:1px solid var(--line);padding:11px 0;margin:8px 0 24px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+figure small{display:block;font-size:14px;color:var(--muted)}
+#pad{border-top:1px solid var(--line);max-height:46dvh;overflow:auto;padding:12px max(5%,calc((100% - 780px)/2)) 22px}
+#pad .line{justify-content:space-between}
+#pad.solo{max-height:none;border:none;flex:1;padding-top:9vh}
+#pad.solo textarea{min-height:36vh}
+#pad label{font-size:17px}
+#pad small{color:var(--muted);font-size:14px}
+textarea{font-size:17px;line-height:1.9;width:100%;display:block;border:0;border-bottom:1px solid var(--line);background:transparent;resize:vertical;padding:8px 0;margin-bottom:12px}
+textarea:focus{outline:none;border-color:var(--green);box-shadow:0 1px var(--green)}
+#quotes button{font-size:14px;text-decoration:underline;text-underline-offset:4px}
+#quotes button:first-child{margin-left:-10px}
+#draft,#last{white-space:pre-wrap;overflow-wrap:anywhere}
+#tabs:not([hidden]){width:auto;flex:1 0 100%}
+#top:has(#tabs:not([hidden]))~#shelves nav span{display:none}
+#send:not(:disabled){background:var(--green);color:white;padding-inline:18px}
+#pad summary{margin-bottom:6px}
+#goBack{color:#8b481f}
+@media(max-width:960px){.book+.book{border:0}#tabs{width:100%}}
+@media(max-width:670px){
+ :root{--size:17px}
+ header{padding:6px 3%;gap:1px}
+ header button,header a{padding-inline:6px;font-size:14px}
+ #font{margin:0}
+ .chapters{width:calc(100% - 60px);padding-top:23px}
+ .book>nav{padding:6px 0}
+ .folio{right:calc(100% + 6px);font-size:12px}
+ .flag{padding:7px 4px}
+ #trace{max-height:26dvh;overflow:auto}
+ #terms,#paths{gap:0}
+ #paths button{padding:5px}
+ #pad{padding-block:7px}
+ h1{font-size:1.35em}
+}
+</style>
+<header id="top">
+  <a href="margin-notes.html#find" id="from">查找笔记</a>
+  <button id="goBack" hidden>回到刚才</button>
+  <div id="font"><button id="smaller" aria-label="缩小字号">A−</button><button id="larger" aria-label="放大字号">A+</button></div>
+  <button id="pair">两书对读</button>
+  <button id="follow">概念</button>
+  <button id="mark">摘记</button>
+  <button id="shut">合书写</button>
+  <div id="tabs" hidden></div>
+</header>
+<div id="trace" hidden>
+  <div id="terms"></div><div id="paths"></div>
+</div>
+<main id="shelves"></main>
+<div id="pad" hidden>
+  <div class="line"><label for="thought">我的理解</label><button id="reopen">翻回原文</button></div>
+  <div id="quotes"></div>
+  <textarea id="thought" rows="3"></textarea>
+  <details id="before" hidden><summary>第一次合书时的手稿</summary><p id="draft"></p></details>
+  <details id="recent" hidden><summary>上次合书时的手稿</summary><p id="last"></p></details>
+  <div class="line" id="file"><button id="send">整理成笔记</button></div>
+</div>
+<script src="reading-room.js"></script>
+</html>
