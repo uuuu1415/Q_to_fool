@@ -169,7 +169,22 @@ function historyView(){
    const prior=d.entries[i-1]
    if(entry.line!==prior?.line)add('p',entry.line||'尚未动笔')
    if(entry.grounds!==prior?.grounds&&(entry.grounds||prior?.grounds))add('p',entry.grounds||'已删去理由')
-   if(entry.response)add('p',entry.response)
+   if(entry.response){
+     add('p',entry.response)
+     el.id='reply-'+state.page+'-'+i
+     const clip=document.createElement('button')
+     clip.textContent='摘到笔记'
+     clip.onclick=()=>{
+       const example=examples[state.page]
+       sessionStorage.setItem('qtfl-clip17',JSON.stringify({
+         by:'助教',name:west.name,clock:west.clock,audio:west.audio,context:west.facts,
+         from:entry.line===example.line&&state.page?tabs[state.page].textContent:'手稿',
+         line:entry.line,quote:entry.response,anchor:el.id
+       }))
+       location.href='margin-notes.html#clip'
+     }
+     el.append(clip)
+   }
    $('entries').append(el)
  }
 }
@@ -264,6 +279,12 @@ document.addEventListener('visibilitychange',()=>{
  $('log').open=false
  $('invite').checked=false
 })
-enter(state.page)
+const anchor=location.hash.match(/^#reply-(\d+)-(\d+)$/)
+if(anchor&&state.drafts[anchor[1]]?.entries[anchor[2]]?.response){
+ enter(Number(anchor[1]))
+ $('log').open=true
+ historyView()
+ $(anchor[0].slice(1)).scrollIntoView({block:'center'})
+}else enter(state.page)
 </script>
 </html>

@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>交接笔记 · 个人笔记演练</title>
+<style>
+:root{--ink:#20302e;--soft:#526760;--rule:#cbd6d0;--jade:#00665a;--wash:#eaf3ee;--paper:#fffefa;--book:Georgia,"Songti SC",SimSun,serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.75 "Segoe UI","Microsoft YaHei UI",sans-serif}
+header,main,#index{width:min(92%,1050px);margin:auto}
+header,.row,nav,footer{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--ink);padding:14px 0}
+nav{margin-left:auto;gap:2px}
+button,input,textarea{color:inherit;font:inherit}
+button,a,summary{color:var(--jade);cursor:pointer;font-size:15px}
+button{background:transparent;border:0;border-radius:4px;padding:5px 10px;overflow-wrap:anywhere;text-align:left}
+button:hover,summary:hover{background:var(--wash)}
+a{text-decoration:underline;text-decoration-color:#9db9af;text-underline-offset:4px;overflow-wrap:anywhere}
+a:hover{color:var(--ink);text-decoration-color:var(--ink)}
+button[aria-pressed=true],button[aria-expanded=true]{color:var(--ink);text-decoration:underline 2px var(--jade);text-underline-offset:7px}
+button:disabled{cursor:default;color:var(--soft)}
+button:disabled:hover{background:none}
+:focus-visible{outline:2px solid var(--jade);outline-offset:3px}
+#contents{margin-left:-10px}
+#save:not(:disabled){background:var(--jade);color:white;padding-inline:17px}
+#save:not(:disabled):hover{background:#004c42}
+#save:disabled{margin-right:-10px}
+#index{padding:12px 0;border-bottom:1px solid var(--rule);display:flex;gap:4px 24px;flex-wrap:wrap}
+main{display:grid;grid-template-columns:minmax(220px,29%) minmax(0,1fr);gap:clamp(42px,7vw,98px);padding:clamp(34px,7vh,70px) 0 70px}
+aside,article{min-width:0}
+aside{padding-top:9px}
+small,label,h2{color:var(--soft);font-size:15px;font-weight:400;margin:0}
+p,blockquote{margin:0 0 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+blockquote{font:18px/1.95 var(--book);margin:14px 0;padding-left:16px;border-left:2px solid #89ac9f}
+summary{width:fit-content;padding-block:3px}
+details{font-size:15px}
+details p{margin:10px 0}
+aside section+section{margin-top:34px;border-top:1px solid var(--rule);padding-top:18px}
+#incoming div{margin-top:10px}
+#incoming a{display:block}
+input,textarea{border:0;padding:0;display:block;width:100%;background:transparent;caret-color:var(--jade);resize:vertical}
+#title{font:normal clamp(25px,2.5vw,32px)/1.5 var(--book);margin:0 0 28px;field-sizing:content;min-height:1.5em;resize:none;overflow-wrap:anywhere}
+textarea{line-height:1.95;font-size:17px;margin:6px 0 26px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+textarea:focus{outline:none;border-color:var(--jade);box-shadow:0 1px var(--jade)}
+textarea:read-only{resize:none;field-sizing:content;overflow-wrap:anywhere}
+#title:read-only{margin-bottom:34px}
+#related{justify-content:space-between}
+#related button{margin-right:-10px}
+#outgoing .row{margin:6px 0;gap:2px 10px}
+#outgoing a{font-size:16px}
+#outgoing .row button:last-child{margin-left:auto;color:var(--soft);margin-right:-10px}
+#options{margin-top:6px}
+#options button{display:block}
+footer{margin-top:24px}
+footer button{margin-left:-10px}
+footer small{font-size:14px}
+#title::placeholder{color:var(--soft)}
+#outgoing blockquote{font:inherit;margin:6px 0 3px}
+#outgoing a{max-width:100%}
+#source:empty{display:none}
+#previous p{margin-top:8px}
+@media(max-width:770px){
+ main{display:flex;flex-direction:column;gap:26px;padding-top:15px}
+ header,main,#index{width:min(90%,620px)}
+ aside{display:contents}
+ #source{order:0}
+ article{order:1}
+ #backlinks{order:2;margin:0}
+ #title{margin-bottom:22px}
+ header{gap:0 4px}
+ button{padding-inline:7px;font-size:14px}
+ nav{gap:0}
+ #versions{flex-wrap:nowrap;overflow-x:auto;max-width:100%}
+ #versions button{white-space:nowrap}
+ blockquote{margin:8px 0}
+}
+</style>
+<header>
+  <button id="contents" aria-controls="index" aria-expanded="false">篇目</button>
+  <button id="create">新建笔记</button>
+  <button id="return" hidden>返回</button>
+  <nav id="versions" aria-label="稿本"></nav>
+  <button id="save">保存新版</button>
+</header>
+<div id="index" hidden></div>
+<main>
+  <aside>
+    <section id="source"></section>
+    <section id="previous" hidden></section>
+    <section id="backlinks">
+      <h2 id="backTitle"></h2>
+      <div id="incoming"></div>
+    </section>
+  </aside>
+  <article>
+    <textarea id="title" rows="1" aria-label="标题" placeholder="标题"></textarea>
+    <label for="objection">我的异议</label>
+    <textarea id="objection" rows="3"></textarea>
+    <label for="claim">现在的判断</label>
+    <textarea id="claim" rows="4"></textarea>
+    <div class="row" id="related"><h2>引用</h2><button id="cite" aria-expanded="false">引用笔记</button></div>
+    <div id="options" hidden></div>
+    <div id="outgoing"></div>
+    <footer><button id="derive">另写一篇</button><small id="change" role="status"></small></footer>
+  </article>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const key='qtfl-notes17'
+const fields=['title','objection','claim']
+function page(source,versions=[]){
+ const latest=versions.at(-1)||{title:'',objection:'',claim:'',refs:[]}
+ return {source,versions,draft:structuredClone(latest)}
+}
+const notes=JSON.parse(sessionStorage.getItem(key))||[
+ page({
+   by:'助教',name:'西楼报修',clock:'19:16',
+   quote:'先查受理台账。清单缺项仍可能有工单，直接补开可能重复。',
+   audio:'“我是西楼值班室的。三楼茶水间的水龙头关不严，麻烦派人来看看。回电打 315。”',
+   context:'晚班派工清单缺了这件报修。',line:'没见到回执，直接补开一张单。',from:'例稿二'
+ },[
+  {title:'什么时候不用补单？',objection:'清单可能是早些时候打印的。',claim:'先查台账。只要查到同一个地方的工单，就不用补开。',refs:[]},
+  {title:'查到工单，就能停下来吗？',objection:'假如今天又漏水，按地点和分机查到的会不会是昨天的结案单？',
+   claim:'先核对工单对应的是哪一次报修。\n如果只有昨天的结案记录，还要查今天的来电有没有登记。',refs:[{id:1,v:1}]}
+ ]),
+ page({by:'派工单',name:'北楼门锁',clock:'20:03',quote:'已派　　接单人栏空白',
+       audio:'“北楼四层有一间教室的锁坏了，钥匙拔不出来。我在门外等，回电打 602。”'},
+  [{title:'派出去的单，谁接了？',objection:'查到一张单，也不知道维修员有没有接到。',claim:'查接单记录，再问清教室号。接单人空着，不能据此断定没人去。',refs:[{id:0,v:1}]}])
+]
+const save=()=>sessionStorage.setItem(key,JSON.stringify(notes))
+const current=(i,v)=>v?notes[i].versions[v-1]:notes[i].draft
+const title=d=>d.title.trim()||'未题名'
+const revised=n=>JSON.stringify(n.draft)!==JSON.stringify(n.versions.at(-1))
+const address=(i,v=0)=>'#'+i+'/'+v
+function put(parent,tag,text){
+ const node=document.createElement(tag)
+ node.textContent=text
+ parent.append(node)
+ return node
+}
+function button(parent,label,fn){
+ const b=put(parent,'button',label)
+ b.onclick=fn
+ return b
+}
+let id,v,n,d
+function go(i,version=0,excerpt){
+ if(i===id&&version===v){closeMenus();return}
+ history.replaceState({...history.state,y:scrollY,open:!!$('source').querySelector('details[open]')},'')
+ history.pushState({back:true,excerpt},'',address(i,version))
+ render()
+}
+function link(parent,i,version,excerpt){
+ const a=put(parent,'a',title(current(i,version))+' · 第 '+version+' 版')
+ a.href=address(i,version)
+ a.onclick=e=>{e.preventDefault();go(i,version,excerpt)}
+}
+function menu(control,box,opened){
+ $(control).setAttribute('aria-expanded',String(opened))
+ $(box).hidden=!opened
+}
+function closeMenus(){
+ menu('contents','index',false)
+ menu('cite','options',false)
+}
+function original(){
+ const box=$('source'),s=n.source
+ box.replaceChildren()
+ if(!s)return
+ put(box,'small',s.by+'　'+s.name)
+ put(box,'blockquote',s.quote)
+ const more=put(box,'details','')
+ more.open=!!history.state?.open
+ put(more,'summary','看原文')
+ put(more,'p',s.clock+'　录音摘录')
+ put(more,'p',s.audio)
+ if(s.context)put(more,'p',s.context)
+ if(s.line)put(more,'p',s.from+'　'+s.line)
+ if(s.anchor)put(more,'a','回到对话').href='one-question.html#'+s.anchor
+}
+function priorClaim(){
+ const box=$('previous')
+ const before=(v||n.versions.length)-1
+ const old=n.versions[before-1]
+ box.hidden=!old?.claim||old.claim===d.claim
+ box.replaceChildren()
+ if(box.hidden)return
+ const a=put(box,'a','我在第 '+before+' 版写过')
+ a.href=address(id,before)
+ a.onclick=e=>{e.preventDefault();go(id,before)}
+ put(box,'p',old.claim)
+}
+function referencedBy(){
+ const box=$('incoming')
+ box.replaceChildren()
+ const target=v||n.versions.length
+ if(target)notes.forEach((other,i)=>{
+   other.versions.forEach((edition,j)=>{
+     if(edition.refs.some(r=>r.id===id&&r.v===target))link(put(box,'div',''),i,j+1)
+   })
+ })
+ $('backlinks').hidden=!box.childElementCount
+ $('backTitle').textContent='引用第 '+target+' 版的笔记'
+}
+function controls(){
+ const changed=revised(n)
+ $('save').hidden=!!v
+ $('save').disabled=!changed||!d.title.trim()||!(d.claim.trim()||d.objection.trim()||d.refs.length||n.source)
+ $('save').textContent=changed?(n.versions.length?'保存新版':'保存首版'):'已保存'
+ $('derive').hidden=!v&&changed
+ $('change').textContent=v?'':changed?'草稿':''
+}
+function edited(){
+ save()
+ controls()
+}
+function references(){
+ const box=$('outgoing')
+ box.replaceChildren()
+ d.refs.forEach((ref,j)=>{
+   if(ref.field)put(box,'blockquote',current(ref.id,ref.v)[ref.field].slice(ref.start,ref.end))
+   const row=put(box,'div','')
+   row.className='row'
+   link(row,ref.id,ref.v,ref.field?ref:undefined)
+   const latest=notes[ref.id].versions.length
+   if(latest>ref.v){
+     button(row,'看第 '+latest+' 版',()=>go(ref.id,latest))
+     if(!v&&!ref.field)button(row,'改引第 '+latest+' 版',()=>{ref.v=latest;edited();references()})
+   }
+   if(!v)button(row,'移除',()=>{d.refs.splice(j,1);edited();references()})
+ })
+ $('options').replaceChildren()
+ notes.forEach((other,i)=>{
+   if(i===id||d.refs.some(r=>r.id===i))return
+   other.versions.forEach((edition,j)=>{
+     button($('options'),title(edition)+' · 第 '+(j+1)+' 版',()=>{
+       d.refs.push({id:i,v:j+1})
+       edited()
+       references()
+     })
+   })
+ })
+ menu('cite','options',false)
+ $('cite').hidden=!!v||!$('options').childElementCount
+ $('related').hidden=!d.refs.length&&$('cite').hidden
+ $('related').querySelector('h2').hidden=!d.refs.length
+ $('cite').textContent=d.refs.length?'再引一篇':'引用笔记'
+}
+function render(){
+ const pos=location.hash.slice(1).split('/').map(Number)
+ id=notes[pos[0]]?pos[0]:0
+ n=notes[id]
+ selected=null
+ $('derive').textContent='另写一篇'
+ v=n.versions[pos[1]-1]?pos[1]:0
+ d=current(id,v)
+ closeMenus()
+ $('return').hidden=!history.state?.back
+ $('versions').replaceChildren()
+ n.versions.forEach((_,i)=>{
+   const b=button($('versions'),'第 '+(i+1)+' 版',()=>go(id,i+1))
+   b.setAttribute('aria-pressed',String(v===i+1))
+ })
+ if(v)button($('versions'),'回到工作稿',()=>go(id))
+ document.querySelector('label[for=claim]').textContent=v?'当时的判断':'现在的判断'
+ for(const f of fields){
+   $(f).value=d[f]
+   $(f).readOnly=!!v
+   $(f).hidden=!!v&&!d[f]
+   if(f!=='title')document.querySelector('label[for='+f+']').hidden=$(f).hidden
+ }
+ original()
+ priorClaim()
+ referencedBy()
+ controls()
+ references()
+ window.scrollTo(0,history.state?.y||0)
+ const quote=history.state?.excerpt
+ if(quote){
+   const field=$(quote.field)
+   field.focus({preventScroll:true})
+   field.setSelectionRange(quote.start,quote.end)
+   field.scrollIntoView({block:'nearest'})
+ }else if(!v&&history.state?.cursor){
+   const {field,end}=history.state.cursor
+   $(field).focus({preventScroll:true})
+   $(field).setSelectionRange(end,end)
+ }
+}
+let selected=null
+function selectPassage(field){
+ const start=field.selectionStart,end=field.selectionEnd
+ selected=field.value.slice(start,end).trim()?{field:field.id,start,end}:null
+ $('derive').textContent=selected?'摘出这段另写':'另写一篇'
+}
+for(const field of [$('objection'),$('claim')]){
+ field.onselect=field.onkeyup=field.onpointerup=field.onblur=()=>selectPassage(field)
+}
+for(const f of fields){
+ $(f).addEventListener('blur',()=>{
+   if(!v)history.replaceState({...history.state,cursor:{field:f,end:$(f).selectionEnd}},'')
+ })
+ $(f).oninput=()=>{
+   d[f]=$(f).value
+   selected=null
+   $('derive').textContent='另写一篇'
+   edited()
+ }
+}
+$('return').onclick=()=>history.back()
+$('contents').onclick=()=>{
+ const box=$('index')
+ box.replaceChildren()
+ notes.forEach((other,i)=>{
+   const b=button(box,title(other.draft),()=>go(i))
+   b.setAttribute('aria-pressed',String(i===id))
+ })
+ menu('contents','index',box.hidden)
+}
+$('cite').onclick=()=>menu('cite','options',$('options').hidden)
+$('save').onclick=()=>{
+ n.versions.push(structuredClone(d))
+ save()
+ render()
+}
+function create(ref){
+ if(!ref){
+   const blank=notes.findIndex(other=>!other.source&&!other.versions.length&&!other.draft.refs.length&&fields.every(f=>!other.draft[f]))
+   if(blank>=0){go(blank);$('title').focus();return}
+ }
+ const fresh=page(null)
+ if(ref)fresh.draft.refs.push(ref)
+ notes.push(fresh)
+ save()
+ go(notes.length-1)
+ $('title').focus()
+}
+$('create').onclick=()=>create()
+$('derive').onclick=()=>create({id,v:v||n.versions.length,...selected})
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!e.isComposing)closeMenus()
+})
+window.onpopstate=render
+history.scrollRestoration='manual'
+if(location.hash==='#clip'){
+ const item=JSON.parse(sessionStorage.getItem('qtfl-clip17'))
+ if(item){
+   let i=notes.findIndex(note=>note.source?.anchor===item.anchor&&note.source.quote===item.quote)
+   if(i<0){
+     i=notes.push(page(item))-1
+     save()
+   }
+   sessionStorage.removeItem('qtfl-clip17')
+   history.replaceState(null,'',address(i))
+ }
+}
+render()
+</script>
+</html>

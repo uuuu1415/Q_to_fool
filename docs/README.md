@@ -90,6 +90,8 @@
 
 [第十六轮 · AI 助教、苏格拉底式追问与主动退场](ui-research/convergence-16.md)　[晚班交接](ui-research/one-question.html) · [三稿对照与 18 图走查](ui-research/one-question-cases.md)
 
+[第十七轮 · 从助教意见到个人知识、双向链接与版本演化](ui-research/convergence-17.md)　[交接笔记](ui-research/margin-notes.html) · [版本往返与 18 图走查](ui-research/margin-notes-cases.md)
+
 ## 最初的设想
 
 1. [知识图谱与自适应练习](knowledge-map.md) → [个人学习模型与训练引擎](learning-model.md)
