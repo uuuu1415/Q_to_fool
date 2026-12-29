@@ -84,6 +84,8 @@
 
 [第十三轮 · 学习档案、成长轨迹与能力变化](ui-research/convergence-13.md)　[十月学习档案](ui-research/growth-folio.html) · [18 图与样卷走查](ui-research/growth-folio-cases.md)
 
+[第十四轮 · 从学习档案到复习安排与自主决策](ui-research/convergence-14.md)　[晚间排程演练](ui-research/next-evening.html) · [九组安排与 18 图走查](ui-research/next-evening-cases.md)
+
 ## 最初的设想
 
 1. [知识图谱与自适应练习](knowledge-map.md) → [个人学习模型与训练引擎](learning-model.md)

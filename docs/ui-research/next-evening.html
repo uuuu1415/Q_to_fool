@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>今晚怎么排 · 十月档案</title>
+<style>
+:root{--ink:#21332f;--muted:#53655f;--line:#ccd6cf;--jade:#00665a;--rust:#92471d;--wash:#e8f2ed;--paper:#fffefa;--book:Georgia,"Source Han Serif SC","Songti SC",SimSun,serif;accent-color:var(--jade)}
+*{box-sizing:border-box;scrollbar-color:#94ada2 transparent}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 "Segoe UI","Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}
+::selection{background:#bfe0d4}
+button,textarea,input{font:inherit;color:inherit;caret-color:var(--jade)}
+button{background:transparent;border:0;border-radius:4px;font-size:15px;color:var(--jade);padding:6px 12px;cursor:pointer}
+button:hover, .choice:hover{background:var(--wash)}
+button:disabled{opacity:.5;cursor:default}
+button.main{color:white;background:var(--jade);padding-inline:20px}
+button.main:hover{background:#004b42}
+:focus-visible{outline:2px solid var(--jade);outline-offset:4px}
+
+[hidden]{display:none!important}
+h1,h2,p,blockquote{margin:0}
+header,main{width:min(1050px,92%);margin:auto}
+header,.row,nav,.tools,.foot{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header{padding:14px 0;border-bottom:1px solid var(--ink)}
+header strong{font:600 18px var(--book)}
+header span{margin-right:auto;color:var(--muted);font-size:14px}
+nav{margin:24px 0 42px;gap:6px 24px}
+nav button{color:var(--muted);padding-inline:4px}
+[aria-pressed=true]{color:var(--ink);text-decoration:underline var(--jade) 2px;text-underline-offset:8px}
+main{padding-bottom:65px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,28%);gap:clamp(32px,6vw,84px)}
+article,aside{min-width:0}
+h1{font:normal clamp(24px,2.6vw,31px)/1.45 var(--book);text-wrap:balance}
+h2{font-size:17px;font-weight:500}
+p,blockquote{white-space:pre-wrap;overflow-wrap:anywhere}
+p{margin-block:9px 16px}
+small,.sub,summary,aside p,label{font-size:14px;color:var(--muted)}
+summary{cursor:pointer;color:var(--jade);width:fit-content;padding-block:6px}
+.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#budget{gap:1px}
+#budget button{padding:6px 9px}
+#budget button:last-child{margin-right:-9px}
+#queue{margin-top:22px;border-block:1px solid var(--ink)}
+.slot{display:grid;grid-template-columns:65px minmax(0,1fr) auto;gap:15px;align-items:baseline;padding:16px 0}
+.slot+.slot{border-top:1px solid var(--line)}
+.slot time,.end time{font-size:16px;font-variant-numeric:tabular-nums}
+.slot time{color:var(--jade)}
+.slot button{padding:4px 7px}
+.slot button.main{padding:6px 15px}
+.slot .sub{display:block;margin-top:4px}
+.slot .sub:empty{display:none}
+.end{display:flex;align-items:baseline;gap:15px;padding:13px 0;color:var(--muted);font-size:14px}
+.end time{width:65px}
+.tools{margin-top:16px}
+.tools button:first-child{margin-left:-11px}
+aside{padding-top:7px}
+aside section{border-top:1px solid var(--line);padding:16px 0}
+aside section:first-child{border-color:var(--ink)}
+aside p{font-size:15px}
+aside button{padding:5px 6px}
+aside a{color:var(--jade);text-underline-offset:4px}
+textarea,input[type=text]{padding:7px 1px;border:0;border-bottom:1px solid #839a91;background:transparent;width:100%;display:block;resize:vertical;line-height:1.8}
+textarea:focus,input[type=text]:focus{outline:none;border-color:var(--jade);box-shadow:0 1px var(--jade)}
+input[type=number]{width:58px;padding:2px 5px;background:var(--paper);border:1px solid var(--line);border-radius:4px}
+#own,#work{padding:22px 0;border-bottom:1px solid var(--line)}
+#work blockquote{font:19px/1.85 var(--book);margin-bottom:18px}
+#work details{margin:10px 0}
+#work details p{font-size:15px}
+.foot{margin-top:18px;gap:8px 16px}
+.foot button.main{margin-left:auto}
+label{display:inline-flex;align-items:center;gap:6px}
+#next{margin-top:9px}
+#booked{font-size:15px;color:var(--jade)}
+#dateForm{margin-top:5px}
+.slot .row{justify-content:flex-end}
+.slot .row button:not(.main){color:var(--muted)}
+.slot .row button:hover{color:var(--jade)}
+#next button{margin-bottom:5px}
+#reason{padding-bottom:8px}
+.slot.idle{color:var(--muted);font-size:14px;padding-block:9px}.slot.idle time{color:var(--muted)}
+#notice{color:var(--rust);font-size:15px}
+#log{margin-top:18px}
+#log p{font-size:15px}
+#log section{padding-top:14px;border-top:1px solid var(--line)}
+#reopen{margin:15px 0}
+@media(max-width:810px){
+ .layout{display:block}
+ main,header{width:min(650px,90%)}
+ nav{gap:6px 15px;margin:18px 0 30px}
+ aside{margin-top:28px}
+ .slot{grid-template-columns:55px minmax(0,1fr) auto;gap:10px}
+ .end{gap:10px}.end time{width:55px}
+}
+@media(max-width:510px){
+ nav{justify-content:space-between;gap:6px 2px}
+ nav button{font-size:14px;padding-inline:1px}
+ header strong{font-size:16px}header button{font-size:14px;padding-inline:4px}
+ button{font-size:14px;padding-inline:8px}
+ #budget button:first-child{margin-left:-8px}
+ .slot button.main{padding:5px 8px}
+ .slot{gap:6px;grid-template-columns:48px minmax(0,1fr) auto}
+ .slot .row{flex-direction:column-reverse}.slot .row{gap:0}.end time{width:44px}.slot time,.end time{font-size:15px}
+ .foot{gap:10px}
+ .foot button.main{margin-left:0}
+ #work blockquote{font-size:18px}
+}
+</style>
+<header><strong>10 月 28 日</strong><span>晚间排程演练</span><button id="manual"></button><button id="download">导出手记</button></header>
+<main>
+<nav id="goals" aria-label="学习目标"></nav>
+<div class="layout">
+<article>
+<div class="line"><h1 id="title"></h1><div id="budget" class="row" aria-label="今晚总时间"></div></div>
+<div id="queue"></div>
+<div id="end" class="end"></div>
+<div id="notice" role="status"></div>
+<form id="own" hidden>
+<label for="subject">自己要做的事</label>
+<input id="subject" type="text" maxlength="80" pattern=".*\S.*" required>
+<div class="foot"><label>留 <input id="reserve" type="number" min="1" max="25" value="5" required> 分钟</label><button class="main">排在前面</button></div>
+</form>
+<form id="work" hidden>
+<blockquote id="problem"></blockquote>
+<label for="draft" id="caption">我的回答</label>
+<textarea id="draft" rows="4"></textarea>
+<details id="hint"><summary>看一个提示</summary><p id="cue"></p></details>
+<details id="old" hidden><summary>查看求助前的文字</summary><p id="before"></p></details>
+<div class="foot">
+<label>用了 <input id="spent" type="number" min="1" max="25" required> 分钟</label>
+<label><input type="checkbox" id="unsure">还有疑问</label>
+<button type="button" id="pause">暂存进度</button>
+<button class="main" id="finish">留稿</button>
+</div>
+</form>
+<div id="actions" class="tools"></div>
+<details id="log" hidden><summary>今晚的手记</summary><div id="entries"></div></details>
+</article>
+<aside>
+<section id="why"><details id="reason"><summary>看安排依据</summary><p id="basis"></p></details><a href="growth-folio.html" target="_blank" rel="noopener">翻十月档案</a></section>
+<section><h2 id="later"></h2><p id="proposal"></p><div id="next"></div><div id="booked"></div>
+<form id="dateForm" hidden><label>11 月 <input type="number" id="day" min="1" max="28" required> 日</label><button>定下</button></form></section>
+<section><label for="memo">留给下次的自己</label><textarea id="memo" rows="3"></textarea></section>
+</aside>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const goals=[
+ {name:'明天测验',title:'判断两份记录',why:'仓库那一笔只是入账晚。气象站的原始读数已经丢失，你当时也建议等一等。',tasks:['pair','repair','write','reverse'],next:'换一组记录，合上笔记说出处理依据。'},
+ {name:'一个月后独立应用',title:'换个场景试一次',why:'交班重写提到等记录到齐，仍没举出具体来电。这次自己想一个能推翻原约定的例子。',tasks:['desk','test','switch','counter'],next:'换到陌生材料，自己决定先查什么。'},
+ {name:'今晚交稿',title:'补齐交班约定',why:'首稿已按总机时间分班，校钟要求已撤销。稿里还缺一通电话的处理经过。',tasks:['call','finish','proof','read'],next:'把约定和来电经过放在一起，交给下一班读。'}
+]
+// Each row describes an authored activity, not an assessment.
+const tasks={
+ pair:[4,'给值班员留两句话','记录甲还在终端里，网络恢复后自动上传。记录乙写入失败，设备里也没留副本。今晚的汇总缺这两条。分别怎么处理？','各找一处还能读到原始数据的地方。'],
+ repair:[4,'核对依据','如果只有一份能找回，哪句话能证明？另一份可以怎样处理？','重测得到的是另一次测量。'],
+ write:[5,'写一个自己的例子','想一个与仓库和气象站都无关的例子，让同伴说明下一步。','把看到的现象和能查到的证据分开写。'],
+ reverse:[6,'改一处条件再判断','改变你举例时的一项条件，让处理办法跟着变。说明为什么。','可以改变设备是否保留本地副本。'],
+ desk:[5,'写一张维修交接单','两件报修都未出现在清单上。甲有受理编号，乙只留下电话录音。你要查什么？给接班人写一张处理单。','两件事都先找一种能核对原始请求的材料。'],
+ test:[4,'挑一件最容易出错的报修','构造一个会让刚才的处理单失效的具体经过。','先试着让两份记录指向同一个请求。'],
+ switch:[6,'换一批陌生材料','考古队少了两件标本的野外记录。请列出你要先索取的材料，并解释哪种结果会让你改主意。','先问纸本和电子记录是否各有一份。'],
+ counter:[5,'给办法加一个例外','写一条适用条件，再写一条不适用的条件。','什么时候等得再久也收不到记录？'],
+ call:[5,'补一通具体来电','原稿写着「登记看总机的接通记录。十点以前早班记，十点起午班记。」两只墙钟差一分钟，补一通容易漏掉的电话。','试试总机 09:59:50 接通，早班钟已到 10:00:20。'],
+ finish:[5,'写成可交接的完整约定','把计时依据、离岗前的核对动作和自己的来电例子合成一段。','早班应当何时停止查单？'],
+ proof:[5,'核对整点和同秒来电','两通电话同在十点接通。写下谁来登记，怎样防止把两通当成一通。','分别核对来电编号。'],
+ read:[4,'按接班人的读法改一句','挑最容易执行错的一句，写出替换文字。','把不明确的“之后”改成可检查的时刻或条件。']
+}
+const key='qtfl-evening14'
+const fresh=()=>({drafts:{},own:[],omit:[],memo:'',booked:'',seen:false})
+const s=JSON.parse(sessionStorage.getItem(key))||{g:0,total:12,manual:false,closed:false,book:[fresh(),fresh(),fresh()],history:[],serial:0}
+const save=()=>sessionStorage.setItem(key,JSON.stringify(s))
+const book=()=>s.book[s.g]
+const goal=()=>goals[s.g]
+const used=()=>s.history.reduce((n,x)=>n+x.minutes,0)
+const remaining=()=>Math.max(0,s.total-used())
+function time(n){
+ const m=1180+n
+ return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')
+}
+const safe=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const action=(a,label,cls='')=>'<button type="button" class="'+cls+'" data-act="'+a+'">'+label+'</button>'
+const choices=(items,choice,prefix)=>items.map(([v,title])=>'<button type="button" aria-pressed="'+(v===choice)+'" data-act="'+prefix+v+'">'+title+'</button>').join('')
+const own=id=>id.startsWith('u')
+const info=id=>tasks[id]||book().own.find(x=>x.id===id).data
+const completed=id=>s.history.some(h=>h.id===id&&h.done)
+const last=()=>s.history.findLast(h=>h.g===s.g&&h.done&&!own(h.id))
+const review=()=>last()&&(last().unsure||last().hint||last().seen)
+function list(){
+ const b=book(), ids=b.own.map(x=>x.id)
+ if(!s.manual){
+   const [first,check,extend,more]=goal().tasks
+   const available=id=>!b.omit.includes(id)
+   if(s.g===2){
+     ids.push(first)
+     if(available(first))ids.push(check)
+     ids.push(extend)
+     if(available(first)&&available(check))ids.push(more)
+   }else if(!(last()?.id===check&&review())){
+     ids.push(first)
+     if(last()?.id===first&&review())ids.push(check)
+     ids.push(extend)
+     if(available(extend))ids.push(more)
+   }
+ }
+ return ids.filter(id=>!completed(id)&&!b.omit.includes(id))
+}
+function plan(){
+ const rows=[]
+ let offset=used()
+ for(const id of list()){
+   const [cost,title]=info(id)
+   const left=cost-(book().drafts[id]?.spent||0)
+   const minutes=Math.max(1,left)
+   if(offset+minutes>s.total)break
+   rows.push({id,title,minutes,offset})
+   offset+=minutes
+ }
+ return rows
+}
+function nextProposal(){
+ const e=last()
+ if(s.g===2)return completed('finish')?'完整约定已经留稿。可带上例子，另约同伴试读。':goal().next
+ if(!e)return goal().next
+ if(review())return s.g===0?'先核对拿不准的地方。测验前再用一份未看过的记录自查。':'下次留一份没看过的材料，先写自己的处理办法。'
+ return s.g===0?'明早可合上笔记再想一次。':'下次换成一份原始日志，自行找出关键记录。'
+}
+function later(){
+ const b=book()
+ $('later').textContent=['测验前','11 月 28 日前','交稿前'][s.g]
+ $('proposal').textContent=s.manual||b.booked==='暂不安排'||s.closed?'':nextProposal()
+ const dates=[['明早','暂不安排'],['11 月 4 日','11 月 11 日','暂不安排'],['今晚试读','暂不安排']][s.g]
+ const suggestion=s.g===1&&last()?(review()?'11 月 4 日':'11 月 11 日'):''
+ $('next').innerHTML=choices(dates.map((x,i)=>[i,x]),dates.indexOf(b.booked),'date')+(s.g===1?action('pick','另选日期'):'')
+ $('booked').textContent=[!s.manual&&!s.closed&&suggestion&&b.booked!==suggestion&&b.booked!=='暂不安排'?'建议 '+suggestion:'',b.booked&&!dates.includes(b.booked)?'已约 '+b.booked:''].filter(Boolean).join('　')
+ $('dateForm').hidden=true
+}
+function history(){
+ $('log').hidden=!s.history.length
+ $('entries').innerHTML=s.history.map(h=>{
+   const when=time(h.start)+' 至 '+time(h.start+h.minutes)
+   if(h.id==='break')return '<p class="sub">'+when+'　离开</p>'
+   return '<section><h2>'+safe(h.title)+'</h2><small>'+when+'　'+goals[h.g].name+'　'+(h.done?'留稿':'暂存')+'</small>'+
+    '<p>'+safe(h.text)+'</p>'+(h.seen?'<small>看过安排依据</small>':'')+
+    (h.hint?'<details><summary>用过的提示</summary><p>'+safe(info(h.id)[3])+'</p></details>':'')+
+    (h.pre?'<details><summary>求助前的文字</summary><p>'+safe(h.pre)+'</p></details>':'')+
+    (h.unsure?'<p>还有疑问</p>':'')+'</section>'
+ }).join('')
+}
+let active=''
+function render(){
+ const b=book(),g=goal(),rows=plan(),first=rows[0]
+ const room=remaining()
+ $('goals').innerHTML=choices(goals.map((x,i)=>[i,x.name]),s.g,'g')
+ $('title').textContent=s.closed?'今晚的安排已收起':s.manual?'我的安排':g.title
+ $('budget').innerHTML=choices([5,12,25].map(v=>[v,v+' 分钟']),s.total,'t')
+ $('manual').textContent=s.manual?'看建议':'自己排'
+ $('memo').value=b.memo
+ $('basis').textContent=first?.id===g.tasks[1]&&s.g!==2?'刚才有过求助或疑问，先用原来的材料把依据补齐。':g.why
+ $('why').hidden=s.manual||!first||own(first.id)||s.closed
+ if($('why').hidden)$('reason').open=false
+
+ $('queue').innerHTML=s.closed?'':rows.filter(r=>!active||r.id===active).map(({id,offset,title},idx)=>{
+   const draft=b.drafts[id]
+   const label=own(id)&&!s.manual?'自己安排':''
+   return '<div class="slot"><time>'+time(offset)+'</time><div>'+safe(title)+'<span class="sub">'+label+'</span></div>'+
+     (active?action('back','返回安排'):'<div class="row">'+action('omit'+id,'划掉')+(idx===0?action('start',draft?.text?'继续':'开始','main'):'')+'</div>')+'</div>'
+ }).join('')
+ const stop=used()>=s.total
+ const tail=rows.at(-1)
+ const slack=tail?s.total-tail.offset-tail.minutes:room
+ let note=''
+ if(s.closed||active)note=''
+ else if(stop)note='这段时间已用完。'
+ else if(!first&&list().length)note='还剩 '+room+' 分钟，放不下「'+info(list()[0])[1]+'」。'
+ else if(!first)note=s.manual?'留一件你想做的事。':'今晚的建议到这里。'
+ if(!active&&!s.closed&&first&&slack)$('queue').insertAdjacentHTML('beforeend','<div class="slot idle"><time>'+time(s.total-slack)+'</time><span>留空 '+slack+' 分钟</span></div>')
+ $('end').innerHTML='<time>'+time(s.total)+'</time>收笔'
+ $('notice').textContent=note
+ $('end').hidden=s.closed
+ $('actions').innerHTML=s.closed?action('resume','重新打开今晚的安排'):
+   ((!active&&!stop?action('own','自己加一件'):'')+
+   (!active&&b.omit.length?action('undo','撤销划掉'):'')+
+   (!active&&room>=3?action('break','临时离开 3 分钟'):'')+
+   (!active?action('end','今晚收笔'):''))
+ $('own').hidden=true
+ $('work').hidden=!active
+ for(const btn of document.querySelectorAll('#goals button,#budget button,#manual')){
+    btn.disabled=!!active||btn.dataset.act?.startsWith('t')&&Number(btn.dataset.act.slice(1))<used()
+ }
+ $('reserve').max=room
+ $('reserve').value=Math.min(5,room)
+ later();history();save()
+}
+function begin(){
+ const row=plan()[0]
+ active=row.id
+ const d=book().drafts[active]??={text:'',spent:0,hint:false,pre:'',unsure:false}
+ const [,,problem,cue]=info(active)
+ $('problem').textContent=problem
+ $('caption').textContent=own(active)?'手记':s.g===2?'交班稿':'我的回答'
+ $('draft').value=d.text
+ $('spent').max=remaining()
+ $('spent').value=row.minutes
+ $('unsure').checked=d.unsure
+ $('hint').hidden=!cue
+ $('hint').open=false
+ $('cue').textContent=cue||''
+ $('old').open=false
+ $('old').hidden=!d.pre
+ $('before').textContent=d.pre
+ $('finish').disabled=!d.text.trim()
+ $('pause').disabled=!d.text.trim()
+ render()
+ $('draft').focus()
+}
+function record(done){
+ const b=book(),d=b.drafts[active],minutes=Number($('spent').value)
+ d.spent+=minutes
+ s.history.push({...d,g:s.g,id:active,title:info(active)[1],start:used(),minutes,done,seen:!own(active)&&b.seen})
+ if(done)delete b.drafts[active]
+ active=''
+ render()
+}
+$('work').onsubmit=e=>{e.preventDefault();record(true)}
+$('pause').onclick=()=>{if($('work').reportValidity())record(false)}
+$('draft').oninput=e=>{
+ const d=book().drafts[active]
+ d.text=e.target.value
+ $('finish').disabled=$('pause').disabled=!d.text.trim()
+ save()
+}
+$('unsure').onchange=e=>{book().drafts[active].unsure=e.target.checked;save()}
+$('hint').ontoggle=()=>{
+ if(!active||!$('hint').open)return
+ const d=book().drafts[active]
+ if(!d.hint){if(!d.pre&&!book().seen)d.pre=d.text;d.hint=true}
+ $('old').hidden=!d.pre
+ $('before').textContent=d.pre;save()
+}
+$('reason').ontoggle=()=>{
+ if(!$('reason').open)return
+ const b=book(),d=b.drafts[active||plan()[0]?.id]
+ if(d&&!b.seen&&!d.hint){
+   d.pre=d.text
+   $('old').hidden=!d.pre
+   $('before').textContent=d.pre
+ }
+ b.seen=true;save()
+}
+$('memo').oninput=e=>{book().memo=e.target.value;save()}
+$('dateForm').onsubmit=e=>{e.preventDefault();book().booked='11 月 '+Number($('day').value)+' 日';later();save()}
+$('own').onsubmit=e=>{
+ e.preventDefault()
+ const title=$('subject').value.trim()
+ if(!title)return
+ book().own.unshift({id:'u'+(++s.serial),data:[Number($('reserve').value),title,'','']})
+ $('subject').value='';render()
+}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('button')?.dataset.act
+ if(!a)return
+ if(a==='pick'){$('dateForm').hidden=false;$('day').focus();return}
+ if(a==='start'){begin();return}
+ if(a==='own'){$('own').hidden=!$('own').hidden;if(!$('own').hidden)$('subject').focus();return}
+ if(a.startsWith('omit'))book().omit.push(a.slice(4))
+ if(a==='undo')book().omit.pop()
+ if(a==='end')s.closed=true
+ if(a==='resume')s.closed=false
+ if(a==='break')s.history.push({id:'break',start:used(),minutes:3})
+ if(a.match(/^t\d+$/))s.total=Number(a.slice(1))
+ if(a.match(/^g\d+$/)){$('reason').open=false;s.g=Number(a.slice(1))}
+ if(a.startsWith('date')){book().booked=book().booked===e.target.textContent?'':e.target.textContent}
+ if(a==='back'){active=''}
+ render()
+})
+$('manual').onclick=()=>{$('reason').open=false;s.manual=!s.manual;render()}
+$('download').onclick=()=>{
+ const lines=['10 月 28 日 · 排程演练',...s.history.map(h=>time(h.start)+' 至 '+time(h.start+h.minutes)+'　'+(h.id==='break'?'离开 3 分钟':goals[h.g].name+'　'+h.title+'　'+(h.done?'留稿':'暂存')+(h.seen?'　看过依据':'')+(h.hint?'　看过提示':'')+(h.unsure?'　还有疑问':'')+'\n'+h.text))]
+ s.book.forEach((b,i)=>{if(b.memo||b.booked)lines.push([goals[i].name,b.booked,b.memo].filter(Boolean).join('\n'))})
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([lines.join('\n\n')],{type:'text/plain;charset=utf-8'}))
+ a.download='今晚的手记.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+render()
+</script>
+</html>
