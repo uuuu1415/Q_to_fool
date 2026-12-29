@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>交接笔记 · 个人笔记演练</title>
+<link rel="stylesheet" href="refind.css">
 <style>
 :root{--ink:#20302e;--soft:#526760;--rule:#cbd6d0;--jade:#00665a;--wash:#eaf3ee;--paper:#fffefa;--book:Georgia,"Songti SC",SimSun,serif}
 *{box-sizing:border-box}
@@ -78,6 +79,7 @@ footer small{font-size:14px}
 </style>
 <header>
   <button id="contents" aria-controls="index" aria-expanded="false">篇目</button>
+  <button id="find" title="Ctrl + K">查找</button>
   <button id="create">新建笔记</button>
   <button id="return" hidden>返回</button>
   <nav id="versions" aria-label="稿本"></nav>
@@ -105,6 +107,23 @@ footer small{font-size:14px}
     <footer><button id="derive">另写一篇</button><small id="change" role="status"></small></footer>
   </article>
 </main>
+<section id="finder" hidden aria-label="查找笔记">
+  <div class="bar">
+    <button id="leave">回到笔记</button>
+    <input type="search" id="query" aria-label="查找笔记" autocomplete="off" placeholder="查找笔记">
+    <div><button data-exact="0">近似</button><button data-exact="1">逐字</button></div>
+  </div>
+  <div class="row" id="scope">
+    <button data-scope="all">全部</button>
+    <button data-scope="old">旧稿</button>
+    <button data-scope="source">原始材料</button>
+  </div>
+  <div id="desk">
+    <div id="matches" aria-label="检索结果"></div>
+    <div id="reading" aria-live="polite"></div>
+  </div>
+</section>
+<script src="refind.js"></script>
 <script>
 const $=id=>document.getElementById(id)
 const key='qtfl-notes17'
@@ -146,9 +165,9 @@ function button(parent,label,fn){
 }
 let id,v,n,d
 function go(i,version=0,excerpt){
- if(i===id&&version===v){closeMenus();return}
+ if(location.hash!=='#find'&&i===id&&version===v){closeMenus();return}
  history.replaceState({...history.state,y:scrollY,open:!!$('source').querySelector('details[open]')},'')
- history.pushState({back:true,excerpt},'',address(i,version))
+ history.pushState({back:true,excerpt,fromSearch:location.hash==='#find'},'',address(i,version))
  render()
 }
 function link(parent,i,version,excerpt){
@@ -173,8 +192,10 @@ function original(){
  const more=put(box,'details','')
  more.open=!!history.state?.open
  put(more,'summary','看原文')
- put(more,'p',s.clock+'　录音摘录')
- put(more,'p',s.audio)
+ if(s.audio){
+   put(more,'p',s.clock+'　录音摘录')
+   put(more,'p',s.audio)
+ }
  if(s.context)put(more,'p',s.context)
  if(s.line)put(more,'p',s.from+'　'+s.line)
  if(s.anchor)put(more,'a','回到对话').href='one-question.html#'+s.anchor
@@ -248,6 +269,7 @@ function references(){
  $('cite').textContent=d.refs.length?'再引一篇':'引用笔记'
 }
 function render(){
+ if(refind.show())return
  const pos=location.hash.slice(1).split('/').map(Number)
  id=notes[pos[0]]?pos[0]:0
  n=notes[id]
@@ -257,6 +279,7 @@ function render(){
  d=current(id,v)
  closeMenus()
  $('return').hidden=!history.state?.back
+ $('return').textContent=history.state?.fromSearch?'返回查找':'返回'
  $('versions').replaceChildren()
  n.versions.forEach((_,i)=>{
    const b=button($('versions'),'第 '+(i+1)+' 版',()=>go(id,i+1))
@@ -277,7 +300,10 @@ function render(){
  references()
  window.scrollTo(0,history.state?.y||0)
  const quote=history.state?.excerpt
- if(quote){
+ if(quote?.source){
+   $('source').querySelector('details').open=true
+   $('source').scrollIntoView({block:'nearest'})
+ }else if(quote){
    const field=$(quote.field)
    field.focus({preventScroll:true})
    field.setSelectionRange(quote.start,quote.end)
