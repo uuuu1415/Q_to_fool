@@ -103,9 +103,48 @@ label{display:inline-flex;align-items:center;gap:6px}
  .foot button.main{margin-left:0}
  #work blockquote{font-size:18px}
 }
+#sheet{width:min(840px,90%)}
+.paperTop{border-bottom:1px solid var(--ink);padding:13px 0;gap:6px}
+#toPlan{margin-left:-12px}
+#windowTime{margin-right:auto;color:var(--muted);font-size:14px}
+#wrapUp{margin-right:-12px}
+#sheet h1{margin:clamp(28px,6vh,64px) 0 10px;letter-spacing:.03em}
+#writing>p{font-size:17px}
+#sources{margin:28px 0 36px;border-block:1px solid var(--line)}
+#sources details+details{border-top:1px solid var(--line)}
+#sources summary{display:grid;grid-template-columns:24px 54px 90px 1fr;gap:0 12px;width:100%;align-items:baseline;color:var(--ink);font-size:16px;padding:12px 0}
+#sources time{font-size:15px;color:var(--muted)}
+#sources summary span:nth-child(3){color:var(--jade);text-decoration:underline;text-decoration-color:#9cbcb2;text-underline-offset:5px}
+#sources summary:hover span:nth-child(3),#sources details[open] summary span:nth-child(3){text-decoration-color:var(--jade);text-decoration-thickness:2px}
+#sources p{margin:0 0 16px 204px;color:var(--muted);font-size:15px}
+.pen{border-bottom:1px solid var(--line)}
+.pen label{font-size:18px;color:var(--ink)}
+#ask{margin-right:-12px}
+#letter{padding:12px 0;line-height:2;font-size:17px}
+#reminder{display:flex;align-items:baseline;gap:10px;color:var(--rust);font-size:15px;overflow-wrap:anywhere}
+#clearThread{flex:none}
+#question{margin-top:20px;border-left:2px solid var(--jade);padding-left:16px}
+#question p{margin:4px 0}
+#prior{color:var(--muted)}
+#settle{margin-top:18px;display:flex;align-items:center;flex-wrap:wrap;gap:15px 22px}
+#settle .row{margin-left:auto}
+#away{max-width:480px;margin:12vh auto}
+#away label{margin-top:24px}
+#resumeLetter{margin-top:24px}
+@media(max-width:620px){
+ #sources summary{grid-template-columns:22px 48px 1fr;gap:4px 10px;font-size:15px}
+ #sources summary span:last-child{grid-column:2/-1}
+ #sources p{margin-left:32px}
+ #sheet button{padding-inline:7px}
+ #toPlan{margin-left:-7px}
+ #wrapUp,#ask{margin-right:-7px}
+ #settle .row{margin-left:0}
+ #sheet .paperTop{gap:2px}
+ #windowTime{font-size:13px}
+}
 </style>
 <header><strong>10 月 28 日</strong><span>晚间排程演练</span><button id="manual"></button><button id="download">导出手记</button></header>
-<main>
+<main id="planner">
 <nav id="goals" aria-label="学习目标"></nav>
 <div class="layout">
 <article>
@@ -142,6 +181,44 @@ label{display:inline-flex;align-items:center;gap:6px}
 </aside>
 </div>
 </main>
+<main id="sheet" hidden>
+<div class="line paperTop">
+  <button id="toPlan">返回安排</button><span id="windowTime"></span>
+  <button id="stepAway">暂离</button><button id="wrapUp">收笔</button>
+</div>
+<div id="writing">
+  <h1>维修交接单</h1>
+  <p>今晚的派工清单上少了两件报修。交班时，分别让晚班先查什么？</p>
+  <section id="sources" aria-label="报修材料">
+    <details id="receipt">
+      <summary><span>甲</span><time>19:08</time><span>受理回执</span><span>东楼二层走廊灯不亮</span></summary>
+      <p>受理号&nbsp;WX-4127　报修人&nbsp;陈师傅　分机&nbsp;206</p>
+    </details>
+    <details id="phone">
+      <summary><span>乙</span><time>19:16</time><span>录音摘录</span><span>西楼三层水龙头漏水</span></summary>
+      <p>“我是西楼值班室的。三楼茶水间的水龙头关不严，麻烦派人来看看。回电打 315。”</p>
+    </details>
+  </section>
+  <div class="line pen"><label for="letter">给晚班</label><button id="ask" aria-controls="question" aria-expanded="false">看提示</button></div>
+  <div id="reminder" hidden><span id="thread"></span><button id="clearThread">划掉</button></div>
+  <textarea id="letter" rows="6"></textarea>
+  <section id="question" hidden>
+    <p id="advice"></p>
+    <details id="earlier"><summary>提示前的手稿</summary><p id="prior"></p></details>
+  </section>
+  <form id="settle" hidden>
+    <label>这次写了 <input id="minutes" type="number" min="1" required> 分钟</label>
+    <label><input type="checkbox" id="pending">还有疑问</label>
+    <div class="row"><button type="button" id="keepWriting">继续写</button><button value="keep">下次接着写</button><button value="done" class="main">留稿</button></div>
+  </form>
+</div>
+<div id="away" hidden>
+  <h1>维修交接单</h1>
+  <label for="bookmark">回来接着想</label>
+  <input id="bookmark" type="text" maxlength="100">
+  <button id="resumeLetter" class="main">继续写</button>
+</div>
+</main>
 <script>
 const $=id=>document.getElementById(id)
 const goals=[
@@ -164,9 +241,10 @@ const tasks={
  proof:[5,'核对整点和同秒来电','两通电话同在十点接通。写下谁来登记，怎样防止把两通当成一通。','分别核对来电编号。'],
  read:[4,'按接班人的读法改一句','挑最容易执行错的一句，写出替换文字。','把不明确的“之后”改成可检查的时刻或条件。']
 }
-const key='qtfl-evening14'
+const direct=location.hash==='#repair'
+const key=direct?'qtfl-repair15':'qtfl-evening14'
 const fresh=()=>({drafts:{},own:[],omit:[],memo:'',booked:'',seen:false})
-const s=JSON.parse(sessionStorage.getItem(key))||{g:0,total:12,manual:false,closed:false,book:[fresh(),fresh(),fresh()],history:[],serial:0}
+const s=JSON.parse(sessionStorage.getItem(key))||{g:direct?1:0,writing:direct,total:12,manual:false,closed:false,book:[fresh(),fresh(),fresh()],history:[],serial:0}
 const save=()=>sessionStorage.setItem(key,JSON.stringify(s))
 const book=()=>s.book[s.g]
 const goal=()=>goals[s.g]
@@ -240,8 +318,9 @@ function history(){
    if(h.id==='break')return '<p class="sub">'+when+'　离开</p>'
    return '<section><h2>'+safe(h.title)+'</h2><small>'+when+'　'+goals[h.g].name+'　'+(h.done?'留稿':'暂存')+'</small>'+
     '<p>'+safe(h.text)+'</p>'+(h.seen?'<small>看过安排依据</small>':'')+
-    (h.hint?'<details><summary>用过的提示</summary><p>'+safe(info(h.id)[3])+'</p></details>':'')+
-    (h.pre?'<details><summary>求助前的文字</summary><p>'+safe(h.pre)+'</p></details>':'')+
+    (h.beforeBasis&&h.beforeBasis!==h.text&&h.beforeBasis!==h.pre?'<details><summary>看安排依据前的文字</summary><p>'+safe(h.beforeBasis)+'</p></details>':'')+
+    (h.hint?'<details><summary>看过的提示</summary><p>'+safe(info(h.id)[3])+'</p></details>':'')+
+    (h.pre&&h.pre!==h.text?'<details><summary>求助前的文字</summary><p>'+safe(h.pre)+'</p></details>':'')+
     (h.unsure?'<p>还有疑问</p>':'')+'</section>'
  }).join('')
 }
@@ -262,7 +341,7 @@ function render(){
    const draft=b.drafts[id]
    const label=own(id)&&!s.manual?'自己安排':''
    return '<div class="slot"><time>'+time(offset)+'</time><div>'+safe(title)+'<span class="sub">'+label+'</span></div>'+
-     (active?action('back','返回安排'):'<div class="row">'+action('omit'+id,'划掉')+(idx===0?action('start',draft?.text?'继续':'开始','main'):'')+'</div>')+'</div>'
+     (active?action('back','返回安排'):'<div class="row">'+action('omit'+id,'划掉')+(idx===0?action('start',draft?.text||draft?.place?'继续':'开始','main'):'')+'</div>')+'</div>'
  }).join('')
  const stop=used()>=s.total
  const tail=rows.at(-1)
@@ -310,12 +389,14 @@ function begin(){
  $('finish').disabled=!d.text.trim()
  $('pause').disabled=!d.text.trim()
  render()
+ if(active==='desk'){openLetter(row,d);return}
  $('draft').focus()
 }
 function record(done){
  const b=book(),d=b.drafts[active],minutes=Number($('spent').value)
  d.spent+=minutes
- s.history.push({...d,g:s.g,id:active,title:info(active)[1],start:used(),minutes,done,seen:!own(active)&&b.seen})
+ const {place,...entry}=d
+ s.history.push({...entry,g:s.g,id:active,title:info(active)[1],start:used(),minutes,done,seen:!own(active)&&b.seen})
  if(done)delete b.drafts[active]
  active=''
  render()
@@ -338,8 +419,9 @@ $('hint').ontoggle=()=>{
 }
 $('reason').ontoggle=()=>{
  if(!$('reason').open)return
- const b=book(),d=b.drafts[active||plan()[0]?.id]
- if(d&&!b.seen&&!d.hint){
+ const b=book(),id=active||plan()[0]?.id,d=b.drafts[id]
+ if(id==='desk'&&d&&!b.seen)d.beforeBasis=d.text
+ else if(d&&!b.seen&&!d.hint){
    d.pre=d.text
    $('old').hidden=!d.pre
    $('before').textContent=d.pre
@@ -380,6 +462,148 @@ $('download').onclick=()=>{
  a.href=URL.createObjectURL(new Blob([lines.join('\n\n')],{type:'text/plain;charset=utf-8'}))
  a.download='今晚的手记.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
+// The repair exercise shares its draft and time budget with the evening planner.
+function openLetter(row,draft){
+ const page=$('sheet'), letter=$('letter'), settle=$('settle')
+ const place=draft.place??={caret:draft.text.length,scroll:0,receipt:false,phone:false,note:'',away:false}
+ const header=document.querySelector('header'), planner=$('planner')
+ header.hidden=planner.hidden=true
+ page.hidden=false
+ s.writing=true
+ $('windowTime').textContent=time(row.offset)+' – '+time(row.offset+row.minutes)
+ $('bookmark').value=place.note
+ $('pending').checked=draft.unsure
+ $('minutes').max=remaining()
+ $('minutes').value=row.minutes
+ letter.value=draft.text
+ for(const id of ['receipt','phone']){
+   const section=$(id)
+   section.open=place[id]
+   section.ontoggle=()=>{place[id]=section.open;save()}
+ }
+ function remember(){
+   place.caret=letter.selectionDirection==='backward'?letter.selectionStart:letter.selectionEnd
+   place.scroll=letter.scrollTop
+   save()
+ }
+ function updateActions(){
+   $('earlier').hidden=!draft.pre||draft.pre===draft.text
+   $('wrapUp').disabled=!draft.text.trim()
+   for(const b of settle.querySelectorAll('button[value]'))b.disabled=$('wrapUp').disabled
+ }
+ letter.oninput=()=>{
+   draft.text=letter.value
+   updateActions()
+   remember()
+ }
+ letter.onblur=remember
+ letter.onkeyup=letter.onpointerup=remember
+ function resume(){
+   letter.focus({preventScroll:true})
+   letter.setSelectionRange(place.caret,place.caret)
+   letter.scrollTop=place.scroll
+   if(place.note)$('reminder').scrollIntoView({block:'nearest'})
+   else letter.scrollIntoView({block:'nearest'})
+ }
+ function hint(show){
+   if(show){
+     if(!draft.hint){
+       draft.pre=draft.text
+       draft.hint=true
+       save()
+     }
+     $('advice').textContent=info('desk')[3]
+     $('prior').textContent=draft.pre
+     updateActions()
+   }
+   $('earlier').open=false
+   $('question').hidden=!show
+   $('ask').textContent=show?'收起提示':draft.hint?'再看提示':'看提示'
+   $('ask').setAttribute('aria-expanded',String(show))
+   if(show)$('question').scrollIntoView({block:'nearest'})
+ }
+ function showNote(){
+   $('reminder').hidden=!place.note.trim()
+   $('thread').textContent=place.note
+ }
+ function away(value,opening=false){
+   place.away=value
+   hint(false)
+   settle.hidden=true
+   $('stepAway').hidden=$('wrapUp').hidden=value
+   $('writing').hidden=value
+   $('away').hidden=!value
+   showNote()
+   save()
+   if(value)$('resumeLetter').focus()
+   else if(opening&&!draft.text&&!place.note){
+     window.scrollTo(0,0)
+     if(matchMedia('(pointer:fine)').matches)letter.focus({preventScroll:true})
+   }
+   else resume()
+ }
+ function exit(){
+   s.writing=false
+   page.hidden=true
+   header.hidden=planner.hidden=false
+   document.removeEventListener('visibilitychange',fold)
+   page.onkeydown=null
+ }
+ function fold(){
+   if(document.hidden&&!place.away){
+     remember()
+     letter.setSelectionRange(place.caret,place.caret)
+     hint(false)
+   }
+ }
+ document.addEventListener('visibilitychange',fold)
+ $('ask').onclick=()=>{
+   settle.hidden=true
+   hint($('question').hidden)
+ }
+ $('stepAway').onclick=()=>away(true)
+ $('resumeLetter').onclick=()=>away(false)
+ $('bookmark').oninput=e=>{place.note=e.target.value;save()}
+ $('clearThread').onclick=()=>{
+   place.note=$('bookmark').value=''
+   showNote()
+   save()
+   resume()
+ }
+ $('pending').onchange=e=>{draft.unsure=e.target.checked;save()}
+ updateActions()
+ $('wrapUp').onclick=()=>{
+   hint(false)
+   settle.hidden=false
+   $('minutes').focus()
+   settle.scrollIntoView({block:'nearest'})
+ }
+ $('keepWriting').onclick=()=>{settle.hidden=true;resume()}
+ page.onkeydown=e=>{
+   if(e.isComposing||e.key!=='Escape'||place.away)return
+   if(settle.hidden&&$('question').hidden)return
+   e.preventDefault()
+   hint(false)
+   settle.hidden=true
+   resume()
+ }
+ $('toPlan').onclick=()=>{
+   exit()
+   active=''
+   render()
+   $('queue').querySelector('[data-act=start]').focus()
+ }
+ settle.onsubmit=e=>{
+   e.preventDefault()
+   if(!draft.text.trim())return
+   $('spent').value=$('minutes').value
+   exit()
+   record(e.submitter?.value==='done')
+   $('log').open=true
+ }
+ away(place.away,true)
+}
 render()
+if(s.writing)begin()
 </script>
 </html>
