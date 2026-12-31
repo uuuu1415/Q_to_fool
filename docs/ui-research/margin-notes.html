@@ -378,6 +378,17 @@ document.addEventListener('keydown',e=>{
 })
 window.onpopstate=render
 history.scrollRestoration='manual'
+if(location.hash==='#scratch'){
+ const selection=sessionStorage.getItem('qtfl-paper-selection')
+ if(selection?.trim()){
+   const fresh=page(null)
+   fresh.draft.claim=selection
+   const index=notes.push(fresh)-1
+   save()
+   sessionStorage.removeItem('qtfl-paper-selection')
+   history.replaceState(null,'',address(index))
+ }
+}
 if(location.hash==='#clip'){
  const item=JSON.parse(sessionStorage.getItem('qtfl-clip17'))
  if(item){

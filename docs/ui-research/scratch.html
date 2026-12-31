@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>推演草稿</title>
+<style>
+:root{color:#223532;background:#fffefa;--green:#00675b;--line:#cbd5cf;--book:19px/1.95 Georgia,"Source Han Serif SC",SimSun,serif}
+body{margin:0;font:16px/1.6 "Segoe UI","Microsoft YaHei UI",sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+header,nav,.actions,footer{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
+header{padding:12px 3%;border-bottom:1px solid var(--line)}
+header a{margin-right:auto;text-decoration:none}
+button,a,summary{font:inherit;color:var(--green);cursor:pointer}
+button{border-radius:4px;padding:6px 9px;background:none;border:0}
+button:hover,summary:hover{background:#ecf3ef}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+button[aria-current],button[aria-pressed=true]{text-decoration:underline 2px var(--green);text-underline-offset:7px;color:inherit}
+main{width:min(92%,1120px);margin:32px auto}
+details{max-width:780px;margin:0 auto 30px}
+main:has(.pair) details{max-width:none}
+summary{width:fit-content}
+blockquote{margin:12px 0;padding-left:16px;border-left:2px solid var(--line);font:var(--book)}
+blockquote a{display:block;font:15px/1.8 "Segoe UI","Microsoft YaHei UI",sans-serif;text-underline-offset:4px}
+#work{max-width:780px;margin:auto}
+#work.pair{max-width:none}
+nav{padding-bottom:10px;border-bottom:1px solid var(--line)}
+nav button{font-size:15px}
+nav button:first-child{margin-left:-9px}
+#papers{display:grid;grid-template-columns:minmax(0,1fr)}
+.pair #papers{grid-template-columns:repeat(2,minmax(0,1fr))}
+section,aside{min-width:0;padding-top:18px}
+aside{padding-right:30px;border-right:1px solid var(--line)}
+.pair section{padding-left:30px}
+.actions{font-size:15px;min-height:38px;justify-content:space-between}
+.actions button{margin-right:-8px}
+.actions span{color:#5c6c66}
+textarea,#prior{display:block;font:var(--book);height:clamp(245px,40vh,580px);width:100%;margin:12px 0 20px;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto}
+textarea{background:transparent;border:0;padding:0;resize:vertical;color:inherit;outline:0;caret-color:var(--green)}
+textarea:focus-visible{outline:none;box-shadow:0 1px var(--green)}
+mark{background:#f7eacb;color:inherit}
+::selection{background:#c6e6dc}
+footer{border-top:1px solid var(--line);padding-top:12px}
+footer button:first-child{margin-left:-9px}
+#extract{margin-left:auto;color:white;background:var(--green);padding-inline:15px}
+#extract:hover{background:#005248}
+@media(max-width:760px){
+ :root{--book:17px/1.85 Georgia,SimSun,serif}
+ header,nav,footer{font-size:14px;gap:4px 8px}
+ main{margin:15px auto}
+ details{margin-bottom:12px}
+ .pair #papers{grid-template-columns:minmax(0,1fr)}
+ aside{border-right:0;border-bottom:1px solid var(--line);padding:8px 0 0}
+ #prior{height:auto;max-height:26vh}
+ .pair section{padding:8px 0 0}
+ textarea,#prior{margin:6px 0 12px}
+}
+</style>
+<header><a href="reading-room.html">回到阅读</a><button id="blank">另起空稿</button></header>
+<main>
+ <details id="material" open><summary>原文</summary><div id="sources"></div></details>
+ <div id="work">
+  <nav id="tabs" aria-label="各稿"></nav>
+  <div id="papers">
+   <aside id="origin" hidden>
+    <div class="actions"><span id="from"></span><button id="restore">用这版另写</button></div>
+    <div id="prior" tabindex="0"></div>
+   </aside>
+   <section>
+    <div class="actions"><span id="label">推演草稿</span><button id="compare" hidden>对照</button></div>
+    <textarea id="paper" aria-labelledby="label" spellcheck="false"></textarea>
+   </section>
+  </div>
+  <footer><button id="fork" hidden>另写一稿</button><button id="extract" hidden>摘到笔记</button></footer>
+ </div>
+</main>
+<script src="scratch.js"></script>
+</html>

@@ -96,6 +96,8 @@
 
 [第十九轮 · 深度阅读与长材料理解](ui-research/convergence-19.md)　[两本书里的「归还」](ui-research/reading-room.html) · [试读任务与 18 图走查](ui-research/reading-room-cases.md)
 
+[第二十轮 · 推演草稿与思路分支](ui-research/convergence-20.md)　[另写一稿](ui-research/scratch.html) · [试读与 18 图走查](ui-research/scratch-cases.md)
+
 ## 最初的设想
 
 1. [知识图谱与自适应练习](knowledge-map.md) → [个人学习模型与训练引擎](learning-model.md)

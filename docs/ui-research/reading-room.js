@@ -273,14 +273,19 @@ $('thought').oninput=e=>{
  drafts()
  save()
 }
-$('send').onclick=()=>{
- const passages=state.marks.map(id=>{
+function excerpts(){
+ return state.marks.map(id=>{
    const {citation,text}=sections.get(id)
    return {id,citation,text}
  })
+}
+$('scratch').onclick=()=>{
+ sessionStorage.setItem('qtfl-paper-input',JSON.stringify({passages:excerpts(),text:state.text}))
+}
+$('send').onclick=()=>{
  sessionStorage.setItem('qtfl-clip17',JSON.stringify({
    by:'读书摘记',name:'阅览室的书',
-   passages,thought:state.text
+   passages:excerpts(),thought:state.text
  }))
  location.href='margin-notes.html#clip'
 }
