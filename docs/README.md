@@ -102,6 +102,8 @@
 
 [第二十二轮 · 同伴讨论与共同推理](ui-research/convergence-22.md)　[两人讨论](ui-research/duo.html) · [试读与 18 图走查](ui-research/duo-cases.md)
 
+[第二十三轮 · 身份、共享与引文署名](ui-research/convergence-23.md)　[引文校样](ui-research/citation.html) · [四方演练与 18 图走查](ui-research/citation-cases.md)
+
 ## 最初的设想
 
 1. [知识图谱与自适应练习](knowledge-map.md) → [个人学习模型与训练引擎](learning-model.md)

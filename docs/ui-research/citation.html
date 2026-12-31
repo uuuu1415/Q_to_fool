@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>引文校样</title>
+<style>
+:root{--ink:#20332f;--muted:#596760;--line:#c8d3ce;--green:#00675b;--book:19px/1.9 Georgia,"Source Han Serif SC",SimSun,serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#fffefa;color:var(--ink);font:16px/1.7 "Segoe UI","Microsoft YaHei UI",sans-serif}
+header,nav,.row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px}
+header{padding:12px 3%;border-bottom:1px solid var(--line)}
+header span{color:var(--muted);margin-right:auto}
+button,a{font:inherit;color:var(--green);cursor:pointer;text-decoration:none}
+button{padding:5px 9px;border:0;background:none;border-radius:4px}
+button:hover,a:hover{background:#ebf2ee}
+button[aria-pressed=true]{color:var(--ink);text-decoration:underline 2px var(--green);text-underline-offset:6px}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.primary{background:var(--green);color:white;padding-inline:14px}
+.primary:hover{background:#004e45}
+button:disabled{opacity:.42;cursor:default}
+main{width:min(90%,1080px);margin:7vh auto;display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:7%;align-items:start}
+article,aside{min-width:0;overflow-wrap:anywhere}
+aside{border-left:1px solid var(--line);padding-left:26px}
+#versions{margin:-8px 0 20px}
+#versions button:first-child{margin-left:-9px}
+h1,#title{font:normal 26px/1.6 Georgia,SimSun,serif;margin:0 0 22px}
+p,textarea,blockquote{white-space:pre-wrap;font:var(--book);overflow-wrap:anywhere;margin:0 0 20px}
+figure{margin:26px 0;border-left:2px solid var(--green);padding-left:22px}
+blockquote{margin:0 0 6px}
+figcaption,small{font-size:15px;color:var(--muted)}
+label{cursor:pointer}
+input,textarea{font:inherit;background:none;color:inherit}
+input[type=text],textarea{display:block;width:100%;border:0;border-bottom:1px solid var(--line);padding:4px 0;outline:0}
+input[type=text]:focus,textarea:focus{border-color:var(--green);box-shadow:0 1px var(--green)}
+textarea{font:var(--book);resize:vertical;min-height:4.6em;field-sizing:content}
+input[type=checkbox],input[type=radio]{accent-color:var(--green);margin:0 7px 0 0}
+aside h2{font:normal 17px/1.65 "Microsoft YaHei UI",sans-serif;margin:0 0 10px}
+aside h2:not(:first-child){margin-top:24px}
+aside label,aside small{display:block;margin:8px 0}
+aside .row{margin:20px 0;gap:8px}
+aside .row button:first-child:not(.primary){margin-left:-9px}
+aside p,aside textarea{font:16px/1.8 "Microsoft YaHei UI",sans-serif}
+aside figure{padding-left:12px;margin:16px 0}
+aside blockquote{font:17px/1.8 Georgia,SimSun,serif}
+aside a{display:inline-block;margin-top:12px}
+details{border-top:1px solid var(--line);padding-top:12px;margin-top:18px}
+summary{color:var(--green);cursor:pointer}
+#signature{display:block;margin:16px 0 2px;color:var(--muted);font-size:15px}
+@media(max-width:850px){
+ main{display:block;margin:4vh auto;max-width:660px}
+ aside{border-left:0;border-top:1px solid var(--line);padding:20px 0 0;margin-top:20px}
+ header nav{gap:3px}
+}
+@media(max-width:520px){
+ :root{--book:17px/1.82 Georgia,SimSun,serif}
+ header{font-size:14px}
+ header button{padding-inline:6px}
+ h1,#title{font-size:22px}
+ figure{padding-left:14px}
+}
+</style>
+<header><span>引文校样 · 同机演练</span><nav id="roles" aria-label="切换视角"></nav></header>
+<main><article><nav id="versions" aria-label="讲义版本"></nav><div id="paper"></div></article><aside id="controls"></aside></main>
+<script src="handout.js"></script>
+<script src="citation.js"></script>
+</html>

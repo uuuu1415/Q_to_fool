@@ -102,6 +102,15 @@ function start(sheet){
    sessionStorage.setItem('qtfl-rewrite22',JSON.stringify({draft,discussion:id,index:i}))
    location.href='talk.html'
  }
+ function cite(i){
+   const source=items[i]
+   const ref=(id||'sample')+'-'+i
+   sessionStorage.setItem('qtfl-source23-'+ref,JSON.stringify({
+     author:people[source.by],editor:people[1-source.by],quote:source.body,
+     edition:$('edition').textContent,discussion:id,index:i
+   }))
+   location.href='citation.html#'+ref
+ }
  function render(item,i){
    const box=put(i<2?$('voices'):$('thread'),'div','')
    box.className='item'+(item.kind==='异议'?' doubt':item.kind==='改写'?' proposal':'')
@@ -122,6 +131,7 @@ function start(sheet){
      button(nav,'保留异议',()=>begin(i,'异议'))
      button(nav,'带回讲稿',()=>takeBack(i))
    }
+   if(item.body&&item.kind!=='改写')button(nav,'引用到讲义',()=>cite(i))
  }
  function exchange(){
    $('first').hidden=true
