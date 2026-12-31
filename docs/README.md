@@ -58,6 +58,8 @@
 
 ## Windows 界面收敛
 
+[25 轮总结与 Windows 首版范围](ui-research/windows-scope.md) · [从阅读到离线读回的完整路径](ui-research/takeout-25-cases.md)
+
 [第一轮 · 统一设计语言、信息架构与完整学习工作流](ui-research/convergence-01.md)　[18 张参考图逐图讨论](ui-research/convergence-references.md) · [往返列车交互对照](ui-research/convergence-study.html)
 
 [第二轮 · 跨学科界面与统一操作](ui-research/convergence-02.md)　[四科交互试读](ui-research/disciplines-study.html) · [算例、反例与验证记录](ui-research/disciplines-cases.md)
@@ -105,6 +107,8 @@
 [第二十三轮 · 身份、共享与引文署名](ui-research/convergence-23.md)　[引文校样](ui-research/citation.html) · [四方演练与 18 图走查](ui-research/citation-cases.md)
 
 [第二十四轮 · 跨设备接续、离线学习与冲突恢复](ui-research/convergence-24.md)　[双设备演练](ui-research/continuity.html) · [两条试读路线与 18 图走查](ui-research/continuity-24-cases.md)
+
+[第二十五轮 · 长期保存、个人档案与交接](ui-research/convergence-25.md)　[带走笔记](ui-research/takeout-25.html) · [独立网页](ui-research/0716-25.html) · [JSON 样本](ui-research/0716-25.json) · [全程走查及 18 图核对](ui-research/takeout-25-cases.md)
 
 ## 最初的设想
 

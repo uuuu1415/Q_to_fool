@@ -163,8 +163,9 @@ $('discuss').onclick=()=>{
 $('download').onclick=()=>{
  const v=work().versions[active]
  const doc=document.implementation.createHTMLDocument(v.title||'讲义')
+ doc.documentElement.lang='zh-CN'
  const meta=doc.createElement('meta')
- meta.charset='utf-8'
+ meta.setAttribute('charset','utf-8')
  doc.head.prepend(meta)
  const viewport=doc.createElement('meta')
  viewport.name='viewport'

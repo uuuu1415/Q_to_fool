@@ -23,6 +23,11 @@ function start(input){
  const version=i=>'第 '+(i+1)+' 版'
  const head=()=>history.length-1
  const note=$('note'),result=$('result')
+ $('takeout').onclick=()=>{
+   const folio=buildFolio(state,devices[state.role])
+   sessionStorage.setItem('qtfl-folio25',JSON.stringify(folio))
+   location.href='takeout-25.html?device'+location.hash
+ }
  if(ref)$('back').href='citation.html'+(ref.startsWith('example-')?'':'#'+ref.slice(0,ref.lastIndexOf('-')))
 
  function reference(){

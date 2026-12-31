@@ -1,0 +1,43 @@
+{
+  "format": "qtfl-note/1",
+  "device": "电脑",
+  "through": 2,
+  "current": 4,
+  "rows": [
+    {
+      "label": "第 1 版 · 起稿",
+      "text": "先核对册号。",
+      "parents": []
+    },
+    {
+      "label": "第 2 版 · 手机",
+      "text": "可能去了预约柜。",
+      "parents": [
+        1
+      ]
+    },
+    {
+      "label": "电脑未同步稿",
+      "text": "整车签收不能确认单册。",
+      "parents": [
+        1
+      ]
+    },
+    {
+      "label": "整理中",
+      "text": "先查接收的册号，再查预约柜。",
+      "parents": [
+        3,
+        2
+      ]
+    }
+  ],
+  "source": {
+    "issue": "教师稿 1",
+    "status": "撤回",
+    "saved": {
+      "quote": "如果接车人只签了整车，能否证明 0716 这一册也到了？",
+      "name": "青禾"
+    }
+  }
+}
