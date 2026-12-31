@@ -100,6 +100,8 @@
 
 [第二十一轮 · 从私人推演到知识表达](ui-research/convergence-21.md)　[讲稿试读](ui-research/talk.html) · [试读与 18 图走查](ui-research/talk-cases.md)
 
+[第二十二轮 · 同伴讨论与共同推理](ui-research/convergence-22.md)　[两人讨论](ui-research/duo.html) · [试读与 18 图走查](ui-research/duo-cases.md)
+
 ## 最初的设想
 
 1. [知识图谱与自适应练习](knowledge-map.md) → [个人学习模型与训练引擎](learning-model.md)

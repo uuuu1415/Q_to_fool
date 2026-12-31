@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>两人讨论</title>
+<style>
+:root{--ink:#20332f;--soft:#596760;--line:#c8d3ce;--green:#00675b;--paper:#fffefa;--book:18px/1.86 Georgia,"Source Han Serif SC",SimSun,serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 "Segoe UI","Microsoft YaHei UI",sans-serif}
+header,.line,nav{display:flex;align-items:center;gap:5px 14px;flex-wrap:wrap}
+header{padding:12px 3%;border-bottom:1px solid var(--line);min-height:62px}
+header span{margin-right:auto;color:var(--soft);font-size:15px}
+button,a{font:inherit;color:var(--green);cursor:pointer;text-decoration:none}
+button{background:none;border:0;padding:5px 8px;border-radius:4px}
+button:hover,a:hover{background:#eaf2ed}
+button:disabled{cursor:default;opacity:.45}
+button[aria-pressed=true]{text-decoration:underline 2px var(--green);text-underline-offset:6px;color:var(--ink)}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.primary{background:var(--green);color:white;padding-inline:16px}
+.primary:hover{background:#004f46}
+main{width:min(91%,1290px);margin:6vh auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:5%}
+article,section,aside{min-width:0;overflow-wrap:anywhere}
+article{position:sticky;top:24px;align-self:start;max-height:90vh;overflow:auto;padding:0 10px 4px 14px}
+section{border-left:1px solid var(--line);padding-left:8%}
+h1{font:normal 25px/1.5 Georgia,SimSun,serif;margin:0 0 24px}
+h2{font:normal 17px/1.6 "Microsoft YaHei UI",sans-serif;margin:0}
+figure{margin:0 0 30px}
+table{border-collapse:collapse;width:100%;table-layout:fixed;font:var(--book)}
+th,td{text-align:center;padding:7px 3px;border-bottom:1px solid var(--line)}
+th{border-top:1px solid var(--ink);font:15px/1.6 "Microsoft YaHei UI",sans-serif;color:var(--soft)}
+th+th,td+td{border-left:1px solid var(--line)}
+figcaption{color:var(--soft);font-size:14px;margin-top:6px}
+p{font:var(--book);margin:8px 0 16px;white-space:pre-wrap}
+article p.chosen{box-shadow:-3px 0 var(--green);padding-left:12px}
+article p[role=button]{cursor:pointer}
+article p[role=button]:hover{background:#f1f4ef}
+#voices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6%}
+#voices>div{min-width:0}
+.item{border-top:1px solid var(--line);padding:15px 0}
+#voices .item{border:0;padding-top:0}
+.item p{margin-bottom:6px}
+.line{justify-content:space-between}
+.item small{font-size:14px;color:var(--soft)}
+.item .ref{font-size:14px;padding:0}
+.item nav{gap:4px;margin-left:-6px;font-size:14px}
+.item nav button{padding:3px 6px}
+@media(hover:hover){
+ .item:not(:hover,:focus-within) nav{opacity:0}
+ .item nav{transition:opacity .12s}
+}
+.item.doubt h2{color:#904413}
+.item.proposal h2{color:var(--green)}
+.item:target,.item:focus{outline:none;box-shadow:-2px 0 var(--green);padding-left:10px}
+form{border-top:1px solid var(--ink);padding-top:14px}
+textarea{font:var(--book);resize:vertical;background:none;display:block;width:100%;padding:8px 0;margin:6px 0 13px;color:inherit;border:0;border-bottom:1px solid var(--line);min-height:92px;field-sizing:content}
+textarea:focus{outline:none;border-bottom:2px solid var(--green)}
+#switch{gap:4px}
+#solo{width:min(90%,680px);margin:9vh auto}
+#solo h2{color:var(--green)}
+#solo p{margin:20px 0}
+#solo textarea{min-height:180px}
+@media(max-width:950px){
+ main{width:min(89%,700px);margin:4vh auto;display:block}
+ article{position:static;max-height:none;overflow:visible;padding:0}
+ section{border:0;padding:12px 0}
+ #voices{border-top:1px solid var(--line);padding-top:15px}
+}
+@media(max-width:560px){
+ :root{--book:17px/1.8 Georgia,SimSun,serif}
+ header,header span,form{font-size:14px}
+ header{gap:4px 8px}
+ h1{font-size:22px}
+ #voices{display:block}
+ #voices .item+.item{border-top:1px solid var(--line);padding-top:12px}
+ #exchange button{font-size:14px}
+}
+</style>
+<header>
+ <a href="talk.html">回到讲稿</a><span id="edition"></span>
+ <nav id="transfer" hidden><button id="one">甲换一题</button><button id="two">乙换一题</button></nav>
+ <button id="return" hidden>回到讨论</button>
+</header>
+<main id="work">
+ <section>
+  <form id="first">
+   <h2><label for="opinion" id="who"></label></h2>
+   <textarea rows="4" id="opinion"></textarea>
+   <div class="line"><button id="pass" type="button">暂不判断</button><button id="seal" class="primary"></button></div>
+  </form>
+  <div id="exchange" hidden>
+   <div id="voices"></div>
+   <div id="thread"></div>
+   <form id="compose" hidden>
+    <div class="line"><label id="target" for="text"></label><nav id="switch" aria-label="执笔人"><button type="button">甲</button><button type="button">乙</button></nav></div>
+    <textarea id="text" rows="3"></textarea>
+    <div class="line"><button type="button" id="cancel">收起</button><button class="primary" id="post"></button></div>
+   </form>
+  </div>
+ </section>
+</main>
+<aside id="solo" hidden><h2 id="student"></h2><p id="case"></p><textarea id="answer" aria-labelledby="student case"></textarea></aside>
+<script src="handout.js"></script>
+<script src="duo.js"></script>
+</html>

@@ -4,29 +4,27 @@ const state=JSON.parse(sessionStorage.getItem(key))||{works:[],at:0}
 const work=()=>state.works[state.at]
 const save=()=>sessionStorage.setItem(key,JSON.stringify(state))
 const entry=sessionStorage.getItem('qtfl-talk-selection')
+const rewrite=JSON.parse(sessionStorage.getItem('qtfl-rewrite22'))
 function create(body='',title='',ledger=false){
  state.at=state.works.push({draft:{body,title,ledger},versions:[],questions:[]})-1
  save()
 }
-if(entry){
+if(rewrite){
+ const {draft,discussion,index}=rewrite
+ create(draft.body,draft.title,draft.ledger)
+ work().origin={discussion,index}
+ save()
+ sessionStorage.removeItem('qtfl-rewrite22')
+}else if(entry){
  create(entry)
  sessionStorage.removeItem('qtfl-talk-selection')
 }else if(!work()){
- create('0716 已经跟第二车送到了三楼。\n\n交接栏还是空的，可能只是还没来得及签字。','0716 到三楼了吗？',true)
-}
-function put(parent,tag,text){
- const el=document.createElement(tag)
- el.textContent=text
- parent.append(el)
- return el
+ create(exampleLecture.body,exampleLecture.title,exampleLecture.ledger)
 }
 function action(parent,text,handler){
  const el=put(parent,'button',text)
  el.onclick=handler
  return el
-}
-function attach(parent){
- parent.append($('source').content.cloneNode(true))
 }
 function fields(){
  const d=work().draft
@@ -66,6 +64,11 @@ function edit(){
      if(i===state.at)b.setAttribute('aria-current','page')
    })
  }
+ if(work().origin){
+   const {discussion,index}=work().origin
+   const link=put($('refs'),'a','查看讨论')
+   link.href='duo.html?entry='+index+(discussion?'#'+discussion:'')
+ }
  const side=$('history')
  side.replaceChildren()
  versions.forEach((v,i)=>{
@@ -83,15 +86,6 @@ function edit(){
      put(side,'p',item.question)
    }
  })
-}
-function makeArticle(v){
- const article=document.createElement('article')
- if(v.title.trim())put(article,'h1',v.title)
- if(v.ledger)attach(article)
- for(const paragraph of v.body.split(/\n[ \t]*\n+/)){
-   if(paragraph.trim())put(article,'p',paragraph)
- }
- return article
 }
 let active,anchor
 function dismiss(){
@@ -160,6 +154,12 @@ document.addEventListener('keydown',e=>{
  if(anchor)$('cancel').click()
  else edit()
 })
+$('discuss').onclick=()=>{
+ dismiss()
+ const id=(state.at+1)+'-'+(active+1)
+ sessionStorage.setItem('qtfl-handout-'+id,JSON.stringify(work().versions[active]))
+ location.href='duo.html#'+id
+}
 $('download').onclick=()=>{
  const v=work().versions[active]
  const doc=document.implementation.createHTMLDocument(v.title||'讲义')

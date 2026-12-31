@@ -67,7 +67,7 @@ form{padding:12px 0 22px;border-top:1px solid var(--rule)}
  <a id="backPaper" href="scratch.html">回到草稿</a>
  <button id="back" hidden>回到讲稿</button>
  <nav id="author"><button id="new">空白讲稿</button><button class="primary" id="read">试读</button></nav>
- <nav id="reader" hidden><span id="version"></span><button id="download">导出讲义</button></nav>
+ <nav id="reader" hidden><span id="version"></span><button id="discuss">两人讨论</button><button id="download">导出讲义</button></nav>
 </header>
 <main id="desk">
  <div id="edit">
@@ -80,16 +80,10 @@ form{padding:12px 0 22px;border-top:1px solid var(--rule)}
  <aside id="history" hidden></aside>
  <article id="view" hidden></article>
 </main>
-<template id="source">
- <figure>
-  <table aria-label="分拣簿"><thead><tr><th>册号</th><th>楼层</th><th>车次</th><th>交接签字</th></tr></thead>
-  <tbody><tr><td>0716</td><td>三楼</td><td>第二车</td><td></td></tr></tbody></table>
-  <figcaption>据《借阅台的一天》第 13 页复原</figcaption>
- </figure>
-</template>
 <form id="ask" hidden>
  <textarea id="question" rows="2" aria-label="追问"></textarea>
  <div class="line"><button type="button" id="cancel">收起</button><button class="primary">带回修订</button></div>
 </form>
+<script src="handout.js"></script>
 <script src="talk.js"></script>
 </html>
