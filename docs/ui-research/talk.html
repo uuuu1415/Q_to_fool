@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>试讲</title>
+<style id="print">
+*{box-sizing:border-box}
+:root{--ink:#20332f;--rule:#c8d3ce;--green:#00675b;--book:19px/1.92 Georgia,"Source Han Serif SC",SimSun,serif}
+body{margin:0;padding:0 5%;color:var(--ink);background:#fffefa;font:16px/1.7 "Segoe UI","Microsoft YaHei UI",sans-serif}
+article{max-width:740px;margin:7vh auto;overflow-wrap:anywhere}
+h1{font:normal 1.58rem/1.55 Georgia,SimSun,serif;margin:0 0 1em}
+p{font:var(--book);margin:0 0 1em;white-space:pre-wrap}
+figure{margin:23px 0 32px}
+table{border-collapse:collapse;width:100%;text-align:left;table-layout:fixed;font:18px/1.7 Georgia,SimSun,serif}
+th,td{padding:8px 6px;border-bottom:1px solid var(--rule);text-align:center}
+th{border-top:1px solid var(--ink);font:15px/1.6 "Microsoft YaHei UI",sans-serif;color:#51605b}
+td+td,th+th{border-left:1px solid var(--rule)}
+figcaption{font-size:14px;color:#586961;margin-top:6px}
+@media(max-width:680px){:root{--book:17px/1.85 Georgia,SimSun,serif}h1{font-size:22px}table{font-size:16px}}
+</style>
+<style>
+[hidden]{display:none!important}
+body{padding:0}
+header,nav,.line{display:flex;flex-wrap:wrap;align-items:center;gap:8px 15px}
+header{border-bottom:1px solid var(--rule);padding:12px 3%}
+a,button,summary{font:inherit;color:var(--green);cursor:pointer}
+button{border:none;background:none;border-radius:4px;padding:5px 10px}
+button:hover,a:hover{background:#eaf2ed}
+header a{text-decoration:none}
+header nav{margin-left:auto}
+.primary{background:var(--green);color:white;padding-inline:17px}
+.primary:hover{background:#004f46}
+button:disabled{opacity:.5;cursor:default}
+button[aria-current]{text-decoration:underline 2px;text-underline-offset:6px}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+main{width:min(90%,740px);margin:6vh auto}
+main.split{width:min(90%,1100px);display:grid;grid-template-columns:minmax(0,2.2fr) minmax(250px,1fr);gap:6%}
+input,textarea{font:var(--book);color:inherit;background:transparent;width:100%;border:0;padding:0}
+input[type=checkbox]{width:auto;accent-color:var(--green)}
+#title{font:normal 1.58rem/1.55 Georgia,SimSun,serif;padding-bottom:12px;border-bottom:1px solid var(--rule)}
+textarea{display:block;resize:vertical;min-height:14rem;margin:16px 0;field-sizing:content}
+input[type=text]:focus,textarea:focus{outline:none;border-bottom:1px solid var(--green)}
+.line{justify-content:space-between}
+#add{font-size:15px;cursor:pointer;display:block;width:fit-content;margin:12px 0;color:var(--green)}
+#history{border-left:1px solid var(--rule);padding-left:24px;overflow-wrap:anywhere}
+#history button{padding:3px 0;font-size:15px}
+#history p{font:17px/1.8 "Microsoft YaHei UI",sans-serif;margin:.5em 0 1.4em}
+blockquote{margin:9px 0;color:#596760;white-space:pre-wrap;font:17px/1.7 Georgia,SimSun,serif}
+#view{margin:0 auto}
+#view p{position:relative}
+#view p button{position:absolute;left:100%;white-space:nowrap;top:0;font:15px/1.8 "Microsoft YaHei UI",sans-serif}
+@media(hover:hover){#view p:not(:hover,:focus-within) button[aria-expanded=false]{opacity:0}}
+#view p:has(button[aria-expanded=true]){box-shadow:-2px 0 var(--green);padding-left:12px}
+form{padding:12px 0 22px;border-top:1px solid var(--rule)}
+#question{font:17px/1.8 "Microsoft YaHei UI",sans-serif;min-height:60px}
+#refs{margin-bottom:22px}
+#refs:empty{display:none}
+#history .quote{display:block;color:#596760;text-align:left;white-space:pre-wrap;font:17px/1.7 Georgia,SimSun,serif}
+@media(max-width:930px){
+ main.split{display:block;width:min(90%,740px)}
+ #history{border-left:none;padding:22px 0 0;border-top:1px solid var(--rule)}
+ #view p button{position:static;margin-left:5px}
+}
+@media(max-width:680px){header,nav{font-size:14px;gap:5px}#title{font-size:22px}main{margin:4vh auto}textarea{min-height:9rem}}
+</style>
+<header>
+ <a id="backPaper" href="scratch.html">回到草稿</a>
+ <button id="back" hidden>回到讲稿</button>
+ <nav id="author"><button id="new">空白讲稿</button><button class="primary" id="read">试读</button></nav>
+ <nav id="reader" hidden><span id="version"></span><button id="download">导出讲义</button></nav>
+</header>
+<main id="desk">
+ <div id="edit">
+  <nav id="refs" aria-label="讲稿"></nav>
+  <input type="text" id="title" placeholder="题名" aria-label="题名">
+  <div class="line"><label id="add"><input id="ledger" type="checkbox"> 附分拣簿</label><a id="check" href="reading-room.html#sheet">核对原文</a></div>
+  <div id="attachment"></div>
+  <textarea id="body" rows="6" aria-label="讲稿正文"></textarea>
+ </div>
+ <aside id="history" hidden></aside>
+ <article id="view" hidden></article>
+</main>
+<template id="source">
+ <figure>
+  <table aria-label="分拣簿"><thead><tr><th>册号</th><th>楼层</th><th>车次</th><th>交接签字</th></tr></thead>
+  <tbody><tr><td>0716</td><td>三楼</td><td>第二车</td><td></td></tr></tbody></table>
+  <figcaption>据《借阅台的一天》第 13 页复原</figcaption>
+ </figure>
+</template>
+<form id="ask" hidden>
+ <textarea id="question" rows="2" aria-label="追问"></textarea>
+ <div class="line"><button type="button" id="cancel">收起</button><button class="primary">带回修订</button></div>
+</form>
+<script src="talk.js"></script>
+</html>

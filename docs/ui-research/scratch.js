@@ -25,6 +25,7 @@ function actions(){
  $('fork').hidden=!paper.value.trim()
  $('fork').textContent=chosen?'另写这一处':'另写一稿'
  $('extract').hidden=!chosen
+ $('talk').hidden=!chosen
 }
 function remember(){
  const page=current()
@@ -111,6 +112,12 @@ $('blank').onclick=()=>{
 }
 $('compare').onclick=()=>compare($('origin').hidden)
 $('restore').onclick=()=>branch(current().origin)
+$('talk').onclick=()=>{
+ const selected=paper.value.slice(paper.selectionStart,paper.selectionEnd)
+ if(!selected.trim())return
+ sessionStorage.setItem('qtfl-talk-selection',selected)
+ location.href='talk.html'
+}
 $('extract').onclick=()=>{
  const selected=paper.value.slice(paper.selectionStart,paper.selectionEnd)
  if(!selected.trim())return
