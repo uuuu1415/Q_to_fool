@@ -104,7 +104,7 @@
 
 [第二十三轮 · 身份、共享与引文署名](ui-research/convergence-23.md)　[引文校样](ui-research/citation.html) · [四方演练与 18 图走查](ui-research/citation-cases.md)
 
-[第二十四轮 · 跨设备接续、离线学习与冲突恢复](ui-research/convergence-24.md)　[双设备演练](ui-research/continuity.html) · [两条试读路线与 18 图走查](ui-research/continuity-cases.md)
+[第二十四轮 · 跨设备接续、离线学习与冲突恢复](ui-research/convergence-24.md)　[双设备演练](ui-research/continuity.html) · [两条试读路线与 18 图走查](ui-research/continuity-24-cases.md)
 
 ## 最初的设想
 
