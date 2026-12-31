@@ -175,6 +175,16 @@ function run(src){
      const mine=state.notes[roles[person]]??={}
      mine[selected]={...mine[selected],text}
    })
+   if(live&&v.audience==='教师'){
+     button(side,'devices','双设备演练',()=>{
+       const id=(ref||'example')+'-'+selected
+       const note=notes()[selected]
+       const sample={issue:v.issue,quote:v.quote,name:v.names.at(-1),copy:v.copy,
+         text:note?.text||'',saved:note?.quote?{quote:note.quote,name:note.name}:null}
+       sessionStorage.setItem('qtfl-seed24-'+id,JSON.stringify(sample))
+       location.href='continuity.html#'+id
+     })
+   }
  }
  function visible(){
    return state.versions.map((_,i)=>i+1).filter(i=>{

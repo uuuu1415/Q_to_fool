@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>续写笔记</title>
+<style>
+:root{--ink:#20332f;--muted:#586962;--line:#c8d3ce;--green:#00675b;--book:19px/1.9 Georgia,"Source Han Serif SC",SimSun,serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:#fffefa;font:16px/1.65 "Segoe UI","Microsoft YaHei UI",sans-serif}
+header,nav,.line{display:flex;align-items:center;flex-wrap:wrap;gap:6px 15px}
+header{padding:12px 3%;border-bottom:1px solid var(--line)}
+header span{margin-right:auto;color:var(--muted)}
+.line{justify-content:space-between}
+button,summary,a{color:var(--green);background:none;cursor:pointer;font:inherit;border:none;text-decoration:none}
+button{padding:5px 9px;border-radius:4px}
+button:hover,summary:hover,a:hover{background:#eaf2ee}
+button[aria-pressed=true]{color:var(--ink);text-decoration:underline 2px var(--green);text-underline-offset:6px}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.primary{background:var(--green);color:white;padding-inline:15px}
+.primary:hover{background:#004f46}
+button:disabled{opacity:.5;cursor:default}
+main{max-width:790px;width:90%;margin:6vh auto;overflow-wrap:anywhere}
+main.wide{max-width:1140px}
+h1{font:normal 1.55rem/1.55 Georgia,SimSun,serif;margin:0}
+h2,label{margin:0;font-size:17px;font-weight:normal}
+small,figcaption,summary{font-size:15px}
+small,figcaption{color:var(--muted)}
+#reference{padding:18px 0;border-block:1px solid var(--line);margin:20px 0 27px}
+blockquote,p,textarea{font:var(--book);white-space:pre-wrap;margin:10px 0}
+blockquote{border-left:2px solid #92aca3;padding-left:17px}
+#sheets{display:grid;grid-template-columns:minmax(0,1fr);gap:0 5%}
+.wide #sheets{grid-template-columns:repeat(2,minmax(0,1fr))}
+aside{border-left:1px solid var(--line);padding-left:9%}
+section,aside{min-width:0}
+#note{min-height:9em}
+textarea{border:0;border-bottom:1px solid var(--line);display:block;width:100%;resize:vertical;color:var(--ink);caret-color:var(--green);padding:4px 0;background:none;field-sizing:content}
+textarea:focus{outline:0;border-bottom:2px solid var(--green)}
+#compare p,#note[readonly]{color:var(--ink)}
+#note[readonly]{border-bottom:0;min-height:0;resize:none}
+details{margin-top:16px}
+summary{width:fit-content}
+details p{font-size:17px}
+#merge{border-top:1px solid var(--line);margin-top:19px;padding-top:14px}
+#merge nav{gap:7px}
+#result{min-height:5em}
+#versions{border-top:1px solid var(--line);padding-top:14px;margin:32px 0}
+#versions div{margin:16px 0}
+#stop{color:#94491c}
+#sourceState[data-stopped=true]{color:#94491c}
+@media(max-width:780px){
+ main{margin:4vh auto}
+ .wide #sheets{display:block}
+ aside{border-left:none;border-top:1px solid var(--line);padding:16px 0 0;margin-top:10px}
+}
+@media(max-width:560px){
+ :root{--book:17px/1.85 Georgia,SimSun,serif}
+ header,nav,.line{gap:5px 8px;font-size:14px}
+ header button,nav button{padding-inline:5px}
+ h1{font-size:21px}
+}
+</style>
+<header>
+ <span>双设备演练</span>
+ <nav id="roles" aria-label="切换设备与身份"><button>教师的电脑</button><button>手机</button><button>引文作者</button></nav>
+</header>
+<main id="page">
+ <div class="line"><h1 id="title">我的笔记</h1><button id="network">断开网络</button></div>
+ <div id="reference">
+  <div class="line"><small id="sourceState"></small><button id="clip">另存引文和署名</button><button id="stop">撤回这一版</button></div>
+  <blockquote id="quotation"></blockquote>
+  <small id="attribution"></small>
+ </div>
+ <div id="personal">
+  <div id="sheets">
+   <section>
+    <div class="line"><label for="note" id="label"></label><small id="status" role="status"></small></div>
+    <textarea id="note" rows="4"></textarea>
+    <div class="line"><small id="hint"></small><button id="resume" hidden></button><button id="sync" class="primary">同步笔记</button></div>
+   </section>
+   <aside id="compare" hidden>
+    <h2 id="other"></h2><p id="remote"></p>
+    <details id="base"><summary id="baseTitle"></summary><p id="start"></p></details>
+    <details id="earlier" hidden><summary id="oldTitle"></summary><p id="oldText"></p></details>
+   </aside>
+  </div>
+  <section id="merge" hidden>
+   <div class="line"><label for="result">整理稿</label><nav><button id="addLocal"></button><button id="addPeer"></button></nav></div>
+   <textarea id="result" rows="2"></textarea>
+   <div class="line"><button id="later">稍后整理</button><button id="commit" class="primary"></button></div>
+  </section>
+  <details id="versions"><summary>笔记历史</summary><div id="log"></div></details>
+ </div>
+ <a id="back" href="citation.html">回到引文校样</a>
+</main>
+<script src="handout.js"></script>
+<script src="continuity.js"></script>
+</html>
